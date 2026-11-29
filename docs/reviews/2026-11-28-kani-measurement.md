@@ -20,7 +20,7 @@ Each run marked two overflow checks unreachable. One is in Rust's formatting mac
 
 ## Inputs and cost
 
-The measured source was commit `4955cf8dc97e7fde07adf4e233fd6e060ee584e4`, tree `df34f7d2fc545fbd256df8baee1d935fa9c67ef3`. Kani 0.68.0 used CBMC 6.11.0 and `nightly-2026-08-21-aarch64-apple-darwin`, rustc 1.100.0-nightly (`8925ea358`, 2026-08-20). The verifier installation record names rustc 1.100.0 as the installer compiler. The first bootstrap attempt encountered crates.io DNS failure. The successful bootstrap installed the locked verifier and downloaded its release bundle and matching nightly.
+The measured source was commit `4955cf8dc97e7fde07adf4e233fd6e060ee584e4`, tree `df34f7d2fc545fbd256df8baee1d935fa9c67ef3`. Kani 0.68.0 used CBMC 6.11.0 and `nightly-2026-08-21-aarch64-apple-darwin`, rustc 1.100.0-nightly (`8925ea358`, 2026-08-20). The verifier installation record names rustc 1.100.0 as the installer compiler. The first offline install exited 101 because the cached registry lacked `kani-verifier`. The online install also exited 101 because DNS could not resolve `index.crates.io`. A network-capable bootstrap installed the locked verifier and downloaded its release bundle and matching nightly. Measurement then ran offline.
 
 On November 29, all 404 archived source files matched the retained measurement directory byte for byte, with no extra files. The five original logs matched their recorded SHA-256 hashes. The timer's command, exit and duration records agreed with the qualification index. At review base `7a0a1cf8f74a46209816e55d1ad52bc82d234e1c`, the entire model crate still had tree `5fb3943e98892695a5b68959d028abf6f6b5edaa`. The workspace manifests, lockfile, toolchain pin and other crate sources were identical. The SHA-256 of `Cargo.lock` was `160f4268d18bea7e123aea1ed554eb872c290af3143d1a25a364015c01ffc999` in both. The table reports the original November 28 executions.
 
@@ -39,11 +39,13 @@ The additional symbolic coverage and the working negative control justify record
 Use a clean checkout at the measured commit on a rustup-equipped Apple Silicon host. Bootstrap with network access, then measure offline with a fresh target shared across the five commands. In Bash:
 
 ```bash
+set -eu
 git checkout --detach 4955cf8dc97e7fde07adf4e233fd6e060ee584e4
 run_dir="$(mktemp -d)"
 export KANI_HOME="$run_dir/kani-home"
 export CARGO_TARGET_DIR="$run_dir/target"
 export PATH="$run_dir/bin:$HOME/.cargo/bin:$PATH"
+rustup toolchain install 1.100.0 --profile minimal
 cargo +1.100.0 install --locked --version 0.68.0 --root "$run_dir" kani-verifier
 cargo kani setup
 bash scripts/agent-bootstrap.sh
