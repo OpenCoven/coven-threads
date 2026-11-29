@@ -1,6 +1,6 @@
 # Common-tuple status for the eight coherence criteria
 
-**Engineering evidence, 2026-11-28.** This packet supplies no human
+**Engineering evidence, 2026-11-28; T-MAIN added 2026-11-29.** This packet supplies no human
 disposition. Val's [coherence decision](https://github.com/OpenCoven/coven-threads/issues/13#issuecomment-7207324591)
 accepts seven criteria, each at its own tuple, and asks for one common tuple
 that carries evidence for all eight. This packet takes the newest tuple with
@@ -8,12 +8,89 @@ retained daemon-boundary execution and records, criterion by criterion, what
 is shown there, what is not, and why. Earlier acceptances do not transfer to
 this tuple, and evidence for this tuple does not transfer back.
 
-Two tuples are recorded:
+Three tuples are recorded:
 
-- **T-REL**, the recommended common tuple. This is Coven release `v0.5.1` with the Threads core it pins. It needs no override and no decision about whether two tuples are equivalent.
-- **T-NOW**, the same Coven with Threads main compiled in through the local override. Its sections follow T-REL's and supply supporting evidence.
+- **T-MAIN**, the recommended common tuple (added 2026-11-29). This is Coven main `a88b603d` with the Threads core it pins. It needs no override. It carries everything T-REL carries, and it also executes the eight criterion-4 lifecycle journeys from Coven #1850 on three platforms.
+- **T-REL**, the release alternative. This is Coven release `v0.5.1` with the same pinned core.
+- **T-NOW**, Coven `v0.5.1` with Threads main compiled in through the local override. It supplies supporting evidence.
 
-## Recommended common tuple: T-REL
+## Recommended common tuple: T-MAIN
+
+| Element | Value |
+| --- | --- |
+| Coven | `a88b603d94439877b3c6df14ac46b17c2a6ac90e` (Coven main after #1850 and #1851, 2026-11-28 16:28 UTC); 12 commits after `v0.5.1` |
+| Threads core compiled | `7b5a9e688bff46bf9093e6065820921d119c4747`, from Coven's own `Cargo.lock`. No override: `local_threads_override_active: false` in all 116 retained manifests. This is the same core as T-REL, T-LOAD and T-CAVE2. |
+| `coven-host` | `d031b333`, unchanged from `v0.5.1` |
+| Cave / producer | **None at this producer.** The Cave harness pins producer `b07935f0` (T-CAVE2). |
+
+### Production-source delta from T-REL
+
+I read `git diff 9415c309 a88b603d` in a local Coven clone and changed no checkout. The delta does not touch dispatch, Ward, approval or audit logic:
+
+- These files are byte-identical: `host_sync.rs`, `ward.rs`, `threads_gate.rs`, `proposal_scheduler.rs`, `api/*.rs`, `crates/coven-cli/Cargo.toml` and `.github/workflows/ci.yml`.
+- In production `api.rs`, two commits make changes:
+  - #1841 swaps `to_rfc3339_opts(…)` calls for facade methods that call the same chrono functions (`timestamp.rs:46-62`).
+  - #1839 adds code that is all `#[cfg(test)]`, or inside `mod tests`, with `#[cfg(not(test))]` no-ops kept for production.
+- `threads_request_diagnostics.rs` (#1839) is gated behind `threads-test-clock` or `test`.
+- `daemon.rs` (#1851) bounds the Unix duplicate-daemon startup scan.
+- `cockpit_sources.rs`, `store.rs`, `main.rs`, `familiar_ledger.rs` and the two `automations/threads_*` files change only through the timestamp facade.
+- The test-side additions are `tests/support/threads_audit_lifecycle_cases.rs` (#1850: seven tests) and serialized-spawn test support.
+
+The [dispatch arm census](#criterion-3-census-at-9415c309) at `a88b603d` matches T-REL: the match spans `L1004-1623`, with 87 arms and a default arm, and every header is identical. The grep census gives identical counts for all 15 patterns (6 files, 51,427 lines). Line numbers cited elsewhere in this packet are at `9415c309`. At `a88b603d` the `/host/*` arm is at `api.rs:1016`.
+
+### Execution at T-MAIN
+
+Coven's CI push run [`46167219108`](https://github.com/OpenCoven/coven/actions/runs/46167219108) (2026-11-28, success; 27 jobs succeeded and 6 were skipped) runs the same four-target command as T-REL (`ci.yml:403`, `518`, `607`). Counts come from the job logs:
+
+| Platform (job) | `threads_e2e` | `threads_identity_invariants` | `threads_protected_intake` | `threads_terminal_recovery` | Threads-clock unit step |
+| --- | --- | --- | --- | --- | --- |
+| Linux (`141047369545`) | 136 | 45 | 39 | 34 | 249 |
+| macOS (`141047369671`) | 135 | 45 | 39 | 34 | 249 |
+| Windows (`141047369568`) | 113 | 44 | 35 | 33 | 240 |
+
+All counts have 0 failed and 0 ignored. On every platform `threads_e2e` runs 7 more tests than at T-REL. These are the #1850 lifecycle tests: all seven `audit_lifecycle_*` names from `tests/support/threads_audit_lifecycle_cases.rs` appear as `... ok` in each of the three logs.
+
+**Retained daemon state.** The Windows evidence artifact is `threads-daemon-windows-feature-a88b603d…-46167219108-1` (artifact `15272119933`, SHA-256 `bec7f1bc4a02d609dca329db7ad4d83a7bc469ff7dded3017a4b5c5dac96b74b` as downloaded; retained until 2026-12-12). I replayed it offline with the T-REL `python3 -I` scripts, kept outside the artifact directory:
+
+- 116/116 journeys passed. Every manifest names `a88b603d`/`7b5a9e68` with `coven_dirty: false`. `threads_dirty: true` everywhere, for the T-REL reason.
+- Supported intake:
+  - Windows and closes: 53 windows opened, all `typed_terminal_recorded`, with 0 unresolved histories. Closes: 15 `applied`, 2 `vetoed`, 20 `evidence_diverged`, 15 `revalidation_failed`, 1 `superseded`. Paths: 22 `auto`, 31 `familiar_review`. The two additional applied windows come from the settled #1850 journeys.
+  - Binding: hash binding and the close rule hold for 53/53. 15/15 applied closes, and the 3 rejected closes with intents, follow an apply intent with before-images and a recovery commitment.
+- Tier load: of 17 cases, the 4 valid configurations return 200, and the unknown tier and 12 mismatches return 500 `ward_config_invalid`.
+
+**Criterion-4 lifecycle journeys.** These rows come from the Windows bytes. The memo §7 name for each journey is in parentheses:
+
+| Journey | Audit events after the final restart | Terminals |
+| --- | --- | --- |
+| `live-settlement` (live window) | Opened, then no terminal before minimum visibility, at `live`, or across a restart before the deadline. Settled after the second restart. | 1 `proposal_approved` |
+| `real-claim-missing-ward-false` (interrupted claim, Ward intact) | submitted, opened, verdict, `apply_audit`, approved | 1 |
+| `real-claim-missing-ward-true` (interrupted claim, Ward removed) | submitted, opened, verdict | **0** |
+| `unprovable-intent` (synthetic intent) | submitted, opened, verdict | **0** |
+| `orphaned-opening` | submitted, opened | **0** |
+| `malformed-pending` (quarantined) | submitted, opened | **0** |
+| `malformed-claim` (quarantined) | submitted, opened | **0** |
+| `expired-claim-name` (quarantined) | submitted, opened | **0** |
+
+In every recorded step, the logical store state and the target bytes are equal before and after the read-only census command. This reproduces the #1850 record on a second platform at the pinned core: 2 settled, 3 quarantined, 1 orphaned, 2 unprovable. Each journey passes because it asserts today's behavior, which is to hold the history.
+
+**Core at the pinned rev.** This is T-REL's: `7b5a9e68`, with the suites and covering tests listed under [Execution at T-REL](#execution-at-t-rel).
+
+### Per-criterion status at T-MAIN
+
+| # | Evidence at T-MAIN | Status |
+| --- | --- | --- |
+| 1 | Same core as T-REL; [criterion 1 mapping](#criterion-1-mapping-at-t-rel) holds, because the Coven functions it cites are in unchanged files or unchanged `api.rs` functions | **Shown**, with the T-SEP bounds |
+| 2 | [Code trace](#code-trace-for-criteria-2-and-5) holds over the unchanged production source; four targets on three platforms; 53/53 typed closes on 22 `auto` and 31 `familiar_review` windows | **Shown**, without route-by-route execution |
+| 3 | Arm headers and grep counts identical to `9415c309`; `host_sync.rs` and `coven-host` unchanged | **Not shown**: Castle sync (`/host/*`) needs Val's classification |
+| 4 | 53/53 typed closes on supported intake. The eight lifecycle journeys run on three platforms, and six histories have zero terminals after two restarts. | **Not met**: see the [options memo](2026-11-29-criterion-4-options.md) |
+| 5 | 53/53 retained bindings; divergence journeys pass on three platforms; code trace holds | **Shown**; byte values were not retained for replay |
+| 6 | Daemon side as at T-REL | **Not shown**: no Cave journey at this producer |
+| 7 | 17/17 tier-load cases retained (Windows); same targets pass on Linux and macOS | **Shown**, within the T-LOAD bound |
+| 8 | Same journeys as T-REL | **Shown** as separation only |
+
+**Why T-MAIN over T-REL.** T-MAIN uses the same core, and its production delta touches no criterion's code. It adds the criterion-4 journeys executed at the tuple itself, and its artifact is retained three days longer. It is also the Coven base that any option-A implementation and Cave repin would start from. T-REL's one advantage is that it is a tagged release. Choosing between them is Val's call. Either way, the per-criterion outcome is the same.
+
+## Release alternative: T-REL
 
 | Element | Value |
 | --- | --- |
@@ -143,7 +220,7 @@ It is still a different Coven revision. Whether a delta confined to test support
 
 ## What this means for #13
 
-**T-REL (Coven `v0.5.1` + pinned core `7b5a9e68`) is the recommended common tuple.**
+**T-MAIN (Coven main `a88b603d` + pinned core `7b5a9e68`) is the recommended common tuple. T-REL (`v0.5.1`, same core) is the release alternative, with the same per-criterion outcome.**
 
 - It shows criteria 1, 2, 5, 7 and 8.
 - It does not show criterion 3, which waits on Val's Castle-sync classification, or criterion 6, which needs a Cave repin and dispatch.
@@ -256,7 +333,8 @@ Every later Coven or Threads commit makes a new tuple.
 
 ## Residuals
 
-- The run is advisory and scheduled, not the required check.
+- T-MAIN and T-REL: only the Windows job retains daemon state. Linux and macOS evidence is the job-log counts. The T-MAIN artifact expires 2026-12-12 and the T-REL artifact 2026-12-09; archive them before then if they will be relied on.
+- T-NOW: the run is advisory and scheduled, not the required check.
 - The artifact expires after 14 days. Archive it before then if it will be relied on.
 - The criterion-3 census is static and text-based. It compares arm text and classifies files that reference Ward or Threads. A writer that reaches a protected surface without referencing those modules, as `/host/*` does, is found only by reading the new arms. A full writer inventory, including writers outside the API as #128 notes, is still open. The `/host/*` reading was not exercised at runtime.
 - The `coven-host` source was read from the local Cargo checkout at the pinned rev `d031b33`, not from a fresh clone.

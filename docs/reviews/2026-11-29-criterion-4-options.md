@@ -285,6 +285,14 @@ cargo doc --locked -p coven-threads-core --no-deps                no warnings
    | Live window | Unchanged: no terminal before the deadline |
 
    Restart must never add a second close.
+
+   These journeys now run on Coven main. At `a88b603d` with the pinned core
+   `7b5a9e68`, required CI run `46167219108` passes all seven
+   `audit_lifecycle_*` tests on Linux, macOS and Windows. The retained Windows
+   bytes show today's dispositions for all eight: two settled with one close,
+   six with zero terminals (common-tuple packet, "Criterion-4 lifecycle
+   journeys"). They are therefore the red baseline for option A at the
+   recommended tuple, not only at the `da5d0743` candidate.
 5. Pinning: Coven imports Threads `7b5a9e68`. Adopting the function means moving
    that pin to a reviewed Threads revision, an R4 change with the usual
    evidence.
