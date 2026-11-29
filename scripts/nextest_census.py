@@ -144,7 +144,12 @@ def scan(base, first, end, preflight=False, inventory=discover, read=observe):
                 continue
             try:
                 rec = read(base, run["id"], attempt)
+                if any(
+                    rec[key] != run[key] for key in ("head_sha", "event", "created_at")
+                ):
+                    raise ValueError("replayed attempt differs from live run inventory")
                 row.update(
+                    head_sha=rec["head_sha"],
                     state=rec["state"],
                     job=(rec.get("job") or {}).get("id"),
                     artifact=(rec.get("artifact") or {}).get("id"),

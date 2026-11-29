@@ -13,12 +13,17 @@ START = datetime(2026, 11, 28, 12, tzinfo=c.UTC)
 
 def event(n, status="completed"):
     return dict(
-        id=n, run_attempt=1, event="push", created_at=c.iso(START), status=status
+        id=n,
+        run_attempt=1,
+        event="push",
+        created_at=c.iso(START),
+        head_sha="a" * 40,
+        status=status,
     )
 
 
 def record(state):
-    return dict(state=state)
+    return dict(state=state, head_sha="a" * 40, created_at=c.iso(START), event="push")
 
 
 def empty(*args):
@@ -45,6 +50,25 @@ class Census(unittest.TestCase):
         self.assertEqual(
             [r["state"] for r in rows], ["artifact_validation_failed", "qualified"]
         )
+
+    def test_inventory_disagreement_refuses_replayed_pass(self):
+        for key, value in (
+            ("head_sha", "b" * 40),
+            ("event", "pull_request"),
+            ("created_at", c.iso(START - c.DAY)),
+        ):
+            with self.subTest(field=key):
+                saved = {**record("qualified"), key: value}
+                rows, errors = c.scan(
+                    self.root,
+                    START,
+                    START + c.DAY,
+                    True,
+                    lambda *_: [event(1)],
+                    lambda *_: saved,
+                )
+                self.assertEqual(rows[0]["state"], "error")
+                self.assertTrue(errors)
 
     def test_existing_record_requires_replay(self):
         folder = self.root / "42/1/capture-old/42/1"
