@@ -350,8 +350,10 @@ advisory workflow remains visible but is not a protected-branch requirement.
 Its run-scoped evidence is uncached; retries cannot reuse an existing artifact
 directory or replace first-attempt history.
 
-The downstream observation compiler is pinned separately to Rust `1.95.0`:
-the inspected daemon's locked `sysinfo 0.39.6` requires Rust 1.95. Threads'
+The downstream observation compiler is pinned separately to Rust `1.99.1`:
+Coven pins channel `1.99.1` in its `rust-toolchain.toml` (since
+OpenCoven/coven#1367), and the pinned daemon is built with the same version so
+a later compatibility repin changes only the daemon source. Threads'
 own toolchain, MSRV, and required compatibility baseline remain `1.88.0`.
 Observation records the actual Cargo and rustc versions; a newer daemon
 requirement must fail visibly until this separate pin is deliberately updated.

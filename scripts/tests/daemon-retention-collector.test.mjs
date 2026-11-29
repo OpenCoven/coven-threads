@@ -67,7 +67,7 @@ function addValidSyntheticArtifact(f,terminalControl=null) {
     coven_lock_overlay_sha256: "c".repeat(64) };
   const report = { schema_version: "opencoven.threads-native-reliability/v1", status: "passed", run_id: "42", run_attempt: "1",
     event: "schedule", platform: "linux", runner_os: "Linux", arch: "x64", kernel: "synthetic", node: "v24.22.0",
-    rustc: "rustc 1.95.0 (synthetic)", cargo: "cargo 1.95.0 (synthetic)", first_attempt: true, first_attempt_qualified: true,
+    rustc: "rustc 1.99.1 (synthetic)", cargo: "cargo 1.99.1 (synthetic)", first_attempt: true, first_attempt_qualified: true,
     coven_sha: inventory.coven_ref, threads_sha: "a".repeat(40), coven_lock_overlay_sha256: "c".repeat(64), target_runs: runs,
     journeys: { manifests: 112, junit_cases: 112, scenarios } };
   for (const [name, data] of [["reliability.json", report], ["observation.json", observation], ["targets.json", runs]]) {
