@@ -21,6 +21,22 @@ The legacy producer does not emit actual Cargo version, resolved feature invento
 
 Summary generation verifies the complete artifact index and deterministically rebuilds every saved record from original snapshot/ZIP/log/configuration bytes, including negatives. Coherently editing a record and its file index cannot manufacture a pass. Summaries keep events and comparison scopes separate, report observed original attempts and missing originals, retain report-level retry counts, and distinguish later workflow recovery. Later success never replaces the original failure and never proves a causal flaky-test diagnosis. Unknown/unbound report scopes and incomplete collection snapshots stay explicit.
 
-The observed-record denominator does not infer missing CI invocations or a schedule. Existing CI JUnit uploads retain for 14 days; this consumer archives downloaded bytes beyond that hosted limit but neither changes the producer retention setting nor installs an automatic collector. Historical expired/missing bytes cannot be reconstructed, collection cadence still needs its own operating decision, and an entire 30-day retained window requires actual evidence. Never count native or synthetic controls toward that window.
+## Daily core census
+
+Use a pinned checkout and a private state directory dedicated to core CI. From the service account, run `python3 scripts/nextest_census.py --preflight STATE` to download and replay a fresh completed attempt. The preflight searches the preceding seven days. Preflight attempts have their own archive and contribute zero scheduled observations. The collector needs an authenticated GitHub CLI with raw job-log support and the same Node and Python prerequisites as the per-attempt tool.
+
+After successful service preflight, record the approved UTC noon boundaries in `STATE/activation.json`. For #110 the amended core window has 14 slots. The previous 30-slot declaration and the first observed slot stay in the operator archive. The separate #111 native declarations retain their own acceptance criteria. [Window decision](https://github.com/OpenCoven/coven-threads/issues/110#issuecomment-7250443616)
+
+```json
+{
+  "first_slot_utc": "2026-11-28T12:00:00+00:00",
+  "last_slot_utc": "2026-12-11T12:00:00+00:00",
+  "end_exclusive": "2026-12-12T12:00:00+00:00"
+}
+```
+
+Invoke `python3 scripts/nextest_census.py STATE` from the operator's scheduler at noon UTC and on subsequent wake or retry. The collector reads the duration from the declaration. It reuses the existing lock and receipt layout, inventories push and pull-request CI attempts created in the half-open interval, and replays immutable captures before using their verdicts. Pending runs and incomplete downloads are reconsidered on later censuses. An empty observation, a missed slot and a failed attempt have distinct records. The final reconciliation covers the interval after the last daily slot and records unresolved gaps after two days of late-arrival recovery.
+
+Use the scheduled receipts, expected run inventory and replayed attempt summaries to reconcile elapsed coverage. Uploaded JUnit artifacts expire after 14 days; the operator retains their original bytes and authentication evidence locally beyond expiry. Record missing slots and attempts even when a later collection recovers their evidence. Retain the effective declaration, first failures and archive on rollback.
 
 Rollback is a reviewed revert of this additive consumer/parser/tests/docs while preserving original archive bytes, failures, metadata and source receipts. Existing native validation, required checks, producer workflow, daemon pin and human gates remain unchanged.

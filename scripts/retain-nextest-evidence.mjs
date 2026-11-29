@@ -18,7 +18,16 @@ const sha=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s);
 const gitBlobHash=b=>createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
 const configPath=p=>/(^|\/)(Cargo\.(toml|lock)|rust-toolchain\.toml|config(?:\.toml)?)$/.test(p)||['.config/nextest.toml','.github/workflows/ci.yml','.node-version'].includes(p);
 function regular(path){if(!lstatSync(path).isFile())throw Error('regular retained file required');return readFileSync(path);}
-function githubRead(endpoint){const r=spawnSync('gh',['api',endpoint],{maxBuffer:256*1024*1024});if(r.error||r.status!==0)throw Error('authenticated GitHub REST read failed');return r.stdout;}
+function githubRead(endpoint) {
+  const args = ['api'];
+  // Job logs can contain ANSI escapes. Capture the original bytes in a pipe for replay.
+  if (endpoint.startsWith(`repos/${repository}/actions/jobs/`) && endpoint.endsWith('/logs')) {
+    args.push('--allow-escape-sequences');
+  }
+  const result = spawnSync('gh', [...args, endpoint], {maxBuffer: 256 * 1024 * 1024});
+  if (result.error || result.status !== 0) throw Error('authenticated GitHub REST read failed');
+  return result.stdout;
+}
 function openArchive(path,create=false){
  const root=resolve(path);if(create)mkdirSync(root,{recursive:true});
  if(!lstatSync(root).isDirectory())throw Error('dedicated regular core archive required');
