@@ -1,0 +1,60 @@
+# Criterion 4 engineering evidence for restored windows
+
+Val selected explicit owner supersession and fresh intake on December 3. This packet covers newly opened proposals whose committed staged envelope survived pending-file loss. The original deadline elapsed with matching replay and interrupted owner visibility. Recovery left the proposal inspectable. The authenticated owner staged fresh intake, reviewed both revisions and associated the replacement with the held opening.
+
+## Daemon behavior and retained audit rows
+
+The first new daemon regression against Coven `4f241fc441cb2d059325aa6e769c05c7b78290b5` reached the owner decision and returned HTTP 409 with `proposal-veto-window-closed`. After distinguishing owner supersession from a late veto, another failing assertion showed that the terminal receipt omitted the replacement identity. Coven `383cc0e33d2607d8dcdb6e08a3797c63656a0a94` records both the replacement proposal ID and reviewed revision in that row. The signed review pair is Coven `9a2a436f119e5cea7bc4f87bc74c383e2a174f96` and Threads `7c5cf9c84f4a02281ca819327562593f59dfd86a` through the local Cargo override. The earlier Threads qualification commit `a460f8afc4172c0bc8fe750c266f045d6fc79e6d` has the same tree, `1ce51f27b9dc021a6a8a3ba2dcfde203a715fa33`. The resolved lockfile SHA-256 on the final pair is `e381ff6b40e317415624f6636ede3e6f77d7bff8b9e711bdc2ea901fdea35dea`. The disposable daemon checkout differed from its commit only in Cargo.toml and Cargo.lock for the path override. The Threads worktree was clean.
+
+All times below use the synthetic UTC fixture clock. The original opening retained its 01:00 deadline. Its 02:00 census had zero intents and zero terminals. Intake at 02:00 produced distinct submission and opening rows with a 02:01 earliest close and a 03:00 deadline. After restart the owner could list both proposals and resume using their IDs and revisions. The original closed once with reason `superseded`, actor `owner:local-ipc`, and a null replay result. Repeating the decision after another restart returned the durable receipt. In the veto journey, credential-free TCP failed to close the original and a subsequent read-only census still reported the opening.
+
+| Replacement outcome | Durable rows after original close | Target after restart |
+| --- | --- | --- |
+| Owner veto at 02:59:59 | Row 6 — `proposal_vetoed/vetoed` | Original bytes |
+| Matching deadline replay | Row 6 apply intent, row 7 apply audit, row 8 `proposal_approved/applied` | Replacement bytes |
+| Divergence immediately before the deadline | Row 6 — `proposal_rejected/evidence_diverged` | Intervening bytes |
+
+Each journey retained exactly two submissions, two openings and two typed closes. The original had zero writes in every case. Ordinary late veto still received HTTP 409. The fixture authenticates the owner through local IPC. The synthetic principal fingerprint does not establish a separate signed principal credential.
+
+The raw target SHA-256 was `3c48bb9f0701688d5fdaa7ce7578908c32a31234d96863f002ab44aead666332` after veto, `29cdf3fe0fe8396e03d3d506e1c83eb569841c6d507c663e542fff1151a16683` after apply and `af0a9c1b66f350529041855435280f561cfc52caa85ec96806bbeabddac63c97` after divergence.
+
+## Retry and eligibility controls
+
+At the first checkpoint, all four daemon suites passed (139, 45, 39, and 34 tests). Two additional controls then exposed separate problems. A retry naming a different replacement received HTTP 200 and an idempotent success. An existing window staged before the original deadline also received HTTP 200. Coven `91df09cab5aaa895cc901989563d13525a1d7617` rejected both. That candidate includes Coven main `7943a88b5807a5cb07b84e783938c3cbbdf8e987`. Its four suites passed (140, 45, 39, and 34 tests) with resolved lockfile SHA-256 `e381ff6b40e317415624f6636ede3e6f77d7bff8b9e711bdc2ea901fdea35dea`. The pinned Threads fast and full gates passed at `a460f8afc4172c0bc8fe750c266f045d6fc79e6d`.
+
+Retrying the fresh edits request after losing its response exposed an independent failure: each attempt staged a new proposal. The recovery-specific `freshIntakeFor` request identifies the reviewed source proposal and revision. It requests the original edits through normal intake and returns the committed replacement ID when an owner retries the same request. The lost-response regression restarted the daemon between submissions.
+
+## Contracts, authority and compatibility
+
+Familiar Contract RFC-0001’s delayed-apply rule at `93f486cf`, Threads Phase-5 §4, `WindowCloseReason::Superseded`, `ProposalWindowCloseAuditDetail`, the typed-close SQL trigger, and the J6/J8 daemon contract define the applicable invariants. Coven owns the HTTP decision and intake routes, normal Ward classification and scheduling, and the SQLite commit. The runtime changes for this decision are in `crates/coven-cli/src/api.rs`, `api/window_recovery.rs`, and `threads_gate.rs`; real-daemon coverage is in `tests/threads_e2e.rs` and `tests/support/threads_audit_lifecycle_cases.rs`. The owner procedure is in Coven's `docs/ward-durability.md`.
+
+The recovery-specific intake option is additive. Existing proposal IDs, deadlines, typed close tags, and historical rows retain their earlier meaning. The superseded row adds the replacement ID and revision to its detail and uses the existing approver column. An explicit retry claiming a particular replacement requires a matching recorded identity; historical rows lacking that binding cannot prove the claim. The decision adds no SQL schema migration or public Rust enum variant. PR #1876 already introduces private replay-envelope storage for prospective proposals. The owner receipt references IDs and hashes. All test inputs are synthetic. The private archive retains full fixture captures.
+
+## Local gates and first attempts
+
+The signed daemon candidate passed its complete local PR gate over `7943a88b5807a5cb07b84e783938c3cbbdf8e987...9a2a436f119e5cea7bc4f87bc74c383e2a174f96`, including locked workspace tests, Clippy, privacy, secrets, all 43 Policy guard commands and the dependency audit. The earlier checkpoint on the older dependency graph failed the dependency audit. Current main supplied the dependency repair; this change adds no advisory exception.
+
+On the original qualification pair all four feature-enabled daemon targets passed (141, 45, 39 and 34). All 152 scenario manifests reported a passing result and the local override. Independent replay of the three replacement captures verified both deadlines, terminal cardinality, owner attribution, replacement binding, apply and intent cardinality, read-only census state, and exact target bytes. The private archive named `echo-1716-supersession-9a2a436f.tar.gz` retains the first failures, manifests, raw fixture captures, Cargo metadata, logs and replay checker. Its SHA-256 is `0ea6d1d231f4f5918b8a0e8e912b48b3f07758c72aba667379e3af69ecbab624`.
+
+The first feature-enabled daemon run on the signed review pair had one corpus-generator failure in `scheduled_valid_roster_metadata_rejects_at_deadline_and_after_restart`. It returned an unsuccessful status with empty stderr. The other 140 E2E tests and the three sibling suites passed. Direct invocation of `generate_phase5_retired_ward_corpus` succeeded. The complete repeat used four test workers and a new artifact directory. The repeat passed all four suites (141, 45, 39 and 34), with 152 passing manifests identifying both signed revisions and the local override. The cause of the first generator exit remains undetermined. The private archive `echo-1716-signed-supersession.tar.gz` includes both attempts, the generated corpus, the byte and audit replay checker, and the final daemon PR gate log. Its SHA-256 is `ff8c9a8f3695bbdaa6b78bb9a3ce2953a83608b26e4b3369e3e5cd74ad33692c`.
+
+## Reproduction
+
+Apply a Cargo patch for the Coven Threads Git dependency in a disposable checkout of the named Coven revision. Point `coven-threads-core` to the named local Threads checkout, resolve the lockfile, and confirm that Cargo metadata returns the local manifest path and a null source. Run the following from the disposable daemon checkout.
+
+```sh
+COVEN_THREADS_E2E_REQUIRE_LOCAL_OVERRIDE=1 cargo test --locked -p coven-cli --features threads-test-clock --test threads_e2e restored_opening_allows_explicit_owner_supersession_after_deadline
+```
+
+Qualification commands on the selected trees follow. Use the repository-pinned compiler for each repository. The override belongs in the disposable pair checkout; run the local PR gate on the committed dependency graph.
+
+```sh
+bash scripts/agent-check.sh fast
+bash scripts/agent-check.sh full
+bash scripts/dev-verify.sh --pr
+COVEN_THREADS_E2E_REQUIRE_LOCAL_OVERRIDE=1 cargo test --locked -p coven-cli --features threads-test-clock --no-fail-fast --test threads_e2e --test threads_identity_invariants --test threads_protected_intake --test threads_terminal_recovery
+```
+
+The required stable daemon pin remains `226bfcc89ff6cad4bc9cc9618dad6fea970ecf58`. This evidence uses the feature candidate on current main’s integration base; the pin predates the recovery change. The designated 30-day collector retains its own source and evidence. [Daemon PR #1876](https://github.com/OpenCoven/coven/pull/1876) · [Collector #111](https://github.com/OpenCoven/coven-threads/issues/111)
+
+The scope excludes retrospective reconstruction of audit-only orphans, quarantined invalid claims and unprovable applies. Rollback before delivery consists of withdrawing the candidate branches. For a deployed daemon, retain committed audit rows and return the affected proposals to the prior fail-closed behavior. Criterion 4 remains open for histories outside this packet. Val retains the coherence and freeze decisions.
