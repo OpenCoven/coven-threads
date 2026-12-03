@@ -299,6 +299,8 @@ Delayed apply needs audit moments:
 Deadline expiry is a trigger for revalidation, not a successful or failed
 terminal state by itself. There is no `proposal_expired` terminal event.
 
+**Restored opening after interrupted owner visibility (Val, 2026-12-03).** When the daemon restores a newly opened proposal from committed replay inputs, matching replay at or after the original deadline leaves the opening held and available for owner inspection if continuous visibility is unproven. The original opening and deadline remain part of its history. An authenticated owner who still wants the change submits a fresh proposal through normal intake and explicitly identifies that replacement when superseding the held proposal. A committed replacement reference and the owner's decision justify exactly one `proposal_rejected` close with reason `superseded` and no replay result. The replacement has a distinct proposal ID, submission receipt, opening and full veto period of its own. Only its own Gate-4 revalidation can authorize its apply. Recovery, elapsed time and repeated requests confer no additional authority.
+
 WARD-C6 matters by analogy: a time-separated, lossy or delayed boundary needs a
 ledger. A proposal whose evidence cannot be replayed at deadline fails closed.
 Future Cave surfaces should extend `ProposalView` only after daemon evidence
