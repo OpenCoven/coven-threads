@@ -495,7 +495,9 @@ function* textMutants(text) {
   yield `\ufeff${text}`;
   yield `${text} x`;
   yield text.replace(/"(\w+)":/, '"$1": 1, "$1":');
-  yield text.replace(/"/, '"\\ud800');
+  // Insert one lone surrogate just inside the first JSON string.
+  const quote = text.indexOf('"');
+  yield quote < 0 ? text : text.slice(0, quote + 1) + "\\ud800" + text.slice(quote + 1);
   yield text.replace(/(\d+)/, "9007199254740993");
   yield text.replace(/(\d+)/, "1e400");
   yield text.replace(/(\d+)/, "1e16");
