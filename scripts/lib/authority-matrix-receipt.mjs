@@ -8,7 +8,7 @@ export function validateMatrix(entries, profiles, operations, nodeVersion) {
   for (const { profile, feature, general, keyring } of entries) {
     if (!required.delete(`${profile}/${feature}`)) throw new Error("duplicate or unexpected matrix cell");
     if (!general || !keyring || general.mismatched !== 0 || general.failOpen !== 0 || keyring.mismatches !== 0) throw new Error("matrix has failures or missing outcomes");
-    if (!positive(general.cases) || general.vectors !== 132 || !positive(keyring.cases) || !positive(keyring.validControls)) throw new Error("matrix coverage is empty");
+    if (!positive(general.cases) || general.vectors !== 133 || !positive(keyring.cases) || !positive(keyring.validControls)) throw new Error("matrix coverage is empty");
     if (!positive(general.multifaults?.pairs) || !positive(general.multifaults?.triples)) throw new Error("pair/triple samples are missing");
     if (!positive(keyring.byCode?.integrity_role_unknown) || !positive(keyring.byCode?.json_duplicate_key)) throw new Error("keyring role/duplicate coverage is missing");
     for (const operation of operations) if (!positive(general.byOperation?.[operation])) throw new Error(`operation ${operation} did not execute`);
