@@ -11,6 +11,8 @@ break under Cargo `^0.1`, so this ships on the `0.2.x` line rather than as a
 
 ### Added
 
+- Automation-authority v1 now includes a conformance vector requiring refusal of consumption on an empty lifecycle chain.
+
 - `automation_authority`: a Rust port of the profile's reference validator for
   the trusted daemon. It covers:
   - strict I-JSON parsing;
