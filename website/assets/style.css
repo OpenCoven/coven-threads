@@ -8,6 +8,7 @@ article > :where(p:not(:has(img)), ul, ol, blockquote) { max-width: 78ch; }
 #search-results .search-excerpt { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.7; }
 #search-results mark { background: color-mix(in srgb, var(--violet) 25%, transparent); color: var(--text); border-radius: 2px; }
 @media (max-width: 760px) {
-  .boundary { flex-direction: column; flex-wrap: nowrap; gap: 12px; }
+  .boundary { flex-direction: column; flex-wrap: nowrap; gap: 12px; font-size: 13px; }
+  .boundary .trusted small { font-size: 12px; line-height: 1.6; }
   .boundary b { transform: rotate(90deg); font-size: 16px; }
 }
