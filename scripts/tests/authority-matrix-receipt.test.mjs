@@ -10,7 +10,7 @@ function fixture() {
     const common = { node: process.version, inputSha256: "a".repeat(64), binarySha256: "b".repeat(64), build: { serde_json_arbitrary_precision: feature === "arbitrary_precision", debug_assertions: profile === "debug" } };
     return {
       profile, feature,
-      general: { ...structuredClone(common), cases: 200, vectors: 132, mismatched: 0, failOpen: 0, multifaults: { pairs: 12, triples: 12 }, byOperation: Object.fromEntries(operations.map((operation) => [operation, 50])), replayResults: Object.fromEntries(operations.slice(1).map((operation) => [operation, { compared: 10, nonNullState: 10 }])) },
+      general: { ...structuredClone(common), cases: 200, vectors: 133, mismatched: 0, failOpen: 0, multifaults: { pairs: 12, triples: 12 }, byOperation: Object.fromEntries(operations.map((operation) => [operation, 50])), replayResults: Object.fromEntries(operations.slice(1).map((operation) => [operation, { compared: 10, nonNullState: 10 }])) },
       keyring: { ...structuredClone(common), cases: 800, validControls: 8, mismatches: 0, byCode: { integrity_role_unknown: 1, json_duplicate_key: 1 } },
     };
   }));

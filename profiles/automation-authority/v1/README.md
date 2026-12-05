@@ -7,7 +7,7 @@ Portable artifacts for `OpenCoven/coven-threads#29`.
   verifier, reference policy, lifecycle, replay, proposal, dispatch, and
   evidence-read validator.
 - `manifest.json` — exact positive/negative vector inventory and expectations.
-- `vectors/` — 132 signed conformance vectors across all 18 issue categories.
+- `vectors/` — 133 signed conformance vectors across all 18 issue categories.
 - `keyring.json` — synthetic principal, protected-owner, auditor, and Threads
   authority public keys used only by the vectors.
 - `schemas/keyring.schema.json` — closed role/identity contract for the
@@ -30,10 +30,9 @@ with the specification, which ranks above it (§1).
 
 1. **A consume is valid only from `approved`** (2026-10-20, §7).
    `applyLifecycleEvent` checked only a consume's target state, so a consume
-   from `revoked`, `expired`, `rejected` or `requested` was accepted, and a
+   from `required` (an empty chain), `revoked`, `expired`, `rejected` or `requested` was accepted, and a
    recurring approval returned to `approved`. It is now
-   `lifecycle_transition_invalid`. Vector:
-   `16-revoked-approval-cannot-be-consumed`.
+   `lifecycle_transition_invalid`. Vectors: `16-consume-on-empty-chain-is-refused` and `16-revoked-approval-cannot-be-consumed`.
 2. **An evidence sensitivity is one of the names** (2026-10-20, §10).
    `authorizeEvidenceRead` looked the sensitivity up with `Object.hasOwn`,
    which converts its argument to a property name, so `["internal"]` was read
@@ -63,7 +62,7 @@ Signatures go through a caller-supplied `SignatureVerifier`, so the core keeps
 no crypto backend.
 
 - `cargo test -p coven-threads-core --test automation_authority_vectors` runs
-  all 132 vectors, every operation the manifest names, as `run-vectors.mjs`
+  all 133 vectors, every operation the manifest names, as `run-vectors.mjs`
   runs them.
 - `scripts/automation-authority-differential.mjs` runs both validators on
   about 126,000 mutants of those vectors and requires the same first code, or
