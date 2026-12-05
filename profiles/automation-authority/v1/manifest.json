@@ -1212,6 +1212,18 @@
       }
     },
     {
+      "id": "16-consume-on-empty-chain-is-refused",
+      "category": 16,
+      "kind": "negative",
+      "file": "16-consume-on-empty-chain-is-refused.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": false,
+        "error_code": "lifecycle_transition_invalid",
+        "outcome": null
+      }
+    },
+    {
       "id": "16-revocation-dispatching",
       "category": 16,
       "kind": "positive",
