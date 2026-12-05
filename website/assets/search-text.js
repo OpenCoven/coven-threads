@@ -9,8 +9,9 @@ export function hasMatch(text, query) {
   return !matches(text, query).next().done;
 }
 
-export function excerpt(text, query, limit = 180) {
-  const source = text.replace(/\s+/g, ' ').trim();
+export function excerpt(text, query, limit = 180, passages = []) {
+  const preferred = passages.find(passage => hasMatch(passage.prose, query));
+  const source = (preferred?.text ?? text).replace(/\s+/g, ' ').trim();
   const first = matches(source, query).next().value;
   const match = first?.index ?? -1;
   const matchLength = first?.[0].length ?? 0;

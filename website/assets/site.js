@@ -29,7 +29,7 @@ async function find() {
     for (const p of matches) {
       const a = document.createElement('a');
       a.href = p.url;
-      a.append(highlighted(p.title, q, 'search-title'), highlighted(excerpt(p.text, q), q, 'search-excerpt'));
+      a.append(highlighted(p.title, q, 'search-title'), highlighted(excerpt(p.text, q, 180, p.passages), q, 'search-excerpt'));
       results.append(a);
     }
   }catch{results.textContent='Search could not load. Use the documentation menu to browse.';}

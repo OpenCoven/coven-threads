@@ -44,3 +44,13 @@ test('selection and highlighting share the same Unicode case matching', () => {
     assert.equal(hasMatch(text, query), highlightMatches(text, query).some(part => part.match));
   }
 });
+
+test('excerpts prefer matching prose over filenames and keep code-only matches available', () => {
+  const text = 'See PHASE-5-APPROVAL.md. Human approval requires live evidence.';
+  const passages = [
+    { text: 'See PHASE-5-APPROVAL.md.', prose: 'See .' },
+    { text: 'Human approval requires live evidence.', prose: 'Human approval requires evidence.' },
+  ];
+  assert.equal(excerpt(text, 'approval', 180, passages), 'Human approval requires live evidence.');
+  assert.ok(excerpt(text, 'PHASE-5', 180, passages).includes('PHASE-5-APPROVAL.md'));
+});

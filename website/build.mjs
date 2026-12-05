@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Marked, Renderer } from 'marked';
 import GithubSlugger from 'github-slugger';
 import { headingText } from './heading-text.mjs';
-import { searchText } from './search-index.mjs';
+import { searchText, searchPassages } from './search-index.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(here);
 const out = path.join(here, 'dist');
@@ -54,7 +54,7 @@ for (const p of pages) {
   const html = parser.parse(markdown);
   await mkdir(path.join(out,'docs',path.dirname(p.slug)),{recursive:true});
   await writeFile(path.join(out,`docs/${p.slug}.html`),shell(p.title, routes.get(p.file),`<article>${html}</article>`,toc,p.file));
-  search.push({title:p.title,url:routes.get(p.file),text:searchText(parser.lexer(markdown))});
+  search.push({title:p.title,url:routes.get(p.file),text:searchText(parser.lexer(markdown)),passages:searchPassages(parser.lexer(markdown))});
 }
 const home = `<section class="hero"><p class="eyebrow">OpenCoven / Threads</p><h1>Bind the authority.<br><em>Keep the weave.</em></h1><p class="lead">Typed contracts for the surfaces that make a familiar who they are. Threads validates protected mutations inside the trusted Coven daemon.</p><div class="hero-actions"><a class="primary" href="/docs/concepts">Read the concepts <span>→</span></a><a href="/docs/architecture">Explore the architecture ↗</a></div><div class="boundary"><span>Familiar / client</span><b aria-hidden="true">→</b><span class="trusted">Coven daemon <small>Threads validator</small></span><b aria-hidden="true">→</b><span>Protected surface</span></div><p class="caption">The daemon authenticates and owns effects. Threads supplies the typed verdict.</p></section><section class="intro-grid" aria-label="Documentation paths"><a href="/docs/authority-model"><span class="eyebrow">01 / Validate</span><h2>Authority, made explicit.</h2><p>Permit, degrade to proposal, or reject. Understand how a bound writer, covered channel, strands and predicate contribute to a verdict.</p><span class="card-link">Authority model →</span></a><a href="/docs/channels-and-strands"><span class="eyebrow">02 / Preserve</span><h2>Know what must hold.</h2><p>Threads bind surfaces to writers. Strands carry commitments. Channels describe the load a weave must survive.</p><span class="card-link">Channels & strands →</span></a><a href="/docs/automation-authority-profile"><span class="eyebrow">03 / Integrate</span><h2>Carry the evidence.</h2><p>Explore the versioned automation authority profile, operation-specific decisions, schemas and portable conformance vectors.</p><span class="card-link">Automation authority →</span></a><a href="/docs/phases"><span class="eyebrow">04 / Verify</span><h2>Read the delivery ledger.</h2><p>Design freezes, source provenance, daemon proof and human acceptance are recorded separately, with their dates and limits intact.</p><span class="card-link">Status & evidence →</span></a></section><aside class="notice"><strong>The trust boundary stays in Coven.</strong><p>Threads does not issue credentials, write protected files, own persistence, or grant authority to a prompt or descriptor. Unknown or ambiguous authority fails closed.</p></aside>`;
 await writeFile(path.join(out,'index.html'),shell('Protected-authority documentation','/',home));
