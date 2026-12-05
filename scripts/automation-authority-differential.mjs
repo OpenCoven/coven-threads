@@ -495,7 +495,7 @@ function* textMutants(text) {
   yield `\ufeff${text}`;
   yield `${text} x`;
   yield text.replace(/"(\w+)":/, '"$1": 1, "$1":');
-  yield text.replace(/"/, '"\\ud800');
+  yield text.replace(/"/g, '"\\ud800');
   yield text.replace(/(\d+)/, "9007199254740993");
   yield text.replace(/(\d+)/, "1e400");
   yield text.replace(/(\d+)/, "1e16");
