@@ -66,3 +66,13 @@ COVEN_THREADS_E2E_REQUIRE_LOCAL_OVERRIDE=1 cargo test --locked -p coven-cli --fe
 The required stable daemon pin remains `226bfcc89ff6cad4bc9cc9618dad6fea970ecf58`. This evidence uses the feature candidate on current main’s integration base; the pin predates the recovery change. The designated 30-day collector retains its own source and evidence. [Daemon PR #1876](https://github.com/OpenCoven/coven/pull/1876) · [Collector #111](https://github.com/OpenCoven/coven-threads/issues/111)
 
 The scope excludes retrospective reconstruction of audit-only orphans, quarantined invalid claims and unprovable applies. Rollback before delivery consists of withdrawing the candidate branches. For a deployed daemon, retain committed audit rows and return the affected proposals to the prior fail-closed behavior. Criterion 4 remains open for histories outside this packet. Val retains the coherence and freeze decisions.
+
+## Verification after the Coven main merge
+
+Coven #1876 merged at `4281538e6478b95bebecf92ce0ab99040d1b13db`, tree `672722600125f2dda6aff62d72ab647732a35231`. Its committed Cargo.lock selects Threads `7b5a9e688bff46bf9093e6065820921d119c4747`. In an isolated macOS checkout, Cargo metadata resolved the daemon's core dependency to the local Threads candidate `0ebf369406cceab4dbe72798fef5aa95b1380854` through the disposable override. [Coven merge](https://github.com/OpenCoven/coven/pull/1876)
+
+With `COVEN_THREADS_E2E_REQUIRE_LOCAL_OVERRIDE=1` and a fresh artifact directory, the command below passed 142 E2E, 45 identity, 39 protected-intake and 34 terminal-recovery tests. All 153 retained fixture manifests recorded passing results and the expected pair. Independent replay confirmed the original and replacement deadlines, one terminal per opening, owner-bound supersession, replacement apply-intent cardinality and the three target digests. The transient read failure and the subsequent restart each preserved zero terminals and zero intents. The real-daemon journeys exercised missing-reply and post-restart retries. Earlier first failures remain recorded above. These results cover the prospective restored-window cases. Audit-only orphan recovery, uncertain historical applies and Phase‑5 acceptance remain open.
+
+```sh
+cargo test --locked -p coven-cli --features threads-test-clock --no-fail-fast --test threads_e2e --test threads_identity_invariants --test threads_protected_intake --test threads_terminal_recovery -- --test-threads=4
+```
