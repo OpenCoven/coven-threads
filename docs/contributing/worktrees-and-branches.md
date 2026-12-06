@@ -5,8 +5,11 @@ the same machine. This page sets the conventions that keep their work from
 colliding, and the read-only audit that shows what can be cleaned up.
 
 Removing a worktree or deleting a branch destroys work if the classification
-is wrong. So the audit only reports. A maintainer approves each removal, by
-name, before anyone runs it.
+is wrong. So the audit only reports. There is one exception to "ask first": a
+session may remove a clean worktree and local branch **it created itself**
+once the audit classes it `merged-safe-to-remove`. A maintainer approves every
+other removal, by name, before anyone runs it. That includes every remote
+branch.
 
 ## Branch names
 
@@ -97,6 +100,9 @@ A local branch checked out in a protected worktree inherits that worktree's
 class. A merged branch that is checked out is removed through its worktree row.
 
 ## Cleaning up
+
+Your own merged worktree and branch: run the printed commands yourself. For
+everything else:
 
 1. Run the audit with `--github` after a fresh fetch.
 2. Post the `merged-safe-to-remove` rows and their printed commands on the

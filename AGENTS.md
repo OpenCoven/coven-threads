@@ -172,9 +172,11 @@ available, but:
   history is not protocol source.
 
 Name branches `<type>/<issue>-<slug>` and put worktrees under `.worktrees/`.
-Never remove a locked, dirty or outside-repository worktree, or an unmerged
-branch, that you did not create. `node scripts/worktree-audit.mjs` reports
-what is safe to clean up and never deletes anything; see
+You may remove a clean worktree and branch that you created once the audit
+classes it `merged-safe-to-remove`. Removing anything else, including any
+remote branch, needs the maintainer's approval naming it.
+`node scripts/worktree-audit.mjs` reports what is safe to clean up and never
+deletes anything; see
 [worktrees and branches](docs/contributing/worktrees-and-branches.md).
 
 Phase gates matter. Phase N+1 does not silently bypass an unresolved freeze or
