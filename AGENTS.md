@@ -192,6 +192,15 @@ stays the only source of the words. A change that renames a heading, moves a
 listed page or edits `pages.json` must pass the website steps of the gate
 (`npm test`, `npm run build`, `npm run check` under `website/`).
 
+`node scripts/docs-check.mjs` checks every tracked Markdown file. It fails on a
+broken repository link or heading anchor, and on a document missing from its
+index: [`docs/README.md`](docs/README.md),
+[`docs/reviews/README.md`](docs/reviews/README.md) or
+[`docs/superpowers/README.md`](docs/superpowers/README.md). Both gates and CI
+run it through `scripts/tests/docs-check.test.mjs`. Dated records under
+`docs/reviews/` are immutable: add a new record and an index row instead of
+editing an old one.
+
 ## Completion evidence
 
 Every authority-relevant pull request must state:
