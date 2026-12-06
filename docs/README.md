@@ -46,6 +46,13 @@ checkpoints are under [History](#history).
 | [Plans and design specs](superpowers/README.md) | Implementation plans and design specs, with their delivery status. |
 | [Diagrams](diagrams/README.md) | What each architecture diagram shows, its sources, and how to regenerate it. |
 
+## Working in this repository
+
+| Doc | What it covers |
+|---|---|
+| [Code map](agent/code-map.md) | Every module, test, example and script: what it does, its spec section, whether it is protected, and the narrowest command that proves a change. Checked against the tree by `scripts/code-map-check.mjs`. |
+| [Worktrees and branches](contributing/worktrees-and-branches.md) | Branch names, where worktrees live, ownership and locks, and the read-only cleanup audit. |
+
 ## Who this is for
 
 - **Operators / principals** who want to understand what protects a familiar's identity surface and what the failure modes look like.
