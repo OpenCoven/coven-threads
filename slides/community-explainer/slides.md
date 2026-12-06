@@ -16,39 +16,6 @@ fonts:
   mono: 'JetBrains Mono'
 ---
 
-<style>
-:root {
-  /* Dark --oc-* tokens of the OpenCoven brand profile; see docs/design/coven-tokens.json. */
-  --oc-purple-deep: #211a2b; /* --oc-surface-3 */
-  --oc-purple-mid: #a998b5; /* --oc-text-subtle */
-  --oc-purple-light: #cbbfd3; /* --oc-text-muted */
-  --oc-purple-accent: #b991ff; /* --oc-presence */
-  --oc-gold: #ffd27a; /* --oc-pending-text */
-  --oc-sage: #93e6b4; /* --oc-success-text */
-  --oc-red: #ffb4ac; /* --oc-blocked-text */
-  --oc-bg: #050409; /* --oc-bg */
-  --oc-surface: #0f0d14; /* --oc-surface-1 */
-  --oc-ink: #f7f3fa; /* --oc-text */
-}
-.slidev-layout { background: var(--oc-bg); color: var(--oc-ink); font-family: 'Inter', system-ui, sans-serif; }
-h1, h2 { font-family: 'EB Garamond', Georgia, serif; letter-spacing: -0.01em; }
-h1 { color: #fff; font-weight: 600; }
-h2 { color: var(--oc-purple-accent); font-weight: 500; }
-.label { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--oc-purple-mid); margin-bottom: 0.6rem; font-family: 'Inter', sans-serif; }
-.card { background: var(--oc-surface); border: 1px solid color-mix(in srgb, var(--oc-purple-light) 18%, transparent); border-radius: 10px; padding: 1rem 1.2rem; color: var(--oc-ink); }
-.card strong { color: var(--oc-purple-accent); }
-.anti { background: color-mix(in srgb, var(--oc-red) 8%, transparent); border: 1px solid color-mix(in srgb, var(--oc-red) 55%, transparent); border-left: 4px solid var(--oc-red); border-radius: 8px; padding: 1rem 1.2rem; }
-.anti .anti-title { color: var(--oc-red); font-weight: 600; letter-spacing: 0.02em; font-size: 0.9rem; }
-.good { background: color-mix(in srgb, var(--oc-sage) 8%, transparent); border: 1px solid color-mix(in srgb, var(--oc-sage) 55%, transparent); border-left: 4px solid var(--oc-sage); border-radius: 8px; padding: 1rem 1.2rem; }
-.good .good-title { color: var(--oc-sage); font-weight: 600; letter-spacing: 0.02em; font-size: 0.9rem; }
-.pull { font-family: 'EB Garamond', Georgia, serif; font-size: 1.6rem; line-height: 1.35; color: #fff; border-left: 3px solid var(--oc-purple-accent); padding: 0.4rem 0 0.4rem 1.2rem; }
-code { color: var(--oc-purple-accent); background: color-mix(in srgb, var(--oc-purple-accent) 8%, transparent); padding: 0.1em 0.35em; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.92em; }
-.chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.chip-designed { background: color-mix(in srgb, var(--oc-purple-mid) 18%, transparent); color: var(--oc-purple-light); border: 1px solid color-mix(in srgb, var(--oc-purple-mid) 45%, transparent); }
-.chip-shipped { background: color-mix(in srgb, var(--oc-sage) 18%, transparent); color: var(--oc-sage); border: 1px solid color-mix(in srgb, var(--oc-sage) 55%, transparent); }
-.chip-deferred { background: color-mix(in srgb, var(--oc-purple-light) 8%, transparent); color: var(--oc-purple-mid); border: 1px solid color-mix(in srgb, var(--oc-purple-light) 25%, transparent); }
-.big { font-size: 3.2rem; font-family: 'EB Garamond', Georgia, serif; color: var(--oc-purple-accent); font-weight: 600; }
-</style>
 
 ---
 layout: default

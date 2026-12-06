@@ -94,7 +94,10 @@ test("the documentation website uses the snapshot's colors, readable in both the
   }
 });
 
-test("the community explainer deck uses the snapshot's colors", () => {
-  const actual = variables(read("slides/community-explainer/slides.md"), ":root");
+test("the community explainer deck uses the snapshot's colors, globally", () => {
+  // A <style> block inside slides.md is scoped to one slide, so the deck's
+  // variables live in style.css, which Slidev loads for every slide.
+  assert.doesNotMatch(read("slides/community-explainer/slides.md"), /<style>/);
+  const actual = variables(read("slides/community-explainer/style.css"), ":root");
   for (const [name, reference] of Object.entries(DECK)) assert.equal(actual[name], token(reference), name);
 });

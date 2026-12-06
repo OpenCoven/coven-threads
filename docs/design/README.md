@@ -16,7 +16,7 @@ Cave's `--accent-presence` and the website's earlier hand-picked values.
 |---|---|---|
 | Diagrams (`docs/diagrams/`) | `build-theme.mjs` writes `mermaid-config.json` and a generated `classDef` block in each source. Sources name a role, never a color. | `node docs/diagrams/build-theme.mjs --check` and `scripts/tests/coven-design.test.mjs` |
 | Website (`website/assets/style.css`) | The `:root` (dark) and `[data-theme=light]` variables equal the tokens in the table below. | `scripts/tests/coven-design.test.mjs`, which also checks text contrast in both themes |
-| Slide deck (`slides/community-explainer/slides.md`) | Its `:root` variables equal the tokens in the table below; every other color is a `color-mix` of those variables. | `scripts/tests/coven-design.test.mjs` |
+| Slide deck (`slides/community-explainer/style.css`) | Its `:root` variables equal the tokens in the table below; every other color is a `color-mix` of those variables. Slidev loads `style.css` for every slide. | `scripts/tests/coven-design.test.mjs` |
 
 | Website variable | Dark | Light |
 |---|---|---|
@@ -79,12 +79,31 @@ Rules:
 
 ## Exports not yet regenerated
 
-Two committed PDFs predate this palette, and neither can yet be regenerated
-from a pinned toolchain:
+Two committed PDFs predate this palette. Neither is reproducible from what the
+repository holds today, and whether to re-export, replace or retire each one
+is an open decision on #140:
 
-- `slides/community-explainer/coven-threads-community-explainer.pdf` is an
-  export of the deck, whose source now uses the tokens. Slidev runs from a
-  global install here, not from the deck's lockfile.
-- `docs/coven-threads-explainer.pdf` has no committed source.
+- `slides/community-explainer/coven-threads-community-explainer.pdf` (13
+  pages) was assembled with ImageMagick from raster slides. Three of its slides
+  (Show'n Spells, The Core Move, Enforcement Flow) are artwork that is not in
+  `slides/community-explainer/public/`. The deck's text slides in that PDF show
+  Slidev's default theme, because the deck's `<style>` block sat inside its
+  first slide and Slidev scoped it to that slide only; the styles now live in
+  `style.css`.
+- `docs/coven-threads-explainer.pdf` (6 letter-size pages) was typeset with
+  LaTeX. Its source is not in the repository.
 
-Whether to re-export, replace or retire each one is an open decision on #140.
+To export the deck from the pinned toolchain (Slidev 52.15.2 from the deck's
+lockfile):
+
+```sh
+pnpm --dir slides/community-explainer install --frozen-lockfile
+cd slides/community-explainer
+pnpm exec slidev export slides.md --format pdf --executable-path <Chromium binary> --output <file>
+```
+
+`playwright-chromium` downloads its own browser only when pnpm is allowed to
+run its install script, so pass `--executable-path` or run
+`pnpm exec playwright install chromium-headless-shell` once. Slidev labels
+itself "(global)" whenever it runs from a pnpm store path; that label does not
+mean an unpinned install.
