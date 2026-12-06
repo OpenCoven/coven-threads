@@ -8,6 +8,7 @@ You can contribute implementation changes and documentation corrections within t
 2. Read `../familiar-contract/rfcs/RFC-0001-familiar-contract.md`. RFC-0001 governs familiar identity and Ward requirements and wins on conflicts.
 3. Read `../coven/docs/SAFETY-MODEL.md` for the daemon trust boundary.
 4. Use a GitHub issue for changes to public contracts or cross-repository behavior. Link the relevant `threads-*` bead when Beads is available; a clean-clone contribution must not require a personal Beads database.
+5. Follow [worktrees and branches](docs/contributing/worktrees-and-branches.md) for branch names, where worktrees live, and how to clean up after a merge.
 
 ## Local verification
 
