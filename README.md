@@ -1,5 +1,7 @@
 # coven-threads
 
+<img src="https://raw.githubusercontent.com/OpenCoven/.github/93d44fab673718401cf8374d1a579813c163db1b/profile/assets/readme-kit/protocol.svg" width="100%" alt="" />
+
 **November 28, 2026.** Phases 0–4 remain frozen. Val deferred Phase 5 on November 26–27. Seven coherence criteria have acceptances limited to specific revisions. Audit completeness remains unresolved, and all eight criteria need evidence on one common set of revisions before Val can reconsider coherence and then freeze. [Coherence decision](https://github.com/OpenCoven/coven-threads/issues/13#issuecomment-7207324591) · [Freeze decision](https://github.com/OpenCoven/coven-threads/issues/14#issuecomment-7214040820) · [Delivery plan](docs/strategy.md#work-remaining-for-phase-5)
 
 **License:** the committed `LICENSE` and Cargo package metadata specify MIT. The frozen design retains an older Apache-2.0 plan; reconciling that historical text requires a maintainer decision, not an inferred license change.
