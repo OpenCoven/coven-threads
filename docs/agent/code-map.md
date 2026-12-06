@@ -151,6 +151,18 @@ explained in [automation-authority-profile.md](../automation-authority-profile.m
 Shared helpers live in `scripts/lib/`, and every script's tests in
 `scripts/tests/`. The gates run `node --test scripts/tests/*.test.mjs`.
 
+## Documentation tooling
+
+| Path | What it does | Run by |
+|---|---|---|
+| `docs/design/coven-tokens.json` | Pinned snapshot of the OpenCoven brand tokens (`--oc-*`); the only source of color for diagrams, website and deck. | read by the two tools below and `scripts/tests/coven-design.test.mjs` |
+| `docs/design/extract-tokens.mjs` | Rewrites the snapshot from an `OpenCoven/ui` commit. | you, when adopting a newer upstream profile |
+| `docs/diagrams/build-theme.mjs` | Writes `docs/diagrams/mermaid-config.json` and each source's generated `classDef` block; `--check` fails on drift, color literals or contrast. | you; the gates through `scripts/tests/coven-design.test.mjs` |
+| `docs/diagrams/render.sh` | Renders every `docs/diagrams/src/*.mmd` to SVG and 2x PNG with the pinned Mermaid CLI. | you, after `build-theme.mjs` |
+
+See the [design tokens README](../design/README.md) for the role table and the
+refresh procedure.
+
 ## End-to-end and daemon evidence
 
 | Path | What it is |
@@ -174,7 +186,8 @@ Start with the [E2E contract](../testing/e2e-contract.md). Calling
 | a CI pin or action | `.github/workflows/*.yml` | `node scripts/check-ci-pins.mjs "$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)"` | Protected path. |
 | the Coven pin | `e2e/compatibility.toml` | `node --test scripts/tests/daemon-compatibility.test.mjs` | Protected path. A full 40-character SHA. |
 | a spec under `specs/` | the spec | `node scripts/docs-check.mjs` | Change control: open or cite an issue, add a dated blockquote erratum naming the issue (for example `> **Delivery erratum (2026-09-11, #44):** …`) rather than silently rewriting frozen text, and get Val's explicit approval for that PR. Semantic changes to a frozen spec reopen its phase gate. |
-| a diagram | `docs/diagrams/src/*.mmd` | `docs/diagrams/render.sh` | Never hand-edit rendered files; see the [diagrams README](../diagrams/README.md). |
+| a diagram | `docs/diagrams/src/*.mmd`, naming roles with `class ID role`, never colors | `node docs/diagrams/build-theme.mjs`, then `docs/diagrams/render.sh` | Never hand-edit rendered files; see the [diagrams README](../diagrams/README.md). |
+| the palette | `docs/design/coven-tokens.json` via `docs/design/extract-tokens.mjs` | `node docs/diagrams/build-theme.mjs`, `docs/diagrams/render.sh`, then `node --test scripts/tests/coven-design.test.mjs` | Update the website and deck variables in the same PR; see the [design tokens README](../design/README.md). |
 | a docs page | `docs/*.md` | `node scripts/docs-check.mjs`; for pages in `website/pages.json` also `npm test --prefix website`, `npm run build --prefix website`, `npm run check --prefix website` | Docs never amend specs. |
 | a script | `scripts/*` | `node --test scripts/tests/<name>.test.mjs` | Add it to this map. |
 

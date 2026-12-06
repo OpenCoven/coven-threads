@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Keeps docs/agent/code-map.md honest. Fails when:
-//   - a tracked Rust source, test or example, a top-level script, or an e2e
-//     file is missing from the map;
+//   - a tracked Rust source, test or example, a top-level script, an e2e
+//     file, or a docs tool (docs/**/*.mjs, docs/**/*.sh) is missing from the
+//     map;
 //   - the map names a repository path that does not exist;
 //   - an agent/manifest.yaml protected path is missing from the map or from
 //     the repository.
@@ -21,6 +22,7 @@ export const REQUIRED = [
   /^crates\/[^/]+\/examples\/[^/]+\.rs$/,
   /^scripts\/[^/]+$/,
   /^e2e\/[^/]+$/,
+  /^docs\/.+\.(?:mjs|sh)$/,
 ];
 
 const ROOTS = ["crates/", "scripts/", "profiles/", "e2e/", "specs/", "docs/", "website/", "slides/", "rfcs/", ".github/", "agent/"];

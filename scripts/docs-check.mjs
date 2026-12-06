@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 
 export const INDEXES = [
   { index: "docs/README.md", members: /^docs\/(?:testing\/)?[^/]+\.md$/ },
+  { index: "docs/README.md", members: /^docs\/[^/]+\/README\.md$/ },
   { index: "docs/reviews/README.md", members: /^docs\/reviews\/[^/]+\.md$/ },
   { index: "docs/superpowers/README.md", members: /^docs\/superpowers\/(?:plans|specs)\/[^/]+\.md$/ },
 ];

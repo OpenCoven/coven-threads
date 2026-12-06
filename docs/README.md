@@ -45,6 +45,7 @@ checkpoints are under [History](#history).
 | [Dated reviews and evidence](reviews/README.md) | Index of every dated review, decision record, handoff and coherence packet. These records are immutable. |
 | [Plans and design specs](superpowers/README.md) | Implementation plans and design specs, with their delivery status. |
 | [Diagrams](diagrams/README.md) | What each architecture diagram shows, its sources, and how to regenerate it. |
+| [Design tokens](design/README.md) | The pinned OpenCoven palette that the diagrams, website and slide deck use, the diagram roles, and how to refresh it. |
 
 ## Working in this repository
 
