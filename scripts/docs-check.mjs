@@ -55,12 +55,22 @@ export function linkTargets(markdown) {
   return targets;
 }
 
+// Remove HTML tags until none remain, then any stray angle bracket, so that
+// nested input such as "<scr<script>ipt>" cannot leave a tag behind.
+export function stripTags(text) {
+  let previous;
+  let current = text;
+  do {
+    previous = current;
+    current = current.replace(/<[^<>]*>/g, "");
+  } while (current !== previous);
+  return current.replace(/[<>]/g, "");
+}
+
 // GitHub's heading anchors: lowercase, drop punctuation other than "-" and
 // "_", spaces to "-", and "-1", "-2"... for repeats.
 export function headingSlug(heading) {
-  const text = heading
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/<[^>]+>/g, "")
+  const text = stripTags(heading.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1"))
     .replace(/`/g, "")
     .replace(/(\*\*|__)(.+?)\1/g, "$2")
     .replace(/(^|[\s(])[*_](\S(?:.*?\S)?)[*_](?=[\s).,:;!?]|$)/g, "$1$2")

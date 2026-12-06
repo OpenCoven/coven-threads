@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { anchorsOf, checkDocs, headingSlug, linkTargets } from "../docs-check.mjs";
+import { anchorsOf, checkDocs, headingSlug, linkTargets, stripTags } from "../docs-check.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -23,6 +23,15 @@ test("heading slugs follow GitHub, including code spans and punctuation", () => 
     "6-recorded-design-defaults-val-human-coherence-acceptance-pending");
   assert.equal(headingSlug("**Bold** and [a link](x.md) with `snake_case`"), "bold-and-a-link-with-snake_case");
   assert.equal(headingSlug("_Emphasis_ stays text"), "emphasis-stays-text");
+});
+
+test("HTML tags are stripped completely, including nested and unbalanced ones", () => {
+  assert.equal(stripTags("<scr<script>ipt>alert(1)</script>"), "alert(1)");
+  assert.equal(stripTags("a <b>bold</b> < c >"), "a bold ");
+  assert.equal(stripTags("x < y and y > z"), "x  z");
+  assert.doesNotMatch(stripTags("<<a>b<c>>d"), /[<>]/);
+  assert.equal(headingSlug("Install <code>coven</code> <sup>beta</sup>"), "install-coven-beta");
+  assert.equal(headingSlug("<scr<script>ipt>Heading"), "heading");
 });
 
 test("anchors count repeats and ignore fenced headings", () => {
