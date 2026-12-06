@@ -18,34 +18,35 @@ fonts:
 
 <style>
 :root {
-  --oc-purple-deep: #4A2E5C;
-  --oc-purple-mid: #8B6BA8;
-  --oc-purple-light: #C5BDED;
-  --oc-purple-accent: #D4B5FF;
-  --oc-gold: #E7C878;
-  --oc-sage: #4A7A3E;
-  --oc-red: #C44536;
-  --oc-bg: #0F0A14;
-  --oc-surface: #1A1825;
-  --oc-ink: #E8E4F5;
+  /* Dark --oc-* tokens of the OpenCoven brand profile; see docs/design/coven-tokens.json. */
+  --oc-purple-deep: #211a2b; /* --oc-surface-3 */
+  --oc-purple-mid: #a998b5; /* --oc-text-subtle */
+  --oc-purple-light: #cbbfd3; /* --oc-text-muted */
+  --oc-purple-accent: #b991ff; /* --oc-presence */
+  --oc-gold: #ffd27a; /* --oc-pending-text */
+  --oc-sage: #93e6b4; /* --oc-success-text */
+  --oc-red: #ffb4ac; /* --oc-blocked-text */
+  --oc-bg: #050409; /* --oc-bg */
+  --oc-surface: #0f0d14; /* --oc-surface-1 */
+  --oc-ink: #f7f3fa; /* --oc-text */
 }
 .slidev-layout { background: var(--oc-bg); color: var(--oc-ink); font-family: 'Inter', system-ui, sans-serif; }
 h1, h2 { font-family: 'EB Garamond', Georgia, serif; letter-spacing: -0.01em; }
 h1 { color: #fff; font-weight: 600; }
 h2 { color: var(--oc-purple-accent); font-weight: 500; }
 .label { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--oc-purple-mid); margin-bottom: 0.6rem; font-family: 'Inter', sans-serif; }
-.card { background: var(--oc-surface); border: 1px solid rgba(197,189,237,0.18); border-radius: 10px; padding: 1rem 1.2rem; color: var(--oc-ink); }
+.card { background: var(--oc-surface); border: 1px solid color-mix(in srgb, var(--oc-purple-light) 18%, transparent); border-radius: 10px; padding: 1rem 1.2rem; color: var(--oc-ink); }
 .card strong { color: var(--oc-purple-accent); }
-.anti { background: rgba(196,69,54,0.08); border: 1px solid rgba(196,69,54,0.55); border-left: 4px solid var(--oc-red); border-radius: 8px; padding: 1rem 1.2rem; }
+.anti { background: color-mix(in srgb, var(--oc-red) 8%, transparent); border: 1px solid color-mix(in srgb, var(--oc-red) 55%, transparent); border-left: 4px solid var(--oc-red); border-radius: 8px; padding: 1rem 1.2rem; }
 .anti .anti-title { color: var(--oc-red); font-weight: 600; letter-spacing: 0.02em; font-size: 0.9rem; }
-.good { background: rgba(74,122,62,0.08); border: 1px solid rgba(74,122,62,0.55); border-left: 4px solid var(--oc-sage); border-radius: 8px; padding: 1rem 1.2rem; }
+.good { background: color-mix(in srgb, var(--oc-sage) 8%, transparent); border: 1px solid color-mix(in srgb, var(--oc-sage) 55%, transparent); border-left: 4px solid var(--oc-sage); border-radius: 8px; padding: 1rem 1.2rem; }
 .good .good-title { color: var(--oc-sage); font-weight: 600; letter-spacing: 0.02em; font-size: 0.9rem; }
 .pull { font-family: 'EB Garamond', Georgia, serif; font-size: 1.6rem; line-height: 1.35; color: #fff; border-left: 3px solid var(--oc-purple-accent); padding: 0.4rem 0 0.4rem 1.2rem; }
-code { color: var(--oc-purple-accent); background: rgba(212,181,255,0.08); padding: 0.1em 0.35em; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.92em; }
+code { color: var(--oc-purple-accent); background: color-mix(in srgb, var(--oc-purple-accent) 8%, transparent); padding: 0.1em 0.35em; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.92em; }
 .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.chip-designed { background: rgba(139,107,168,0.18); color: var(--oc-purple-light); border: 1px solid rgba(139,107,168,0.45); }
-.chip-shipped { background: rgba(74,122,62,0.18); color: #A8D89A; border: 1px solid rgba(74,122,62,0.55); }
-.chip-deferred { background: rgba(197,189,237,0.08); color: var(--oc-purple-mid); border: 1px solid rgba(197,189,237,0.25); }
+.chip-designed { background: color-mix(in srgb, var(--oc-purple-mid) 18%, transparent); color: var(--oc-purple-light); border: 1px solid color-mix(in srgb, var(--oc-purple-mid) 45%, transparent); }
+.chip-shipped { background: color-mix(in srgb, var(--oc-sage) 18%, transparent); color: var(--oc-sage); border: 1px solid color-mix(in srgb, var(--oc-sage) 55%, transparent); }
+.chip-deferred { background: color-mix(in srgb, var(--oc-purple-light) 8%, transparent); color: var(--oc-purple-mid); border: 1px solid color-mix(in srgb, var(--oc-purple-light) 25%, transparent); }
 .big { font-size: 3.2rem; font-family: 'EB Garamond', Georgia, serif; color: var(--oc-purple-accent); font-weight: 600; }
 </style>
 
@@ -96,7 +97,7 @@ layout: default
 ---
 
 <div style="position:absolute; inset:0; width:100%; height:100%; background-image:url('/s-problem.jpg'); background-size:cover; background-position:center; background-repeat:no-repeat;"></div>
-<div style="position:absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: rgba(15,10,20,0.72); border:1px solid rgba(197,189,237,0.25); border-radius: 8px; padding: 0.5rem 1.4rem; font-size: 0.95rem; color: #C5BDED; z-index:10;">
+<div style="position:absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: color-mix(in srgb, var(--oc-bg) 72%, transparent); border:1px solid color-mix(in srgb, var(--oc-purple-light) 25%, transparent); border-radius: 8px; padding: 0.5rem 1.4rem; font-size: 0.95rem; color: var(--oc-purple-light); z-index:10;">
 Four failure modes. One shared property: identity gets silently overwritten unless a gate says no.
 </div>
 
