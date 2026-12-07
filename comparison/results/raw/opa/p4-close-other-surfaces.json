@@ -1,0 +1,26 @@
+{
+  "id": "p4-close-other-surfaces",
+  "input_sha256": "8289bbebeac6ac404cc7b47796cbf86976fffb8bb3df4e0421e8f7c01191111b",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H3:close_unbound"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

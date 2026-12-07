@@ -1,6 +1,6 @@
 {
   "id": "p6-empty-rationale",
-  "input_sha256": "5161e60d1a232834f76d57a3ce5d6cdd7cbc005c6855ed6509ae263aa5336ee3",
+  "input_sha256": "7d2d69f82b9b8b2cd5f234809e3d59b8cf16099313b5bfe1dd7d0003882015e6",
   "native": {
     "engine": "coven-threads-core",
     "id": "p6-empty-rationale",

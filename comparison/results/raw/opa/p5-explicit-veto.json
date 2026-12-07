@@ -1,6 +1,6 @@
 {
   "id": "p5-explicit-veto",
-  "input_sha256": "155ef7d8ff8c03cd437d1e65d1627a1ad3101095c293a4fc4775d5ec0ad2f6f9",
+  "input_sha256": "728fbccbba4e566327e235fdc28b512243d1c2d203f2b4265680cd5257cddd7f",
   "native": {
     "exit": 0,
     "result": [

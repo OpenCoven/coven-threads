@@ -1,6 +1,6 @@
 {
   "id": "p3-post-marker-ineligible",
-  "input_sha256": "cd152315e3cc70195c1134af1b52680ff55b2463ec8561ac6e1b57680cc60647",
+  "input_sha256": "998a24418dc7c45a2d43b6e0e3102163cf080ff959d91c4d62dc4c3ce2f1be5a",
   "native": {
     "exit": 0,
     "result": [
@@ -15,7 +15,7 @@
             "value": {
               "allow": false,
               "deny": [
-                "R6:pre_marker_not_before_marker"
+                "H8:receipt_after_marker"
               ]
             }
           }

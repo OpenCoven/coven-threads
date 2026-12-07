@@ -1,6 +1,6 @@
 {
   "id": "auto-recovery",
-  "input_sha256": "e40a9645b29729f69066086b5e81412183c77323141d660367591b36d0f86507",
+  "input_sha256": "7c4b45be26189d5f20410ffe794b06bb43c409bafbfbce9c40a79977fb979468",
   "native": {
     "engine": "coven-threads-core",
     "id": "auto-recovery",

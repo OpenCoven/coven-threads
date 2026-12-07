@@ -1,6 +1,6 @@
 {
   "id": "p4-staged-at-mismatch",
-  "input_sha256": "e78b50d1234eda6b893e32610f32a59ce88c8bc9a335b3241c8c32d7f28b299b",
+  "input_sha256": "39380173f3e611f323bc76523eabbf44339a89badc6b51cd16a1158405245846",
   "native": {
     "exit": 0,
     "result": [

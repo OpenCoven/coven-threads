@@ -1,0 +1,26 @@
+{
+  "id": "p6-marker-as-text",
+  "input_sha256": "e3ac7512744921702ef355784f2a848c3c8e014610f33c7e03c45516f1e9d5e9",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R6:pre_marker_without_marker"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

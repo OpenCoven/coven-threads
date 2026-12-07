@@ -1,6 +1,6 @@
 {
   "id": "p4-intent-row-denied",
-  "input_sha256": "bddd2eb6ec4af06d83b24bfe81aa9bf7ec2a9988326c07e88ba68cb769f8f76f",
+  "input_sha256": "0b887d711bac3c0d2d756baddb2cc719bfbe5110767d6b7cd1bc73d4fb5c90ee",
   "native": {
     "adapter_output": {
       "entities": [
@@ -14,15 +14,38 @@
         },
         {
           "attrs": {
-            "deadline": {
-              "__extn": {
-                "arg": "2026-11-01T01:00:00Z",
-                "fn": "datetime"
+            "apply_audit_count": 0,
+            "intent": {
+              "detail_is_object": true,
+              "event_type": "validation_verdict",
+              "row": {
+                "id": 3,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
               }
             },
-            "intent_row_present": true,
+            "intent_count": 1,
+            "opening": {
+              "deadline": {
+                "__extn": {
+                  "arg": "2026-11-01T01:00:00Z",
+                  "fn": "datetime"
+                }
+              },
+              "evidence_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "row": {
+                "id": 2,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
+              },
+              "submitted_at": {
+                "__extn": {
+                  "arg": "2026-11-01T00:00:00Z",
+                  "fn": "datetime"
+                }
+              }
+            },
             "opening_count": 1,
-            "opening_evidence_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "owner": {
               "__entity": {
                 "id": "owner:val",
@@ -30,13 +53,20 @@
               }
             },
             "proposal_id": "00000000-0000-4000-8000-000000000001",
-            "submission_count": 1,
-            "submission_staged_at": {
-              "__extn": {
-                "arg": "2026-11-01T00:00:00Z",
-                "fn": "datetime"
+            "submission": {
+              "row": {
+                "id": 1,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
+              },
+              "submitted_at": {
+                "__extn": {
+                  "arg": "2026-11-01T00:00:00Z",
+                  "fn": "datetime"
+                }
               }
             },
+            "submission_count": 1,
             "terminal_count": 0
           },
           "parents": [],
@@ -69,15 +99,11 @@
                 "arg": "2026-11-01T00:00:00Z",
                 "fn": "datetime"
               }
-            },
-            "store_marker_at": {
-              "__extn": {
-                "arg": "2026-10-15T00:00:00Z",
-                "fn": "datetime"
-              }
             }
           },
           "attestation_present": true,
+          "close_ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "close_window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]",
           "rationale_nonblank": true,
           "trusted_now": {
             "__extn": {

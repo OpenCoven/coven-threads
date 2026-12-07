@@ -1,6 +1,6 @@
 {
   "id": "p4-no-opening",
-  "input_sha256": "17f246f4636c6f6492408aabebf26c434415f52001fb145066bf115ca3cac805",
+  "input_sha256": "738a417553cec55b373e67ac95216e5467dab6f9103e0a6c2aed0ac45f6a4ad8",
   "native": {
     "exit": 0,
     "result": [
@@ -15,7 +15,8 @@
             "value": {
               "allow": false,
               "deny": [
-                "H1:opening_count"
+                "H1:opening_count",
+                "H6:intent_malformed"
               ]
             }
           }

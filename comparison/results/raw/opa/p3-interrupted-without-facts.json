@@ -1,6 +1,6 @@
 {
   "id": "p3-interrupted-without-facts",
-  "input_sha256": "e2081eb67a5a46540b5e5665f7252e07a0b517882463b849646dff30e8b68c01",
+  "input_sha256": "9bbbd29fe7a4c07cf84fb359158f4c73d93232edd6faf08b90d0d9864842fab9",
   "native": {
     "exit": 0,
     "result": [

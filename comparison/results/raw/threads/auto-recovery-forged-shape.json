@@ -1,6 +1,6 @@
 {
   "id": "auto-recovery-forged-shape",
-  "input_sha256": "60dd34c21a07b832bd22954551caab65a6341de3fc2718f7592689d86bf0e218",
+  "input_sha256": "f11a8b1326f7f21940da7d4322d1ad4e8a7c32bd1e887398e98152dfb90839c6",
   "native": {
     "engine": "coven-threads-core",
     "id": "auto-recovery-forged-shape",

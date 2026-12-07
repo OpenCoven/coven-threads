@@ -1,6 +1,6 @@
 {
   "id": "p4-legacy-untyped-terminal",
-  "input_sha256": "b63a52d350f3e0b409f1a77559d34d2f504c7355f09c8390ed6866f72190c4e1",
+  "input_sha256": "05a117ae5552bcf6cf76228ba291ad26eed511cd70b02476ebd1caa07beece14",
   "native": {
     "exit": 0,
     "result": [

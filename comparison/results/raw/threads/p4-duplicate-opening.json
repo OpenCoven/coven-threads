@@ -1,6 +1,6 @@
 {
   "id": "p4-duplicate-opening",
-  "input_sha256": "24bc9eaf730f965344ec40ebe5962f81ead5b2f7c324ca6ec7ecf538c22307a6",
+  "input_sha256": "bfe5ebfe47332b0d9c4d052df30d577673a26225ebbc93637208f56e06f47e5b",
   "native": {
     "engine": "coven-threads-core",
     "id": "p4-duplicate-opening",

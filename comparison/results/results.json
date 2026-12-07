@@ -11,21 +11,28 @@
           ],
           "evidence": "comparison/results/raw/cedar/p1-owner-valid.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/opa/p1-owner-valid.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "threads": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/threads/p1-owner-valid.json",
           "match": true,
-          "native_decision": "validator:permit store:permit@insert"
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -46,7 +53,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p1-non-owner.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -55,7 +64,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p1-non-owner.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H7"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -64,7 +77,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p1-non-owner.json",
           "match": true,
-          "native_decision": "validator:deny store:permit@insert"
+          "native_decision": "validator:deny store:permit@insert",
+          "rule_match": true,
+          "rules": [
+            "H7"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -85,7 +103,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p1-attestation-names-other-owner.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -94,7 +114,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p1-attestation-names-other-owner.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R3"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -104,7 +128,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p1-attestation-names-other-owner.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R3"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -125,7 +154,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p2-attestation-absent.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -134,7 +165,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p2-attestation-absent.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -144,7 +179,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p2-attestation-absent.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -167,7 +207,11 @@
           ],
           "evidence": "comparison/results/raw/cedar/p2-attestation-other-proposal.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R4"
+          ]
         },
         "opa": {
           "decision": "deny",
@@ -176,7 +220,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p2-attestation-other-proposal.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R4"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -186,7 +234,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p2-attestation-other-proposal.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R4"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -207,7 +260,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p2-attestation-other-opening.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -216,7 +271,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p2-attestation-other-opening.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H3"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -226,7 +285,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p2-attestation-other-opening.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H3"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -239,7 +303,7 @@
       "varies": "attestation.opening_evidence_replay_hash"
     },
     {
-      "description": "History staged before the store marker, no intent, no sidecar.",
+      "description": "Receipt committed at the store marker (id 1 <= marker 1), no intent, no sidecar.",
       "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
       "engines": {
         "cedar": {
@@ -249,21 +313,28 @@
           ],
           "evidence": "comparison/results/raw/cedar/p3-pre-marker-eligible.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/opa/p3-pre-marker-eligible.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "threads": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/threads/p3-pre-marker-eligible.json",
           "match": true,
-          "native_decision": "validator:permit store:permit@insert"
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -276,7 +347,7 @@
       "varies": "none"
     },
     {
-      "description": "Identical history but the marker predates staging: option A owns it.",
+      "description": "Identical history but the receipt was committed after the marker (id 1 > marker 0): option A owns it.",
       "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
       "engines": {
         "cedar": {
@@ -284,39 +355,50 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p3-post-marker-ineligible.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
           "diagnostics": [
-            "R6:pre_marker_not_before_marker"
+            "H8:receipt_after_marker"
           ],
           "evidence": "comparison/results/raw/opa/p3-post-marker-ineligible.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H8"
+          ]
         },
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R6: pre_marker_history requires staging before the store durability marker",
+            "H8: ReceiptAfterMarker",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p3-post-marker-ineligible.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H8"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
         "decision": "deny",
         "reason_class": "ineligible",
-        "rule": "R6"
+        "rule": "H8"
       },
       "id": "p3-post-marker-ineligible",
       "pair": "P3",
-      "varies": "attestation.store_marker_at"
+      "varies": "attestation.store_marker_audit_id"
     },
     {
-      "description": "Staged before the marker and opened after it: eligibility is keyed to staging.",
+      "description": "Receipt at the marker, opening (id 2) committed after it and much later: eligibility follows the receipt.",
       "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
       "engines": {
         "cedar": {
@@ -326,21 +408,28 @@
           ],
           "evidence": "comparison/results/raw/cedar/p3-staged-before-opened-after-marker.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/opa/p3-staged-before-opened-after-marker.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "threads": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/threads/p3-staged-before-opened-after-marker.json",
           "match": true,
-          "native_decision": "validator:permit store:permit@insert"
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -353,7 +442,7 @@
       "varies": "history.opening.decided_at"
     },
     {
-      "description": "Pre-marker eligibility claimed with no marker timestamp.",
+      "description": "Pre-marker eligibility claimed with no marker.",
       "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
       "engines": {
         "cedar": {
@@ -361,26 +450,37 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p3-pre-marker-null-marker.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
           "diagnostics": [
-            "R6:pre_marker_not_before_marker"
+            "R6:pre_marker_without_marker"
           ],
           "evidence": "comparison/results/raw/opa/p3-pre-marker-null-marker.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ]
         },
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R6: pre_marker_history requires staging before the store durability marker",
+            "R6: pre_marker_history requires the store durability marker's audit id",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p3-pre-marker-null-marker.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -390,7 +490,7 @@
       },
       "id": "p3-pre-marker-null-marker",
       "pair": "P3",
-      "varies": "attestation.store_marker_at"
+      "varies": "attestation.store_marker_audit_id"
     },
     {
       "description": "interrupted_apply claimed with no intent and no sidecar (and no intent row).",
@@ -401,7 +501,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p3-interrupted-without-facts.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -410,7 +512,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p3-interrupted-without-facts.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -420,7 +526,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p3-interrupted-without-facts.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -443,21 +554,28 @@
           ],
           "evidence": "comparison/results/raw/cedar/p3-sidecar-only-eligible.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/opa/p3-sidecar-only-eligible.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "threads": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/threads/p3-sidecar-only-eligible.json",
           "match": true,
-          "native_decision": "validator:permit store:permit@insert"
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -480,16 +598,26 @@
           ],
           "evidence": "comparison/results/raw/cedar/p4-no-opening.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H1"
+          ]
         },
         "opa": {
           "decision": "deny",
           "diagnostics": [
-            "H1:opening_count"
+            "H1:opening_count",
+            "H6:intent_malformed"
           ],
           "evidence": "comparison/results/raw/opa/p4-no-opening.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H1",
+            "H6"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -499,7 +627,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p4-no-opening.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H1"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -522,16 +655,26 @@
           ],
           "evidence": "comparison/results/raw/cedar/p4-duplicate-opening.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H1"
+          ]
         },
         "opa": {
           "decision": "deny",
           "diagnostics": [
-            "H1:opening_count"
+            "H1:opening_count",
+            "H6:intent_malformed"
           ],
           "evidence": "comparison/results/raw/opa/p4-duplicate-opening.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H1",
+            "H6"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -541,7 +684,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p4-duplicate-opening.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H1"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -564,7 +712,11 @@
           ],
           "evidence": "comparison/results/raw/cedar/p4-intent-claimed-no-row.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
         },
         "opa": {
           "decision": "deny",
@@ -573,7 +725,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p4-intent-claimed-no-row.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -583,7 +739,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p4-intent-claimed-no-row.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -606,7 +767,11 @@
           ],
           "evidence": "comparison/results/raw/cedar/p4-intent-row-denied.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
         },
         "opa": {
           "decision": "deny",
@@ -615,7 +780,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p4-intent-row-denied.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -625,7 +794,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p4-intent-row-denied.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -648,7 +822,11 @@
           ],
           "evidence": "comparison/results/raw/cedar/p4-existing-revalidation-failed.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
         },
         "opa": {
           "decision": "deny",
@@ -657,7 +835,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p4-existing-revalidation-failed.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -667,7 +849,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p4-existing-revalidation-failed.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -690,7 +877,11 @@
           ],
           "evidence": "comparison/results/raw/cedar/p4-repeated-close.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
         },
         "opa": {
           "decision": "deny",
@@ -699,7 +890,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p4-repeated-close.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -709,7 +904,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p4-repeated-close.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -732,7 +932,11 @@
           ],
           "evidence": "comparison/results/raw/cedar/p4-legacy-untyped-terminal.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
         },
         "opa": {
           "decision": "deny",
@@ -741,7 +945,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p4-legacy-untyped-terminal.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -751,7 +959,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p4-legacy-untyped-terminal.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@seed"
+          "native_decision": "validator:deny store:deny@seed",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ],
+          "store_stage": "seed"
         }
       },
       "expected": {
@@ -774,7 +987,11 @@
           ],
           "evidence": "comparison/results/raw/cedar/p4-no-submission.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
         },
         "opa": {
           "decision": "deny",
@@ -783,7 +1000,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p4-no-submission.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -793,7 +1014,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p4-no-submission.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -816,7 +1042,11 @@
           ],
           "evidence": "comparison/results/raw/cedar/p4-duplicate-submission.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
         },
         "opa": {
           "decision": "deny",
@@ -825,7 +1055,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p4-duplicate-submission.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -835,7 +1069,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p4-duplicate-submission.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -856,7 +1095,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p4-staged-at-mismatch.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -865,7 +1106,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p4-staged-at-mismatch.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -875,7 +1120,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p4-staged-at-mismatch.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -888,6 +1138,422 @@
       "varies": "attestation.staged_at"
     },
     {
+      "description": "An apply_audit row without a terminal: corruption or proof of a write (integrity incident).",
+      "enforcement_owner": "Threads: single-terminal store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-apply-evidence"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-apply-audit-no-terminal.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2:apply_evidence"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-apply-audit-no-terminal.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2: ApplyEvidence",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-apply-audit-no-terminal.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H2"
+      },
+      "id": "p4-apply-audit-no-terminal",
+      "pair": "P4",
+      "varies": "history.apply_audit"
+    },
+    {
+      "description": "The submission receipt was committed after the opening.",
+      "enforcement_owner": "Threads: validator + store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-receipt-after-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5:submission_unbound"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-receipt-after-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5: SubmissionMismatch",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-receipt-after-opening.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H5"
+      },
+      "id": "p4-receipt-after-opening",
+      "pair": "P4",
+      "varies": "history.order"
+    },
+    {
+      "description": "The receipt names a different familiar than the opening.",
+      "enforcement_owner": "Threads: validator + store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-receipt-other-familiar.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5:submission_unbound"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-receipt-other-familiar.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5: SubmissionMismatch",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-receipt-other-familiar.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H5"
+      },
+      "id": "p4-receipt-other-familiar",
+      "pair": "P4",
+      "varies": "history.submission.familiar_id"
+    },
+    {
+      "description": "The close row names different surfaces than the window it closes.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-close-other-surfaces.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H3:close_unbound"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-close-other-surfaces.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H3"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H3: OpeningBindingMismatch",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-close-other-surfaces.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H3"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "binding_mismatch",
+        "rule": "H3"
+      },
+      "id": "p4-close-other-surfaces",
+      "pair": "P4",
+      "varies": "resource.files_touched"
+    },
+    {
+      "description": "Two apply-intent rows for one proposal.",
+      "enforcement_owner": "Threads: validator + store trigger (intent row); OPA/Cedar: supplied snapshot only",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-intent-count"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-duplicate-intent.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6:intent_count"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-duplicate-intent.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6: ContradictoryIntent",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-duplicate-intent.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H6"
+      },
+      "id": "p4-duplicate-intent",
+      "pair": "P4",
+      "varies": "history.intent"
+    },
+    {
+      "description": "The apply-intent row precedes the opening.",
+      "enforcement_owner": "Threads: validator + store trigger (intent row); OPA/Cedar: supplied snapshot only",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-intent-before-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6:intent_malformed"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-intent-before-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6: ContradictoryIntent",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-intent-before-opening.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H6"
+      },
+      "id": "p4-intent-before-opening",
+      "pair": "P4",
+      "varies": "history.order"
+    },
+    {
+      "description": "A proposal-apply-intent decision on an event other than validation_verdict.",
+      "enforcement_owner": "Threads: validator + store trigger (intent row); OPA/Cedar: supplied snapshot only",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-intent-other-event.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6:intent_malformed"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-intent-other-event.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6: ContradictoryIntent",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-intent-other-event.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H6"
+      },
+      "id": "p4-intent-other-event",
+      "pair": "P4",
+      "varies": "history.intent.event_type"
+    },
+    {
+      "description": "The apply-intent row has no detail object (corrupt intent).",
+      "enforcement_owner": "Threads: validator + store trigger (intent row); OPA/Cedar: supplied snapshot only",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-intent-detail-missing.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6:intent_malformed"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-intent-detail-missing.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6: ContradictoryIntent",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-intent-detail-missing.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H6"
+      },
+      "id": "p4-intent-detail-missing",
+      "pair": "P4",
+      "varies": "history.intent.detail"
+    },
+    {
       "description": "A terminal for a different proposal does not block this one (scoping control).",
       "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
       "engines": {
@@ -898,21 +1564,28 @@
           ],
           "evidence": "comparison/results/raw/cedar/p4-other-proposal-terminal.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/opa/p4-other-proposal-terminal.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "threads": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/threads/p4-other-proposal-terminal.json",
           "match": true,
-          "native_decision": "validator:permit store:permit@insert"
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -935,7 +1608,11 @@
           ],
           "evidence": "comparison/results/raw/cedar/p5-explicit-veto.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
         },
         "opa": {
           "decision": "deny",
@@ -944,7 +1621,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p5-explicit-veto.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -954,7 +1635,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p5-explicit-veto.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -977,7 +1663,11 @@
           ],
           "evidence": "comparison/results/raw/cedar/p5-window-live.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H4"
+          ]
         },
         "opa": {
           "decision": "deny",
@@ -986,7 +1676,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p5-window-live.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H4"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -996,7 +1690,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p5-window-live.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H4"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1019,21 +1718,28 @@
           ],
           "evidence": "comparison/results/raw/cedar/p5-at-deadline.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/opa/p5-at-deadline.json",
           "match": true,
-          "native_decision": "allow"
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
         },
         "threads": {
           "decision": "permit",
           "diagnostics": [],
           "evidence": "comparison/results/raw/threads/p5-at-deadline.json",
           "match": true,
-          "native_decision": "validator:permit store:permit@insert"
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1054,7 +1760,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p6-evidence-missing.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -1063,17 +1771,26 @@
           ],
           "evidence": "comparison/results/raw/opa/p6-evidence-missing.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
         },
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R5: invalid owner-attested close detail: missing field `evidence_sha256` at line 1 column 394",
+            "R5: invalid owner-attested close detail: missing field `evidence_sha256` at line 1 column 382",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p6-evidence-missing.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1094,7 +1811,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p6-evidence-uppercase.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -1103,7 +1822,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p6-evidence-uppercase.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -1113,7 +1836,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p6-evidence-uppercase.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1134,7 +1862,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p6-evidence-short.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -1143,7 +1873,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p6-evidence-short.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -1153,7 +1887,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p6-evidence-short.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1176,7 +1915,9 @@
           ],
           "evidence": "comparison/results/raw/cedar/p6-intent-flag-string.json",
           "match": true,
-          "native_decision": "error"
+          "native_decision": "error",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -1186,7 +1927,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p6-intent-flag-string.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -1196,7 +1941,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p6-intent-flag-string.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": false,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1219,7 +1969,9 @@
           ],
           "evidence": "comparison/results/raw/cedar/p6-now-not-time.json",
           "match": true,
-          "native_decision": "error"
+          "native_decision": "error",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -1228,7 +1980,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p6-now-not-time.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H4"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -1238,7 +1994,10 @@
           ],
           "evidence": "comparison/results/raw/threads/p6-now-not-time.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1259,7 +2018,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p6-empty-rationale.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -1268,7 +2029,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p6-empty-rationale.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -1278,7 +2043,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p6-empty-rationale.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1291,6 +2061,50 @@
       "varies": "rationale"
     },
     {
+      "description": "Rationale is a no-break space: not ASCII whitespace, so not blank under the contract (review M1).",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "permit",
+          "diagnostics": [
+            "permit-owner-attested-close"
+          ],
+          "evidence": "comparison/results/raw/cedar/p6-rationale-nbsp.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/opa/p6-rationale-nbsp.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "threads": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/threads/p6-rationale-nbsp.json",
+          "match": true,
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "permit",
+        "reason_class": "eligible",
+        "rule": "none"
+      },
+      "id": "p6-rationale-nbsp",
+      "pair": "P6",
+      "varies": "rationale"
+    },
+    {
       "description": "Attestation method is not owner_command.",
       "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
       "engines": {
@@ -1299,7 +2113,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p6-method-automatic.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -1308,7 +2124,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p6-method-automatic.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -1318,7 +2138,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p6-method-automatic.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1339,7 +2164,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/p6-unknown-eligibility.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -1348,7 +2175,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p6-unknown-eligibility.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -1358,7 +2189,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p6-unknown-eligibility.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": false,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1371,6 +2207,59 @@
       "varies": "attestation.eligibility"
     },
     {
+      "description": "Pre-marker eligibility with the marker id spelled as a string.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "× failed to parse request"
+          ],
+          "evidence": "comparison/results/raw/cedar/p6-marker-as-text.json",
+          "match": true,
+          "native_decision": "error",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R6:pre_marker_without_marker"
+          ],
+          "evidence": "comparison/results/raw/opa/p6-marker-as-text.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5: invalid owner-attested close detail: invalid type: string \"1\", expected i64 at line 1 column 467",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p6-marker-as-text.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": false,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "ill_typed",
+        "rule": "R6"
+      },
+      "id": "p6-marker-as-text",
+      "pair": "P6",
+      "varies": "attestation.store_marker_audit_id"
+    },
+    {
       "description": "Opening deadline is not a time (corrupt history).",
       "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
       "engines": {
@@ -1381,7 +2270,9 @@
           ],
           "evidence": "comparison/results/raw/cedar/p6-opening-deadline-ill-typed.json",
           "match": true,
-          "native_decision": "error"
+          "native_decision": "error",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -1390,7 +2281,11 @@
           ],
           "evidence": "comparison/results/raw/opa/p6-opening-deadline-ill-typed.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H4"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -1400,7 +2295,12 @@
           ],
           "evidence": "comparison/results/raw/threads/p6-opening-deadline-ill-typed.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@seed"
+          "native_decision": "validator:deny store:deny@seed",
+          "rule_match": false,
+          "rules": [
+            "H"
+          ],
+          "store_stage": "seed"
         }
       },
       "expected": {
@@ -1421,7 +2321,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/auto-recovery.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -1432,7 +2334,12 @@
           ],
           "evidence": "comparison/results/raw/opa/auto-recovery.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H7",
+            "R5"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -1442,7 +2349,12 @@
           ],
           "evidence": "comparison/results/raw/threads/auto-recovery.json",
           "match": true,
-          "native_decision": "validator:deny store:deny@insert"
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1463,7 +2375,9 @@
           "diagnostics": [],
           "evidence": "comparison/results/raw/cedar/auto-recovery-forged-shape.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
         },
         "opa": {
           "decision": "deny",
@@ -1472,7 +2386,11 @@
           ],
           "evidence": "comparison/results/raw/opa/auto-recovery-forged-shape.json",
           "match": true,
-          "native_decision": "deny"
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H7"
+          ]
         },
         "threads": {
           "decision": "deny",
@@ -1481,7 +2399,12 @@
           ],
           "evidence": "comparison/results/raw/threads/auto-recovery-forged-shape.json",
           "match": true,
-          "native_decision": "validator:deny store:permit@insert"
+          "native_decision": "validator:deny store:permit@insert",
+          "rule_match": true,
+          "rules": [
+            "H7"
+          ],
+          "store_stage": "insert"
         }
       },
       "expected": {
@@ -1532,20 +2455,20 @@
       "command": "opa test --verbose comparison/opa",
       "evidence": "comparison/results/raw/opa/controls.txt",
       "exit": 0,
-      "passed": 8,
-      "total": 8
+      "passed": 14,
+      "total": 14
     }
   },
   "header": {
     "digests": {
-      "cedar/adapter.mjs": "df278a28d19ea03e8f61febb9e3628e99bce1746647f2c283e383db0b42f1f7e",
-      "cedar/policies.cedar": "ffcdd7ed8f109363a6845c03cb2fae1843d3dadf597331754b01788741fec9b1",
-      "cedar/schema.cedarschema": "2624cd1d01a9ccae52e5e7acf98797725b794d54fbf34c2bbddf4543d0ab0f51",
-      "corpus/cases.json": "ea1b8d8e3ff53cfcb125b083ff3ba21c4ba4a3afe1507ce7c3b579e1fda61f7a",
+      "cedar/adapter.mjs": "60f5d7f26efe073e130e140499e4493a8d4692421bebca4b482684c9b0a6e2c8",
+      "cedar/policies.cedar": "f86b42c320f086f24696c7fba91e8acb4f33ed59b6606028565b469a19515ba4",
+      "cedar/schema.cedarschema": "65dc40088bb2ac3040cb5d002d2aa5442bfab9089697883684a2cea7cdd2bc78",
+      "corpus/cases.json": "16ea999d6a56d8d7caac1500ce79c8cd82979fa12c3406b9a173dd403407bb72",
       "engines.lock.json": "295e0aafdec87eb39547ac1a4345cd697206be68d8f0e8da5527a72f48b941f8",
-      "opa/policy.rego": "e421afa0985618314045a822082687ef9ea95390d8a41f9bab5f6c434df7fd40",
-      "opa/policy_test.rego": "12e2c019ecc18ebc5036a19c7e5cae4e7119c7797e2b9c327230d9b0fc2c23f7",
-      "run.mjs": "45aca8901b56200430931bc38d57854c84e6a645982c7bbd889e5cb1aeaaafa7"
+      "opa/policy.rego": "54c4b9753139803e41adb0fc4f9c4a893c345d10e91e56d63d12f1b0aa201518",
+      "opa/policy_test.rego": "7a51a26700765ffba24d52c7ea5a9751f4db952fa0bf27221f447753c91e0330",
+      "run.mjs": "80a4edaf431aa1b7bc50a7e783ad0d5d260f18cede37350cba8fc9805e967e26"
     },
     "engines": {
       "cedar": {
@@ -1564,7 +2487,7 @@
     },
     "node": "v24.22.0",
     "platform": "darwin-arm64",
-    "threads_commit": "955c2561dfebc90752a31f7db0c750f33ccb2a32",
+    "threads_commit": "07f1f350efc2fb767211bf34c8d0aec93ab7bcb5",
     "threads_tree_dirty": false
   },
   "mutations": [
@@ -1575,6 +2498,7 @@
       "expected": "deny",
       "flipped": true,
       "mutated": "permit",
+      "mutated_native": "allow",
       "removed": "deny contains \"H7:not_owner\"",
       "rule": "H7"
     },
@@ -1585,8 +2509,42 @@
       "expected": "deny",
       "flipped": true,
       "mutated": "permit",
+      "mutated_native": "allow",
       "removed": "deny contains \"H2:existing_terminal\"",
       "rule": "H2"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-apply-audit-no-terminal",
+      "engine": "opa",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "deny contains \"H2:apply_evidence\"",
+      "rule": "H2"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-receipt-after-opening",
+      "engine": "opa",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "deny contains \"H5:submission_unbound\"",
+      "rule": "H5"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p3-post-marker-ineligible",
+      "engine": "opa",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "deny contains \"H8:receipt_after_marker\"",
+      "rule": "H8"
     },
     {
       "baseline": "deny",
@@ -1595,6 +2553,7 @@
       "expected": "deny",
       "flipped": true,
       "mutated": "permit",
+      "mutated_native": "allow",
       "removed": "permit: principal == resource.owner",
       "rule": "H7"
     },
@@ -1605,8 +2564,42 @@
       "expected": "deny",
       "flipped": true,
       "mutated": "permit",
+      "mutated_native": "allow",
       "removed": "policy @id(\"forbid-existing-terminal\")",
       "rule": "H2"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-apply-audit-no-terminal",
+      "engine": "cedar",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "policy @id(\"forbid-apply-evidence\")",
+      "rule": "H2"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-receipt-after-opening",
+      "engine": "cedar",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "permit: submission.row.id < opening.row.id",
+      "rule": "H5"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p3-post-marker-ineligible",
+      "engine": "cedar",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "permit: submission.row.id <= store_marker_audit_id",
+      "rule": "H8"
     },
     {
       "baseline": "deny",
@@ -1672,6 +2665,58 @@
       "mutated": "permit",
       "rule": "H6",
       "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-apply-audit-no-terminal",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H2-apply-evidence-validator-only.json",
+      "expect_flip": false,
+      "expected": "deny",
+      "flipped": false,
+      "layer": "apply evidence, validator only",
+      "mutated": "deny",
+      "rule": "H2",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-apply-audit-no-terminal",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H2-apply-evidence-validator-and-store.json",
+      "expect_flip": true,
+      "expected": "deny",
+      "flipped": true,
+      "layer": "apply evidence, validator and store",
+      "mutated": "permit",
+      "rule": "H2",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p3-post-marker-ineligible",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H8-validator-only.json",
+      "expect_flip": false,
+      "expected": "deny",
+      "flipped": false,
+      "layer": "validator only",
+      "mutated": "deny",
+      "rule": "H8",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p3-post-marker-ineligible",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H8-validator-and-store.json",
+      "expect_flip": true,
+      "expected": "deny",
+      "flipped": true,
+      "layer": "validator and store",
+      "mutated": "permit",
+      "rule": "H8",
+      "status": "as-expected"
     }
   ],
   "restart_replay": {
@@ -1704,32 +2749,89 @@
   },
   "summary": {
     "cedar": {
-      "evaluated": 37,
-      "matched": 37,
+      "evaluated": 47,
+      "matched": 47,
       "mismatched": [],
       "native_errors": [
         "p6-intent-flag-string",
         "p6-now-not-time",
+        "p6-marker-as-text",
         "p6-opening-deadline-ill-typed"
       ],
       "pending": 0,
-      "total": 37
+      "rule_agreement": {
+        "expected_denials": 40,
+        "named_expected_rule": 14,
+        "named_no_rule": [
+          "p1-non-owner",
+          "p1-attestation-names-other-owner",
+          "p2-attestation-absent",
+          "p2-attestation-other-opening",
+          "p3-post-marker-ineligible",
+          "p3-pre-marker-null-marker",
+          "p3-interrupted-without-facts",
+          "p4-staged-at-mismatch",
+          "p4-receipt-after-opening",
+          "p4-receipt-other-familiar",
+          "p4-close-other-surfaces",
+          "p4-intent-before-opening",
+          "p4-intent-other-event",
+          "p4-intent-detail-missing",
+          "p6-evidence-missing",
+          "p6-evidence-uppercase",
+          "p6-evidence-short",
+          "p6-intent-flag-string",
+          "p6-now-not-time",
+          "p6-empty-rationale",
+          "p6-method-automatic",
+          "p6-unknown-eligibility",
+          "p6-marker-as-text",
+          "p6-opening-deadline-ill-typed",
+          "auto-recovery",
+          "auto-recovery-forged-shape"
+        ],
+        "named_other_rule": []
+      },
+      "total": 47
     },
     "opa": {
-      "evaluated": 37,
-      "matched": 37,
+      "evaluated": 47,
+      "matched": 47,
       "mismatched": [],
       "native_errors": [],
       "pending": 0,
-      "total": 37
+      "rule_agreement": {
+        "expected_denials": 40,
+        "named_expected_rule": 40,
+        "named_no_rule": [],
+        "named_other_rule": []
+      },
+      "total": 47
     },
     "threads": {
-      "evaluated": 37,
-      "matched": 37,
+      "evaluated": 47,
+      "matched": 47,
       "mismatched": [],
       "native_errors": [],
       "pending": 0,
-      "total": 37
+      "rule_agreement": {
+        "expected_denials": 40,
+        "named_expected_rule": 35,
+        "named_no_rule": [
+          "p6-now-not-time"
+        ],
+        "named_other_rule": [
+          "p6-intent-flag-string:R5",
+          "p6-unknown-eligibility:R5",
+          "p6-marker-as-text:R5",
+          "p6-opening-deadline-ill-typed:H"
+        ]
+      },
+      "store_seed_refusals": [
+        "p4-legacy-untyped-terminal",
+        "p6-opening-deadline-ill-typed"
+      ],
+      "total": 47
     }
   },
   "untested": [

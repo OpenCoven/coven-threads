@@ -1,6 +1,6 @@
 {
   "id": "p6-opening-deadline-ill-typed",
-  "input_sha256": "b0a6cdf2790fc253c74f808d6f8d33244e404a6227ff94ff231935eb040d2356",
+  "input_sha256": "6ee4921466bd4e7992509c4df13b2affd27b96bc59306440a9aabdb5d3ec7a8a",
   "native": {
     "adapter_output": {
       "entities": [
@@ -14,10 +14,33 @@
         },
         {
           "attrs": {
-            "deadline": 42,
-            "intent_row_present": true,
+            "apply_audit_count": 0,
+            "intent": {
+              "detail_is_object": true,
+              "event_type": "validation_verdict",
+              "row": {
+                "id": 3,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
+              }
+            },
+            "intent_count": 1,
+            "opening": {
+              "deadline": 42,
+              "evidence_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "row": {
+                "id": 2,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
+              },
+              "submitted_at": {
+                "__extn": {
+                  "arg": "2026-11-01T00:00:00Z",
+                  "fn": "datetime"
+                }
+              }
+            },
             "opening_count": 1,
-            "opening_evidence_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "owner": {
               "__entity": {
                 "id": "owner:val",
@@ -25,13 +48,20 @@
               }
             },
             "proposal_id": "00000000-0000-4000-8000-000000000001",
-            "submission_count": 1,
-            "submission_staged_at": {
-              "__extn": {
-                "arg": "2026-11-01T00:00:00Z",
-                "fn": "datetime"
+            "submission": {
+              "row": {
+                "id": 1,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
+              },
+              "submitted_at": {
+                "__extn": {
+                  "arg": "2026-11-01T00:00:00Z",
+                  "fn": "datetime"
+                }
               }
             },
+            "submission_count": 1,
             "terminal_count": 0
           },
           "parents": [],
@@ -64,15 +94,11 @@
                 "arg": "2026-11-01T00:00:00Z",
                 "fn": "datetime"
               }
-            },
-            "store_marker_at": {
-              "__extn": {
-                "arg": "2026-10-15T00:00:00Z",
-                "fn": "datetime"
-              }
             }
           },
           "attestation_present": true,
+          "close_ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "close_window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]",
           "rationale_nonblank": true,
           "trusted_now": {
             "__extn": {
@@ -86,6 +112,6 @@
       }
     },
     "exit": 1,
-    "output": "× failed to parse entities from file entities.json\n  ├─▶ error during entity deserialization\n  ╰─▶ failed to evaluate attribute `deadline` of `Window::\"00000000-0000-4000-\n      8000-000000000001\"`: type error: expected string, got long"
+    "output": "× failed to parse entities from file entities.json\n  ├─▶ error during entity deserialization\n  ╰─▶ failed to evaluate attribute `opening` of `Window::\"00000000-0000-4000-\n      8000-000000000001\"`: type error: expected string, got long"
   }
 }

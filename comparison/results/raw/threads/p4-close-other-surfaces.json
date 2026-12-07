@@ -1,0 +1,20 @@
+{
+  "id": "p4-close-other-surfaces",
+  "input_sha256": "8289bbebeac6ac404cc7b47796cbf86976fffb8bb3df4e0421e8f7c01191111b",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p4-close-other-surfaces",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H3: OpeningBindingMismatch",
+      "rule": "H3"
+    },
+    "version": "0.3.0"
+  }
+}

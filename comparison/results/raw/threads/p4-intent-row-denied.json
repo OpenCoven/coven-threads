@@ -1,6 +1,6 @@
 {
   "id": "p4-intent-row-denied",
-  "input_sha256": "bddd2eb6ec4af06d83b24bfe81aa9bf7ec2a9988326c07e88ba68cb769f8f76f",
+  "input_sha256": "0b887d711bac3c0d2d756baddb2cc719bfbe5110767d6b7cd1bc73d4fb5c90ee",
   "native": {
     "engine": "coven-threads-core",
     "id": "p4-intent-row-denied",

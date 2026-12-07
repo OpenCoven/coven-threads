@@ -1,6 +1,6 @@
 {
   "id": "p4-no-opening",
-  "input_sha256": "17f246f4636c6f6492408aabebf26c434415f52001fb145066bf115ca3cac805",
+  "input_sha256": "738a417553cec55b373e67ac95216e5467dab6f9103e0a6c2aed0ac45f6a4ad8",
   "native": {
     "adapter_output": {
       "entities": [
@@ -14,7 +14,17 @@
         },
         {
           "attrs": {
-            "intent_row_present": true,
+            "apply_audit_count": 0,
+            "intent": {
+              "detail_is_object": true,
+              "event_type": "validation_verdict",
+              "row": {
+                "id": 2,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
+              }
+            },
+            "intent_count": 1,
             "opening_count": 0,
             "owner": {
               "__entity": {
@@ -23,13 +33,20 @@
               }
             },
             "proposal_id": "00000000-0000-4000-8000-000000000001",
-            "submission_count": 1,
-            "submission_staged_at": {
-              "__extn": {
-                "arg": "2026-11-01T00:00:00Z",
-                "fn": "datetime"
+            "submission": {
+              "row": {
+                "id": 1,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
+              },
+              "submitted_at": {
+                "__extn": {
+                  "arg": "2026-11-01T00:00:00Z",
+                  "fn": "datetime"
+                }
               }
             },
+            "submission_count": 1,
             "terminal_count": 0
           },
           "parents": [],
@@ -62,15 +79,11 @@
                 "arg": "2026-11-01T00:00:00Z",
                 "fn": "datetime"
               }
-            },
-            "store_marker_at": {
-              "__extn": {
-                "arg": "2026-10-15T00:00:00Z",
-                "fn": "datetime"
-              }
             }
           },
           "attestation_present": true,
+          "close_ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "close_window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]",
           "rationale_nonblank": true,
           "trusted_now": {
             "__extn": {

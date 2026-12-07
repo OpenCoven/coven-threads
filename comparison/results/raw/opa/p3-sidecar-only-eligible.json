@@ -1,6 +1,6 @@
 {
   "id": "p3-sidecar-only-eligible",
-  "input_sha256": "e80855ce581b837b1ac5a6333f443afe6edab11d987f38bcec422734ea23b416",
+  "input_sha256": "55574755cb2ed52cccd9a441b259782bfb5897c3db1002308f78975dbbd91fd4",
   "native": {
     "exit": 0,
     "result": [

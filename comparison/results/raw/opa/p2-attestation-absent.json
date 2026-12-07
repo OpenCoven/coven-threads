@@ -1,6 +1,6 @@
 {
   "id": "p2-attestation-absent",
-  "input_sha256": "a80ef2fa398463ced684eeef0ad1e01b67edff7824b4f94dd31c245cfaeb0bb6",
+  "input_sha256": "32f7b668a13dafb29a4daaf92537e797c4e3a5714a548169fb350ffc1271e6e4",
   "native": {
     "exit": 0,
     "result": [

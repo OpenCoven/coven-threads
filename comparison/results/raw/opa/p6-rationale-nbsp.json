@@ -1,0 +1,24 @@
+{
+  "id": "p6-rationale-nbsp",
+  "input_sha256": "81d646ec11b194d1817ce3ed8f3ba74f3e07c38a820562e48266bde7bd583b53",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": true,
+              "deny": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

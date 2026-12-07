@@ -1,0 +1,26 @@
+{
+  "id": "p4-receipt-after-opening",
+  "input_sha256": "0fe257802c15977b23644b88bbacd24eab6ac316cd3db97b4626433327213d71",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H5:submission_unbound"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

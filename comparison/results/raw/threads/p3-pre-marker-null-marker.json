@@ -1,6 +1,6 @@
 {
   "id": "p3-pre-marker-null-marker",
-  "input_sha256": "3f629568667ca67218fc4d8b5c9e9d4685c30614c807ecd2f3067dc124768219",
+  "input_sha256": "8d44eabb622aee343eb5252517d3f57d7e1a169584271e9d2fcd91a58095b518",
   "native": {
     "engine": "coven-threads-core",
     "id": "p3-pre-marker-null-marker",
@@ -12,7 +12,7 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R6: pre_marker_history requires staging before the store durability marker",
+      "diagnostic": "R6: pre_marker_history requires the store durability marker's audit id",
       "rule": "R6"
     },
     "version": "0.3.0"
