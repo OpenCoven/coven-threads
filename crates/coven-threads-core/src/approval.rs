@@ -528,7 +528,7 @@ impl WindowCloseReason {
             | WindowCloseReason::EvidenceDiverged
             | WindowCloseReason::RevalidationFailed
             | WindowCloseReason::Superseded => CloseWriteOutcome::NotWritten,
-            WindowCloseReason::RecoveryUnresolved => CloseWriteOutcome::NotWritten,
+            WindowCloseReason::RecoveryUnresolved => CloseWriteOutcome::MayHaveBeenWritten,
         }
     }
 
@@ -541,7 +541,7 @@ impl WindowCloseReason {
             WindowCloseReason::EvidenceDiverged
             | WindowCloseReason::RevalidationFailed
             | WindowCloseReason::Superseded => AuditEventType::ProposalRejected,
-            WindowCloseReason::RecoveryUnresolved => AuditEventType::ProposalRejected,
+            WindowCloseReason::RecoveryUnresolved => AuditEventType::ProposalOutcomeUnresolved,
         }
     }
 }

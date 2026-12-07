@@ -105,7 +105,7 @@ use time::OffsetDateTime;
 use crate::approval::{
     ApprovalPath, ApprovalPathKind, OwnerAttestation, OwnerAttestedCloseAuditDetail,
     ProposalApprovalAuditDetail, ProposalWindowAuditDetail, ProposalWindowCloseAuditDetail,
-    WindowCloseReason,
+    UnresolvedEligibility, WindowCloseReason,
 };
 use crate::channel::Channel;
 use crate::ids::{FamiliarId, ProposalId, SurfaceId, ThreadId, WriterId};
@@ -523,9 +523,18 @@ impl WardAuditRecord {
             AuditEventType::ProposalApproved
                 | AuditEventType::ProposalRejected
                 | AuditEventType::ProposalVetoed
+                | AuditEventType::ProposalOutcomeUnresolved
         ) && self.proposal_id.is_none()
         {
             return Err("proposal terminal events require proposal_id".into());
+        }
+        // R1: the reason's tag rides only on its own terminal event.
+        if self.event_type != AuditEventType::ProposalOutcomeUnresolved
+            && self.decision == WindowCloseReason::RecoveryUnresolved.tag()
+        {
+            return Err(
+                "R1: recovery_unresolved is reserved for proposal_outcome_unresolved".into(),
+            );
         }
         match self.event_type {
             AuditEventType::ProposalWindowOpened => {
@@ -664,7 +673,9 @@ impl WardAuditRecord {
             // freeform. Terminal events reaching here (rejected/vetoed without
             // detail) already passed the proposal_id check above; when they do
             // carry detail, the guarded arm above validates it.
-            AuditEventType::ProposalOutcomeUnresolved => {}
+            AuditEventType::ProposalOutcomeUnresolved => {
+                validate_owner_attested_close_record(self)?;
+            }
             AuditEventType::ProposalSubmitted
             | AuditEventType::ProposalRejected
             | AuditEventType::ProposalVetoed
@@ -738,6 +749,82 @@ fn validate_window_close_detail(
     Ok(())
 }
 
+/// Rules R1–R6 for a `proposal_outcome_unresolved` row
+/// (`docs/reviews/2026-12-06-owner-attested-close.md` §3.1).
+fn validate_owner_attested_close_record(
+    record: &WardAuditRecord,
+) -> Result<OwnerAttestedCloseAuditDetail, String> {
+    let detail: OwnerAttestedCloseAuditDetail = serde_json::from_str(
+        record
+            .detail
+            .as_deref()
+            .ok_or("R5: proposal_outcome_unresolved requires an owner attestation")?,
+    )
+    .map_err(|error| format!("R5: invalid owner-attested close detail: {error}"))?;
+    let attestation = &detail.attestation;
+    // R1
+    if detail.reason != WindowCloseReason::RecoveryUnresolved
+        || record.decision != WindowCloseReason::RecoveryUnresolved.tag()
+    {
+        return Err("R1: proposal_outcome_unresolved must carry recovery_unresolved".into());
+    }
+    // R2
+    if detail.replay_hash_matched.is_some() {
+        return Err("R2: recovery_unresolved records no replay result".into());
+    }
+    // R3
+    let owner = attestation.owner_principal.as_str();
+    if owner.trim().is_empty() || record.approver.as_ref().map(WriterId::as_str) != Some(owner) {
+        return Err("R3: the approver must be the attesting owner".into());
+    }
+    // R4
+    if record.proposal_id != Some(attestation.proposal_id) {
+        return Err("R4: the attestation is bound to a different proposal".into());
+    }
+    // R5 (`method` has a single admissible variant, enforced by serde).
+    let lower_hex = |value: &str| {
+        value.len() == 64
+            && value
+                .bytes()
+                .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    };
+    if !lower_hex(&attestation.evidence_sha256) {
+        return Err("R5: evidence_sha256 must be 64 lower-case hex characters".into());
+    }
+    if attestation.opening_evidence_replay_hash.len() != 64
+        || !attestation
+            .opening_evidence_replay_hash
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit())
+    {
+        return Err("R5: opening_evidence_replay_hash must be 64 hex characters".into());
+    }
+    if detail.rationale.trim().is_empty() {
+        return Err("R5: recovery_unresolved requires a non-empty owner rationale".into());
+    }
+    // R6
+    match attestation.eligibility {
+        UnresolvedEligibility::InterruptedApply => {
+            if !attestation.apply_intent_present && !attestation.applying_sidecar_retained {
+                return Err(
+                    "R6: interrupted_apply requires an apply intent or a retained applying sidecar"
+                        .into(),
+                );
+            }
+        }
+        UnresolvedEligibility::PreMarkerHistory => {
+            match attestation.store_marker_at {
+                Some(marker) if attestation.staged_at < marker => {}
+                _ => return Err(
+                    "R6: pre_marker_history requires staging before the store durability marker"
+                        .into(),
+                ),
+            }
+        }
+    }
+    Ok(detail)
+}
+
 /// Decision tag of Coven's apply-intent row (`validation_verdict`), recognised
 /// as evidence by rule H6. The row itself is Coven-owned.
 pub const APPLY_INTENT_DECISION_TAG: &str = "proposal-apply-intent";
@@ -772,7 +859,15 @@ impl OwnerAttestedCloseRefusal {
     /// The design-record rule that refused the close.
     pub fn rule(&self) -> &'static str {
         match self {
-            OwnerAttestedCloseRefusal::InvalidRecord(_) => "R",
+            OwnerAttestedCloseRefusal::InvalidRecord(why) => match why.get(..3) {
+                Some("R1:") => "R1",
+                Some("R2:") => "R2",
+                Some("R3:") => "R3",
+                Some("R4:") => "R4",
+                Some("R5:") => "R5",
+                Some("R6:") => "R6",
+                _ => "R",
+            },
             OwnerAttestedCloseRefusal::NoWindow | OwnerAttestedCloseRefusal::DuplicateOpening => {
                 "H1"
             }
@@ -790,7 +885,7 @@ impl OwnerAttestedCloseRefusal {
 impl std::fmt::Display for OwnerAttestedCloseRefusal {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            OwnerAttestedCloseRefusal::InvalidRecord(why) => write!(f, "R: {why}"),
+            OwnerAttestedCloseRefusal::InvalidRecord(why) => write!(f, "{why}"),
             OwnerAttestedCloseRefusal::MalformedHistory(why) => write!(f, "H: {why}"),
             other => write!(f, "{}: {:?}", other.rule(), other),
         }
@@ -811,7 +906,79 @@ pub fn check_owner_attested_close(
     history: &[WardAuditRecord],
     authenticated_owner: &WriterId,
 ) -> Result<(), OwnerAttestedCloseRefusal> {
-    let _ = (record, history, authenticated_owner);
+    use OwnerAttestedCloseRefusal as Refusal;
+    if record.event_type != AuditEventType::ProposalOutcomeUnresolved {
+        return Err(Refusal::InvalidRecord(
+            "not a proposal_outcome_unresolved row".into(),
+        ));
+    }
+    record
+        .validate_event_detail()
+        .map_err(Refusal::InvalidRecord)?;
+    let attestation = validate_owner_attested_close_record(record)
+        .map_err(Refusal::InvalidRecord)?
+        .attestation;
+    let own: Vec<&WardAuditRecord> = history
+        .iter()
+        .filter(|row| row.proposal_id == record.proposal_id)
+        .collect();
+    let of = |event: AuditEventType| {
+        own.iter()
+            .copied()
+            .filter(move |row| row.event_type == event)
+    };
+    // H1
+    let openings: Vec<&WardAuditRecord> = of(AuditEventType::ProposalWindowOpened).collect();
+    let opening = match openings.as_slice() {
+        [] => return Err(Refusal::NoWindow),
+        [opening] => *opening,
+        _ => return Err(Refusal::DuplicateOpening),
+    };
+    // H2: any terminal, typed or legacy untyped, already closes the window.
+    if own.iter().any(|row| {
+        matches!(
+            row.event_type,
+            AuditEventType::ProposalApproved
+                | AuditEventType::ProposalRejected
+                | AuditEventType::ProposalVetoed
+                | AuditEventType::ProposalOutcomeUnresolved
+        )
+    }) {
+        return Err(Refusal::ExistingTerminal);
+    }
+    let window: ProposalWindowAuditDetail = serde_json::from_str(
+        opening
+            .detail
+            .as_deref()
+            .ok_or_else(|| Refusal::MalformedHistory("opening without detail".into()))?,
+    )
+    .map_err(|error| Refusal::MalformedHistory(format!("opening detail: {error}")))?;
+    // H3
+    if !window
+        .evidence_replay_hash_hex
+        .eq_ignore_ascii_case(&attestation.opening_evidence_replay_hash)
+    {
+        return Err(Refusal::OpeningBindingMismatch);
+    }
+    // H4: daemon-trusted decision time against the original deadline.
+    if record.decided_at < window.deadline {
+        return Err(Refusal::WindowLive);
+    }
+    // H5
+    let submissions: Vec<&WardAuditRecord> = of(AuditEventType::ProposalSubmitted).collect();
+    if !matches!(submissions.as_slice(), [only] if only.submitted_at == attestation.staged_at) {
+        return Err(Refusal::SubmissionMismatch);
+    }
+    // H6
+    let intent_row =
+        of(AuditEventType::ValidationVerdict).any(|row| row.decision == APPLY_INTENT_DECISION_TAG);
+    if intent_row != attestation.apply_intent_present {
+        return Err(Refusal::ContradictoryIntent);
+    }
+    // H7
+    if &attestation.owner_principal != authenticated_owner {
+        return Err(Refusal::NonOwner);
+    }
     Ok(())
 }
 
@@ -918,6 +1085,7 @@ macro_rules! ward_audit_expected_durable_object_predicate_sql {
             OR (type = 'trigger' AND name = 'ward_audit_require_authorization_insert' AND tbl_name = 'ward_audit')
             OR (type = 'trigger' AND name = 'ward_audit_require_proposal_approval_detail_insert' AND tbl_name = 'ward_audit')
             OR (type = 'trigger' AND name = 'ward_audit_require_window_close_detail_insert' AND tbl_name = 'ward_audit')
+            OR (type = 'trigger' AND name = 'ward_audit_require_owner_attested_close_insert' AND tbl_name = 'ward_audit')
         )"#
     };
 }
@@ -1418,6 +1586,387 @@ AND trigger_fp = "#,
     };
 }
 
+macro_rules! ward_audit_exact_v030_fresh_table_sql_sql {
+    () => {
+        r#"'CREATE TABLE ward_audit (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_type    TEXT    NOT NULL CHECK (event_type IN (
+                      ''proposal_submitted'',''proposal_window_opened'',
+                      ''proposal_approved'',''proposal_rejected'',
+                      ''proposal_vetoed'',''ward_updated'',''memory_entry_admitted'',
+                      ''principal_authorized_write'',''validation_verdict'',
+                      ''compaction_ledger'',''apply_audit'',
+                      ''proposal_outcome_unresolved'')),
+    proposal_id   TEXT,
+    familiar_id   TEXT    NOT NULL,
+    ward_version  TEXT,
+    ward_hash     BLOB    NOT NULL,
+    tier          TEXT,
+    decision      TEXT    NOT NULL,
+    approver      TEXT,
+    diff_hash     BLOB,
+    detail        TEXT,             -- event-type-specific JSON; see module docs
+    files_touched TEXT    NOT NULL, -- JSON array of surface ids
+    channel       TEXT,
+    thread_id     TEXT,
+    submitted_at  TEXT    NOT NULL, -- RFC 3339
+    decided_at    TEXT    NOT NULL, -- RFC 3339
+    recorded_at   TEXT    NOT NULL DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')),
+    CHECK (
+        event_type != ''proposal_window_opened'' OR (
+            proposal_id IS NOT NULL
+            AND detail IS NOT NULL AND json_valid(detail)
+            AND json_type(detail, ''$.approval_path_label'') IS ''text''
+            AND length(trim(json_extract(detail, ''$.approval_path_label''))) > 0
+            AND json_type(detail, ''$.deadline'') IS ''text''
+            AND julianday(json_extract(detail, ''$.deadline'')) IS NOT NULL
+            AND json_type(detail, ''$.earliest_close'') IS ''text''
+            AND julianday(json_extract(detail, ''$.earliest_close'')) IS NOT NULL
+            AND julianday(json_extract(detail, ''$.earliest_close''))
+                <= julianday(json_extract(detail, ''$.deadline''))
+            AND json_type(detail, ''$.evidence_replay_hash_hex'') IS ''text''
+            AND length(json_extract(detail, ''$.evidence_replay_hash_hex'')) = 64
+            AND json_extract(detail, ''$.evidence_replay_hash_hex'')
+                NOT GLOB ''*[^0-9A-Fa-f]*''
+            AND json_type(detail, ''$.affected_regions'') IS ''array''
+        )
+    ),
+    CHECK (
+        event_type != ''memory_entry_admitted'' OR (
+            detail IS NOT NULL AND json_valid(detail)
+            AND json_type(detail, ''$.entry_hash'') IS ''array''
+            AND json_array_length(detail, ''$.entry_hash'') = 32
+            AND json_type(detail, ''$.source_attestation'') IS ''text''
+            AND length(trim(json_extract(detail, ''$.source_attestation''))) > 0
+        )
+    )
+)'"#
+    };
+}
+
+macro_rules! ward_audit_exact_v030_migrated_table_sql_sql {
+    () => {
+        r#"'CREATE TABLE "ward_audit" (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_type    TEXT    NOT NULL CHECK (event_type IN (
+                      ''proposal_submitted'',''proposal_window_opened'',
+                      ''proposal_approved'',''proposal_rejected'',
+                      ''proposal_vetoed'',''ward_updated'',''memory_entry_admitted'',
+                      ''principal_authorized_write'',''validation_verdict'',
+                      ''compaction_ledger'',''apply_audit'',
+                      ''proposal_outcome_unresolved'')),
+    proposal_id   TEXT,
+    familiar_id   TEXT    NOT NULL,
+    ward_version  TEXT,
+    ward_hash     BLOB    NOT NULL,
+    tier          TEXT,
+    decision      TEXT    NOT NULL,
+    approver      TEXT,
+    diff_hash     BLOB,
+    detail        TEXT,             -- event-type-specific JSON; see module docs
+    files_touched TEXT    NOT NULL, -- JSON array of surface ids
+    channel       TEXT,
+    thread_id     TEXT,
+    submitted_at  TEXT    NOT NULL, -- RFC 3339
+    decided_at    TEXT    NOT NULL, -- RFC 3339
+    recorded_at   TEXT    NOT NULL DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')),
+    CHECK (
+        event_type != ''proposal_window_opened'' OR (
+            proposal_id IS NOT NULL
+            AND detail IS NOT NULL AND json_valid(detail)
+            AND json_type(detail, ''$.approval_path_label'') IS ''text''
+            AND length(trim(json_extract(detail, ''$.approval_path_label''))) > 0
+            AND json_type(detail, ''$.deadline'') IS ''text''
+            AND julianday(json_extract(detail, ''$.deadline'')) IS NOT NULL
+            AND json_type(detail, ''$.earliest_close'') IS ''text''
+            AND julianday(json_extract(detail, ''$.earliest_close'')) IS NOT NULL
+            AND julianday(json_extract(detail, ''$.earliest_close''))
+                <= julianday(json_extract(detail, ''$.deadline''))
+            AND json_type(detail, ''$.evidence_replay_hash_hex'') IS ''text''
+            AND length(json_extract(detail, ''$.evidence_replay_hash_hex'')) = 64
+            AND json_extract(detail, ''$.evidence_replay_hash_hex'')
+                NOT GLOB ''*[^0-9A-Fa-f]*''
+            AND json_type(detail, ''$.affected_regions'') IS ''array''
+        )
+    ),
+    CHECK (
+        event_type != ''memory_entry_admitted'' OR (
+            detail IS NOT NULL AND json_valid(detail)
+            AND json_type(detail, ''$.entry_hash'') IS ''array''
+            AND json_array_length(detail, ''$.entry_hash'') = 32
+            AND json_type(detail, ''$.source_attestation'') IS ''text''
+            AND length(trim(json_extract(detail, ''$.source_attestation''))) > 0
+        )
+    )
+)'"#
+    };
+}
+
+macro_rules! ward_audit_exact_v030_trigger_fp_sql {
+    () => {
+        r#"'ward_audit_append_only_delete|CREATE TRIGGER ward_audit_append_only_delete
+BEFORE DELETE ON ward_audit
+BEGIN
+    SELECT RAISE(ABORT, ''ward_audit is append-only (RFC-0001 §5.6)'');
+END||ward_audit_append_only_update|CREATE TRIGGER ward_audit_append_only_update
+BEFORE UPDATE ON ward_audit
+BEGIN
+    SELECT RAISE(ABORT, ''ward_audit is append-only (RFC-0001 §5.6)'');
+END||ward_audit_require_authorization_insert|CREATE TRIGGER ward_audit_require_authorization_insert
+BEFORE INSERT ON ward_audit
+WHEN NEW.event_type IN (''ward_updated'', ''principal_authorized_write'')
+    AND (
+        NEW.detail IS NULL OR NOT json_valid(NEW.detail)
+        OR json_type(NEW.detail, ''$.principal_authorization'') IS NOT ''text''
+        OR COALESCE(length(trim(json_extract(NEW.detail, ''$.principal_authorization''))), 0) = 0
+    )
+BEGIN
+    SELECT RAISE(ABORT, ''authorized Ward writes require principal_authorization'');
+END||ward_audit_require_owner_attested_close_insert|CREATE TRIGGER ward_audit_require_owner_attested_close_insert
+BEFORE INSERT ON ward_audit
+WHEN (
+        NEW.event_type = ''proposal_outcome_unresolved''
+        OR NEW.decision = ''recovery_unresolved''
+        OR (
+            NEW.detail IS NOT NULL AND json_valid(NEW.detail)
+            AND json_type(NEW.detail, ''$.reason'') IS ''text''
+            AND json_extract(NEW.detail, ''$.reason'') = ''recovery_unresolved''
+        )
+    )
+    AND (
+        NEW.event_type IS NOT ''proposal_outcome_unresolved''
+        OR NEW.decision IS NOT ''recovery_unresolved''
+        OR NEW.proposal_id IS NULL
+        OR NEW.approver IS NULL
+        OR length(trim(NEW.approver)) = 0
+        OR NEW.detail IS NULL
+        OR NOT json_valid(NEW.detail)
+        OR json_type(NEW.detail, ''$.reason'') IS NOT ''text''
+        OR json_extract(NEW.detail, ''$.reason'') IS NOT ''recovery_unresolved''
+        OR json_type(NEW.detail, ''$.replay_hash_matched'') IS NOT ''null''
+        OR json_type(NEW.detail, ''$.rationale'') IS NOT ''text''
+        OR length(trim(json_extract(NEW.detail, ''$.rationale''))) = 0
+        OR json_type(NEW.detail, ''$.attestation'') IS NOT ''object''
+        OR json_type(NEW.detail, ''$.attestation.proposal_id'') IS NOT ''text''
+        OR json_extract(NEW.detail, ''$.attestation.proposal_id'') IS NOT NEW.proposal_id
+        OR json_type(NEW.detail, ''$.attestation.owner_principal'') IS NOT ''text''
+        OR json_extract(NEW.detail, ''$.attestation.owner_principal'') IS NOT NEW.approver
+        OR json_extract(NEW.detail, ''$.attestation.method'') IS NOT ''owner_command''
+        OR json_type(NEW.detail, ''$.attestation.evidence_sha256'') IS NOT ''text''
+        OR length(json_extract(NEW.detail, ''$.attestation.evidence_sha256'')) != 64
+        OR json_extract(NEW.detail, ''$.attestation.evidence_sha256'') GLOB ''*[^0-9a-f]*''
+        OR json_type(NEW.detail, ''$.attestation.opening_evidence_replay_hash'') IS NOT ''text''
+        OR COALESCE(json_extract(NEW.detail, ''$.attestation.eligibility''), '''')
+            NOT IN (''interrupted_apply'',''pre_marker_history'')
+        OR COALESCE(json_type(NEW.detail, ''$.attestation.apply_intent_present''), ''missing'')
+            NOT IN (''true'',''false'')
+        OR COALESCE(json_type(NEW.detail, ''$.attestation.applying_sidecar_retained''), ''missing'')
+            NOT IN (''true'',''false'')
+        OR json_type(NEW.detail, ''$.attestation.staged_at'') IS NOT ''text''
+        OR julianday(json_extract(NEW.detail, ''$.attestation.staged_at'')) IS NULL
+        OR COALESCE(json_type(NEW.detail, ''$.attestation.store_marker_at''), ''missing'')
+            NOT IN (''null'',''text'')
+        OR (
+            json_type(NEW.detail, ''$.attestation.store_marker_at'') IS ''text''
+            AND julianday(json_extract(NEW.detail, ''$.attestation.store_marker_at'')) IS NULL
+        )
+        OR (
+            json_extract(NEW.detail, ''$.attestation.eligibility'') = ''interrupted_apply''
+            AND json_type(NEW.detail, ''$.attestation.apply_intent_present'') IS ''false''
+            AND json_type(NEW.detail, ''$.attestation.applying_sidecar_retained'') IS ''false''
+        )
+        OR (
+            json_extract(NEW.detail, ''$.attestation.eligibility'') = ''pre_marker_history''
+            AND (
+                json_type(NEW.detail, ''$.attestation.store_marker_at'') IS NOT ''text''
+                OR julianday(json_extract(NEW.detail, ''$.attestation.staged_at''))
+                    >= julianday(json_extract(NEW.detail, ''$.attestation.store_marker_at''))
+            )
+        )
+        OR (
+            SELECT COUNT(*) FROM ward_audit
+            WHERE proposal_id = NEW.proposal_id
+              AND event_type = ''proposal_window_opened''
+        ) != 1
+        OR NOT EXISTS (
+            SELECT 1 FROM ward_audit
+            WHERE proposal_id = NEW.proposal_id
+              AND event_type = ''proposal_window_opened''
+              AND lower(json_extract(detail, ''$.evidence_replay_hash_hex''))
+                  = lower(json_extract(NEW.detail, ''$.attestation.opening_evidence_replay_hash''))
+              AND julianday(NEW.decided_at) >= julianday(json_extract(detail, ''$.deadline''))
+        )
+        OR (
+            SELECT COUNT(*) FROM ward_audit
+            WHERE proposal_id = NEW.proposal_id
+              AND event_type = ''proposal_submitted''
+        ) != 1
+        OR NOT EXISTS (
+            SELECT 1 FROM ward_audit
+            WHERE proposal_id = NEW.proposal_id
+              AND event_type = ''proposal_submitted''
+              AND julianday(submitted_at)
+                  = julianday(json_extract(NEW.detail, ''$.attestation.staged_at''))
+        )
+        OR (json_type(NEW.detail, ''$.attestation.apply_intent_present'') IS ''true'')
+            != EXISTS (
+                SELECT 1 FROM ward_audit
+                WHERE proposal_id = NEW.proposal_id
+                  AND event_type = ''validation_verdict''
+                  AND decision = ''proposal-apply-intent''
+            )
+    )
+BEGIN
+    SELECT RAISE(ABORT, ''recovery_unresolved requires a valid owner attestation for an eligible window'');
+END||ward_audit_require_proposal_approval_detail_insert|CREATE TRIGGER ward_audit_require_proposal_approval_detail_insert
+BEFORE INSERT ON ward_audit
+WHEN NEW.event_type = ''proposal_approved''
+    AND (
+        NEW.detail IS NULL OR NOT json_valid(NEW.detail)
+        OR json_type(NEW.detail, ''$.approval_path_label'') IS NOT ''text''
+        OR json_extract(NEW.detail, ''$.approval_path_label'')
+            NOT IN (''auto'',''familiar_review'',''human_review'',''human_required'')
+        OR COALESCE(json_type(NEW.detail, ''$.rationale''), ''missing'')
+            NOT IN (''null'',''text'')
+        OR COALESCE(json_type(NEW.detail, ''$.window_close''), ''missing'')
+            NOT IN (''null'',''object'')
+        OR (
+            json_extract(NEW.detail, ''$.approval_path_label'')
+                IN (''human_review'',''human_required'')
+            AND (
+                NEW.approver IS NULL
+                OR length(trim(NEW.approver)) = 0
+            )
+        )
+        OR (
+            json_extract(NEW.detail, ''$.approval_path_label'') = ''human_required''
+            AND (
+                json_type(NEW.detail, ''$.rationale'') IS NOT ''text''
+                OR length(trim(json_extract(NEW.detail, ''$.rationale''))) = 0
+            )
+        )
+        OR (
+            json_extract(NEW.detail, ''$.approval_path_label'')
+                IN (''human_review'',''human_required'')
+            AND json_type(NEW.detail, ''$.window_close'') IS NOT ''null''
+        )
+        OR (
+            json_extract(NEW.detail, ''$.approval_path_label'') = ''familiar_review''
+            AND json_type(NEW.detail, ''$.window_close'') IS NOT ''object''
+        )
+        OR (
+            EXISTS (
+                SELECT 1 FROM ward_audit
+                WHERE proposal_id = NEW.proposal_id
+                  AND event_type = ''proposal_window_opened''
+            )
+            AND json_type(NEW.detail, ''$.window_close'') IS NOT ''object''
+        )
+        OR (
+            json_type(NEW.detail, ''$.window_close'') IS ''object''
+            AND (
+                json_extract(NEW.detail, ''$.window_close.reason'') != ''applied''
+                OR json_type(NEW.detail, ''$.window_close.replay_hash_matched'')
+                    IS NOT ''true''
+                OR COALESCE(
+                    json_type(NEW.detail, ''$.window_close.rationale''),
+                    ''missing''
+                ) NOT IN (''null'',''text'')
+            )
+        )
+    )
+BEGIN
+    SELECT RAISE(ABORT, ''proposal approval requires valid path-specific detail'');
+END||ward_audit_require_single_terminal_insert|CREATE TRIGGER ward_audit_require_single_terminal_insert
+BEFORE INSERT ON ward_audit
+WHEN NEW.event_type IN (
+        ''proposal_approved'',''proposal_rejected'',''proposal_vetoed'',
+        ''proposal_outcome_unresolved''
+    )
+    AND (
+        NEW.proposal_id IS NULL
+        OR EXISTS (
+            SELECT 1 FROM ward_audit
+            WHERE proposal_id = NEW.proposal_id
+              AND event_type IN (
+                  ''proposal_approved'',''proposal_rejected'',''proposal_vetoed'',
+                  ''proposal_outcome_unresolved''
+              )
+        )
+    )
+BEGIN
+    SELECT RAISE(ABORT, ''proposal requires exactly one terminal event'');
+END||ward_audit_require_window_close_detail_insert|CREATE TRIGGER ward_audit_require_window_close_detail_insert
+BEFORE INSERT ON ward_audit
+WHEN NEW.event_type IN (''proposal_rejected'', ''proposal_vetoed'')
+    AND EXISTS (
+        SELECT 1 FROM ward_audit
+        WHERE proposal_id = NEW.proposal_id
+          AND event_type = ''proposal_window_opened''
+    )
+    AND (
+        NEW.detail IS NULL OR NOT json_valid(NEW.detail)
+        OR json_type(NEW.detail, ''$.reason'') IS NOT ''text''
+        OR json_extract(NEW.detail, ''$.reason'') NOT IN (
+            ''applied'',''vetoed'',''evidence_diverged'',''revalidation_failed'',''superseded''
+        )
+        OR COALESCE(json_type(NEW.detail, ''$.replay_hash_matched''), ''missing'')
+            NOT IN (''null'',''true'',''false'')
+        OR COALESCE(json_type(NEW.detail, ''$.rationale''), ''missing'')
+            NOT IN (''null'',''text'')
+        OR (
+            NEW.event_type = ''proposal_vetoed''
+            AND json_extract(NEW.detail, ''$.reason'') != ''vetoed''
+        )
+        OR (
+            NEW.event_type = ''proposal_rejected''
+            AND json_extract(NEW.detail, ''$.reason'')
+                NOT IN (''evidence_diverged'',''revalidation_failed'',''superseded'')
+        )
+        OR (
+            json_extract(NEW.detail, ''$.reason'') = ''applied''
+            AND json_type(NEW.detail, ''$.replay_hash_matched'') IS NOT ''true''
+        )
+        OR (
+            json_extract(NEW.detail, ''$.reason'')
+                IN (''evidence_diverged'',''revalidation_failed'')
+            AND json_type(NEW.detail, ''$.replay_hash_matched'') IS NOT ''false''
+        )
+        OR (
+            json_extract(NEW.detail, ''$.reason'') IN (''vetoed'',''superseded'')
+            AND json_type(NEW.detail, ''$.replay_hash_matched'') IS NOT ''null''
+        )
+    )
+BEGIN
+    SELECT RAISE(ABORT, ''window terminal events require a valid close reason'');
+END'"#
+    };
+}
+
+macro_rules! ward_audit_exact_v030_predicate_sql {
+    () => {
+        concat!(
+            r#"
+table_exists = 1
+AND unexpected_durable_namespace_object_count = 0
+AND temp_shadow_count = 0
+AND table_sql IN ("#,
+            ward_audit_exact_v030_fresh_table_sql_sql!(),
+            r#", "#,
+            ward_audit_exact_v030_migrated_table_sql_sql!(),
+            r#")
+AND column_fp = '0|id|INTEGER|0|<null>|1||1|event_type|TEXT|1|<null>|0||2|proposal_id|TEXT|0|<null>|0||3|familiar_id|TEXT|1|<null>|0||4|ward_version|TEXT|0|<null>|0||5|ward_hash|BLOB|1|<null>|0||6|tier|TEXT|0|<null>|0||7|decision|TEXT|1|<null>|0||8|approver|TEXT|0|<null>|0||9|diff_hash|BLOB|0|<null>|0||10|detail|TEXT|0|<null>|0||11|files_touched|TEXT|1|<null>|0||12|channel|TEXT|0|<null>|0||13|thread_id|TEXT|0|<null>|0||14|submitted_at|TEXT|1|<null>|0||15|decided_at|TEXT|1|<null>|0||16|recorded_at|TEXT|1|strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')|0'
+AND index_fp = "#,
+            ward_audit_exact_explicit_index_fp_sql!(),
+            r#"
+AND trigger_fp = "#,
+            ward_audit_exact_v030_trigger_fp_sql!(),
+            r#"
+"#
+        )
+    };
+}
+
 macro_rules! ward_audit_schema_state_case_sql {
     () => {
         concat!(
@@ -1430,6 +1979,9 @@ macro_rules! ward_audit_schema_state_case_sql {
     WHEN "#,
             ward_audit_exact_current_predicate_sql!(),
             r#" THEN 'current_v020'
+    WHEN "#,
+            ward_audit_exact_v030_predicate_sql!(),
+            r#" THEN 'current_v030'
     ELSE 'unknown'
 END"#
         )
@@ -1533,7 +2085,7 @@ FROM ward_audit_shape;
 /// `ROLLBACK` the failed transaction before continuing so SQLite restores the
 /// untouched legacy table. This SQL does not read or write database-wide
 /// `PRAGMA user_version`.
-macro_rules! ward_audit_authority_triggers_sql {
+macro_rules! ward_audit_v020_single_terminal_trigger_sql {
     () => {
         r#"CREATE TRIGGER IF NOT EXISTS main.ward_audit_require_single_terminal_insert
 BEFORE INSERT ON ward_audit
@@ -1550,7 +2102,13 @@ WHEN NEW.event_type IN ('proposal_approved','proposal_rejected','proposal_vetoed
     )
 BEGIN
     SELECT RAISE(ABORT, 'proposal requires exactly one terminal event');
-END;
+END;"#
+    };
+}
+
+macro_rules! ward_audit_authorization_trigger_sql {
+    () => {
+        r#"
 
 CREATE TRIGGER IF NOT EXISTS main.ward_audit_require_authorization_insert
 BEFORE INSERT ON ward_audit
@@ -1562,7 +2120,13 @@ WHEN NEW.event_type IN ('ward_updated', 'principal_authorized_write')
     )
 BEGIN
     SELECT RAISE(ABORT, 'authorized Ward writes require principal_authorization');
-END;
+END;"#
+    };
+}
+
+macro_rules! ward_audit_proposal_approval_detail_trigger_sql {
+    () => {
+        r#"
 
 CREATE TRIGGER IF NOT EXISTS main.ward_audit_require_proposal_approval_detail_insert
 BEFORE INSERT ON ward_audit
@@ -1623,7 +2187,13 @@ WHEN NEW.event_type = 'proposal_approved'
     )
 BEGIN
     SELECT RAISE(ABORT, 'proposal approval requires valid path-specific detail');
-END;
+END;"#
+    };
+}
+
+macro_rules! ward_audit_window_close_detail_trigger_sql {
+    () => {
+        r#"
 
 CREATE TRIGGER IF NOT EXISTS main.ward_audit_require_window_close_detail_insert
 BEFORE INSERT ON ward_audit
@@ -1673,36 +2243,9 @@ END;
     };
 }
 
-/// Transactional migration from the exact v0.1.3 fingerprint to v0.2.0.
-///
-/// The SQL revalidates the legacy fingerprint under `BEGIN IMMEDIATE`,
-/// preserves every row, installs the current constraints and authority
-/// triggers, and requires the exact current fingerprint before commit.
-pub const WARD_AUDIT_MIGRATION_V020_SQL: &str = concat!(
-    r#"
-BEGIN IMMEDIATE;
-
-CREATE TEMP TABLE coven_threads_ward_audit_migration_guard (
-    ok INTEGER NOT NULL CHECK (ok = 1)
-);
-
-INSERT INTO coven_threads_ward_audit_migration_guard (ok)
-"#,
-    ward_audit_schema_state_ctes_sql!(),
-    r#"
-SELECT CASE
-    WHEN "#,
-    ward_audit_exact_legacy_predicate_sql!(),
-    r#" THEN 1
-    ELSE 0
-END
-FROM ward_audit_shape;
-
-DROP TABLE coven_threads_ward_audit_migration_guard;
-
-ALTER TABLE main.ward_audit ADD COLUMN detail TEXT;
-
-CREATE TABLE main.ward_audit_new (
+macro_rules! ward_audit_v020_new_table_sql {
+    () => {
+        r#"CREATE TABLE main.ward_audit_new (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     event_type    TEXT    NOT NULL CHECK (event_type IN (
                       'proposal_submitted','proposal_window_opened',
@@ -1753,7 +2296,53 @@ CREATE TABLE main.ward_audit_new (
             AND length(trim(json_extract(detail, '$.source_attestation'))) > 0
         )
     )
+);"#
+    };
+}
+
+macro_rules! ward_audit_authority_triggers_sql {
+    () => {
+        concat!(
+            ward_audit_v020_single_terminal_trigger_sql!(),
+            ward_audit_authorization_trigger_sql!(),
+            ward_audit_proposal_approval_detail_trigger_sql!(),
+            ward_audit_window_close_detail_trigger_sql!(),
+        )
+    };
+}
+
+/// Transactional migration from the exact v0.1.3 fingerprint to v0.2.0.
+///
+/// The SQL revalidates the legacy fingerprint under `BEGIN IMMEDIATE`,
+/// preserves every row, installs the current constraints and authority
+/// triggers, and requires the exact current fingerprint before commit.
+pub const WARD_AUDIT_MIGRATION_V020_SQL: &str = concat!(
+    r#"
+BEGIN IMMEDIATE;
+
+CREATE TEMP TABLE coven_threads_ward_audit_migration_guard (
+    ok INTEGER NOT NULL CHECK (ok = 1)
 );
+
+INSERT INTO coven_threads_ward_audit_migration_guard (ok)
+"#,
+    ward_audit_schema_state_ctes_sql!(),
+    r#"
+SELECT CASE
+    WHEN "#,
+    ward_audit_exact_legacy_predicate_sql!(),
+    r#" THEN 1
+    ELSE 0
+END
+FROM ward_audit_shape;
+
+DROP TABLE coven_threads_ward_audit_migration_guard;
+
+ALTER TABLE main.ward_audit ADD COLUMN detail TEXT;
+
+"#,
+    ward_audit_v020_new_table_sql!(),
+    r#"
 
 INSERT INTO main.ward_audit_new (
     id, event_type, proposal_id, familiar_id, ward_version, ward_hash,
@@ -1812,7 +2401,7 @@ COMMIT;
 // Shared durable-main current-v0.2.0 DDL body used by the guarded init SQL and
 // drift tests.
 
-macro_rules! ward_audit_current_objects_sql {
+macro_rules! ward_audit_v020_objects_sql {
     () => {
         r#"
 CREATE TABLE IF NOT EXISTS main.ward_audit (
@@ -2021,7 +2610,11 @@ END;
     };
 }
 
-/// DDL for the durable `main.ward_audit` table inside `coven.sqlite3` (§3.4).
+/// The previous v0.2.0 initializer, kept so consumers can build exact
+/// `current_v020` fixtures for migration tests and so the v0.2.0 shape stays
+/// specified. Daemons must initialize with [`WARD_AUDIT_SCHEMA_SQL`] instead.
+///
+/// Original v0.2.0 contract: DDL for the durable `main.ward_audit` table inside `coven.sqlite3` (§3.4).
 ///
 /// See module docs for the full schema-state contract. This `BEGIN IMMEDIATE`
 /// transaction is safe to run unconditionally on every store open: it permits
@@ -2037,7 +2630,7 @@ END;
 /// in `temp` under unique non-reserved names. If this SQL errors, callers must
 /// explicitly `ROLLBACK` before continuing so SQLite discards any uncommitted
 /// work. This DDL never mutates database-wide `PRAGMA user_version`.
-pub const WARD_AUDIT_SCHEMA_SQL: &str = concat!(
+pub const WARD_AUDIT_SCHEMA_V020_SQL: &str = concat!(
     r#"
 BEGIN IMMEDIATE;
 
@@ -2059,7 +2652,7 @@ FROM ward_audit_shape;
 
 DROP TABLE coven_threads_ward_audit_schema_pre_guard;
 "#,
-    ward_audit_current_objects_sql!(),
+    ward_audit_v020_objects_sql!(),
     r#"
 CREATE TEMP TABLE coven_threads_ward_audit_schema_post_guard (
     ok INTEGER NOT NULL CHECK (ok = 1)
@@ -2083,18 +2676,400 @@ COMMIT;
 "#,
 );
 
-/// Forward migration from the exact v0.2.0 shape to v0.3.0 (#144). Stub.
-pub const WARD_AUDIT_MIGRATION_V030_SQL: &str = "SELECT 1;";
+// ---------------------------------------------------------------------------
+// v0.3.0 (#144): owner-attested `proposal_outcome_unresolved` terminal
+// ---------------------------------------------------------------------------
 
-/// Rollback from v0.3.0 to v0.2.0, refused while any
-/// `proposal_outcome_unresolved` row exists (#144). Stub.
-pub const WARD_AUDIT_ROLLBACK_V030_SQL: &str = "SELECT 1;";
+macro_rules! ward_audit_v030_table_body_sql {
+    () => {
+        r#"(
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_type    TEXT    NOT NULL CHECK (event_type IN (
+                      'proposal_submitted','proposal_window_opened',
+                      'proposal_approved','proposal_rejected',
+                      'proposal_vetoed','ward_updated','memory_entry_admitted',
+                      'principal_authorized_write','validation_verdict',
+                      'compaction_ledger','apply_audit',
+                      'proposal_outcome_unresolved')),
+    proposal_id   TEXT,
+    familiar_id   TEXT    NOT NULL,
+    ward_version  TEXT,
+    ward_hash     BLOB    NOT NULL,
+    tier          TEXT,
+    decision      TEXT    NOT NULL,
+    approver      TEXT,
+    diff_hash     BLOB,
+    detail        TEXT,             -- event-type-specific JSON; see module docs
+    files_touched TEXT    NOT NULL, -- JSON array of surface ids
+    channel       TEXT,
+    thread_id     TEXT,
+    submitted_at  TEXT    NOT NULL, -- RFC 3339
+    decided_at    TEXT    NOT NULL, -- RFC 3339
+    recorded_at   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+    CHECK (
+        event_type != 'proposal_window_opened' OR (
+            proposal_id IS NOT NULL
+            AND detail IS NOT NULL AND json_valid(detail)
+            AND json_type(detail, '$.approval_path_label') IS 'text'
+            AND length(trim(json_extract(detail, '$.approval_path_label'))) > 0
+            AND json_type(detail, '$.deadline') IS 'text'
+            AND julianday(json_extract(detail, '$.deadline')) IS NOT NULL
+            AND json_type(detail, '$.earliest_close') IS 'text'
+            AND julianday(json_extract(detail, '$.earliest_close')) IS NOT NULL
+            AND julianday(json_extract(detail, '$.earliest_close'))
+                <= julianday(json_extract(detail, '$.deadline'))
+            AND json_type(detail, '$.evidence_replay_hash_hex') IS 'text'
+            AND length(json_extract(detail, '$.evidence_replay_hash_hex')) = 64
+            AND json_extract(detail, '$.evidence_replay_hash_hex')
+                NOT GLOB '*[^0-9A-Fa-f]*'
+            AND json_type(detail, '$.affected_regions') IS 'array'
+        )
+    ),
+    CHECK (
+        event_type != 'memory_entry_admitted' OR (
+            detail IS NOT NULL AND json_valid(detail)
+            AND json_type(detail, '$.entry_hash') IS 'array'
+            AND json_array_length(detail, '$.entry_hash') = 32
+            AND json_type(detail, '$.source_attestation') IS 'text'
+            AND length(trim(json_extract(detail, '$.source_attestation'))) > 0
+        )
+    )
+)"#
+    };
+}
 
-/// The previous v0.2.0 initializer. Stub alias.
-pub const WARD_AUDIT_SCHEMA_V020_SQL: &str = WARD_AUDIT_SCHEMA_SQL;
+macro_rules! ward_audit_v030_single_terminal_trigger_sql {
+    () => {
+        r#"CREATE TRIGGER IF NOT EXISTS main.ward_audit_require_single_terminal_insert
+BEFORE INSERT ON ward_audit
+WHEN NEW.event_type IN (
+        'proposal_approved','proposal_rejected','proposal_vetoed',
+        'proposal_outcome_unresolved'
+    )
+    AND (
+        NEW.proposal_id IS NULL
+        OR EXISTS (
+            SELECT 1 FROM ward_audit
+            WHERE proposal_id = NEW.proposal_id
+              AND event_type IN (
+                  'proposal_approved','proposal_rejected','proposal_vetoed',
+                  'proposal_outcome_unresolved'
+              )
+        )
+    )
+BEGIN
+    SELECT RAISE(ABORT, 'proposal requires exactly one terminal event');
+END;"#
+    };
+}
+
+// Rules R1-R6 and H1, H3-H6 of docs/reviews/2026-12-06-owner-attested-close.md.
+// H2 is the single-terminal trigger. H7 (authenticated owner) cannot be checked
+// in the store. Every comparison is written so that a NULL (missing or
+// ill-typed field) makes the abort condition true, never NULL.
+macro_rules! ward_audit_owner_attested_close_trigger_sql {
+    () => {
+        r#"
+
+CREATE TRIGGER IF NOT EXISTS main.ward_audit_require_owner_attested_close_insert
+BEFORE INSERT ON ward_audit
+WHEN (
+        NEW.event_type = 'proposal_outcome_unresolved'
+        OR NEW.decision = 'recovery_unresolved'
+        OR (
+            NEW.detail IS NOT NULL AND json_valid(NEW.detail)
+            AND json_type(NEW.detail, '$.reason') IS 'text'
+            AND json_extract(NEW.detail, '$.reason') = 'recovery_unresolved'
+        )
+    )
+    AND (
+        NEW.event_type IS NOT 'proposal_outcome_unresolved'
+        OR NEW.decision IS NOT 'recovery_unresolved'
+        OR NEW.proposal_id IS NULL
+        OR NEW.approver IS NULL
+        OR length(trim(NEW.approver)) = 0
+        OR NEW.detail IS NULL
+        OR NOT json_valid(NEW.detail)
+        OR json_type(NEW.detail, '$.reason') IS NOT 'text'
+        OR json_extract(NEW.detail, '$.reason') IS NOT 'recovery_unresolved'
+        OR json_type(NEW.detail, '$.replay_hash_matched') IS NOT 'null'
+        OR json_type(NEW.detail, '$.rationale') IS NOT 'text'
+        OR length(trim(json_extract(NEW.detail, '$.rationale'))) = 0
+        OR json_type(NEW.detail, '$.attestation') IS NOT 'object'
+        OR json_type(NEW.detail, '$.attestation.proposal_id') IS NOT 'text'
+        OR json_extract(NEW.detail, '$.attestation.proposal_id') IS NOT NEW.proposal_id
+        OR json_type(NEW.detail, '$.attestation.owner_principal') IS NOT 'text'
+        OR json_extract(NEW.detail, '$.attestation.owner_principal') IS NOT NEW.approver
+        OR json_extract(NEW.detail, '$.attestation.method') IS NOT 'owner_command'
+        OR json_type(NEW.detail, '$.attestation.evidence_sha256') IS NOT 'text'
+        OR length(json_extract(NEW.detail, '$.attestation.evidence_sha256')) != 64
+        OR json_extract(NEW.detail, '$.attestation.evidence_sha256') GLOB '*[^0-9a-f]*'
+        OR json_type(NEW.detail, '$.attestation.opening_evidence_replay_hash') IS NOT 'text'
+        OR COALESCE(json_extract(NEW.detail, '$.attestation.eligibility'), '')
+            NOT IN ('interrupted_apply','pre_marker_history')
+        OR COALESCE(json_type(NEW.detail, '$.attestation.apply_intent_present'), 'missing')
+            NOT IN ('true','false')
+        OR COALESCE(json_type(NEW.detail, '$.attestation.applying_sidecar_retained'), 'missing')
+            NOT IN ('true','false')
+        OR json_type(NEW.detail, '$.attestation.staged_at') IS NOT 'text'
+        OR julianday(json_extract(NEW.detail, '$.attestation.staged_at')) IS NULL
+        OR COALESCE(json_type(NEW.detail, '$.attestation.store_marker_at'), 'missing')
+            NOT IN ('null','text')
+        OR (
+            json_type(NEW.detail, '$.attestation.store_marker_at') IS 'text'
+            AND julianday(json_extract(NEW.detail, '$.attestation.store_marker_at')) IS NULL
+        )
+        OR (
+            json_extract(NEW.detail, '$.attestation.eligibility') = 'interrupted_apply'
+            AND json_type(NEW.detail, '$.attestation.apply_intent_present') IS 'false'
+            AND json_type(NEW.detail, '$.attestation.applying_sidecar_retained') IS 'false'
+        )
+        OR (
+            json_extract(NEW.detail, '$.attestation.eligibility') = 'pre_marker_history'
+            AND (
+                json_type(NEW.detail, '$.attestation.store_marker_at') IS NOT 'text'
+                OR julianday(json_extract(NEW.detail, '$.attestation.staged_at'))
+                    >= julianday(json_extract(NEW.detail, '$.attestation.store_marker_at'))
+            )
+        )
+        OR (
+            SELECT COUNT(*) FROM ward_audit
+            WHERE proposal_id = NEW.proposal_id
+              AND event_type = 'proposal_window_opened'
+        ) != 1
+        OR NOT EXISTS (
+            SELECT 1 FROM ward_audit
+            WHERE proposal_id = NEW.proposal_id
+              AND event_type = 'proposal_window_opened'
+              AND lower(json_extract(detail, '$.evidence_replay_hash_hex'))
+                  = lower(json_extract(NEW.detail, '$.attestation.opening_evidence_replay_hash'))
+              AND julianday(NEW.decided_at) >= julianday(json_extract(detail, '$.deadline'))
+        )
+        OR (
+            SELECT COUNT(*) FROM ward_audit
+            WHERE proposal_id = NEW.proposal_id
+              AND event_type = 'proposal_submitted'
+        ) != 1
+        OR NOT EXISTS (
+            SELECT 1 FROM ward_audit
+            WHERE proposal_id = NEW.proposal_id
+              AND event_type = 'proposal_submitted'
+              AND julianday(submitted_at)
+                  = julianday(json_extract(NEW.detail, '$.attestation.staged_at'))
+        )
+        OR (json_type(NEW.detail, '$.attestation.apply_intent_present') IS 'true')
+            != EXISTS (
+                SELECT 1 FROM ward_audit
+                WHERE proposal_id = NEW.proposal_id
+                  AND event_type = 'validation_verdict'
+                  AND decision = 'proposal-apply-intent'
+            )
+    )
+BEGIN
+    SELECT RAISE(ABORT, 'recovery_unresolved requires a valid owner attestation for an eligible window');
+END;"#
+    };
+}
+
+macro_rules! ward_audit_v030_authority_triggers_sql {
+    () => {
+        concat!(
+            ward_audit_v030_single_terminal_trigger_sql!(),
+            ward_audit_authorization_trigger_sql!(),
+            ward_audit_proposal_approval_detail_trigger_sql!(),
+            ward_audit_window_close_detail_trigger_sql!(),
+            ward_audit_owner_attested_close_trigger_sql!(),
+        )
+    };
+}
+
+macro_rules! ward_audit_indexes_and_append_only_sql {
+    () => {
+        r#"
+CREATE INDEX IF NOT EXISTS main.ward_audit_familiar_idx ON ward_audit (familiar_id, recorded_at);
+CREATE INDEX IF NOT EXISTS main.ward_audit_event_idx    ON ward_audit (event_type, recorded_at);
+
+CREATE TRIGGER IF NOT EXISTS main.ward_audit_append_only_update
+BEFORE UPDATE ON ward_audit
+BEGIN
+    SELECT RAISE(ABORT, 'ward_audit is append-only (RFC-0001 §5.6)');
+END;
+
+CREATE TRIGGER IF NOT EXISTS main.ward_audit_append_only_delete
+BEFORE DELETE ON ward_audit
+BEGIN
+    SELECT RAISE(ABORT, 'ward_audit is append-only (RFC-0001 §5.6)');
+END;
+
+"#
+    };
+}
+
+macro_rules! ward_audit_v030_objects_sql {
+    () => {
+        concat!(
+            "\nCREATE TABLE IF NOT EXISTS main.ward_audit ",
+            ward_audit_v030_table_body_sql!(),
+            ";\n",
+            ward_audit_indexes_and_append_only_sql!(),
+            ward_audit_v030_authority_triggers_sql!(),
+            "\n",
+        )
+    };
+}
+
+macro_rules! ward_audit_guard_sql {
+    ($table:literal, $($condition:tt)+) => {
+        concat!(
+            "\nCREATE TEMP TABLE ",
+            $table,
+            " (\n    ok INTEGER NOT NULL CHECK (ok = 1)\n);\n\nINSERT INTO ",
+            $table,
+            " (ok)\n",
+            ward_audit_schema_state_ctes_sql!(),
+            "\nSELECT CASE\n    WHEN ",
+            $($condition)+,
+            " THEN 1\n    ELSE 0\nEND\nFROM ward_audit_shape;\n\nDROP TABLE ",
+            $table,
+            ";\n",
+        )
+    };
+}
+
+macro_rules! ward_audit_copy_rows_sql {
+    () => {
+        r#"
+INSERT INTO main.ward_audit_new (
+    id, event_type, proposal_id, familiar_id, ward_version, ward_hash,
+    tier, decision, approver, diff_hash, detail, files_touched, channel,
+    thread_id, submitted_at, decided_at, recorded_at
+)
+SELECT
+    id, event_type, proposal_id, familiar_id, ward_version, ward_hash,
+    tier, decision, approver, diff_hash, detail, files_touched, channel,
+    thread_id, submitted_at, decided_at, recorded_at
+FROM main.ward_audit;
+
+DROP TABLE main.ward_audit;
+ALTER TABLE main.ward_audit_new RENAME TO ward_audit;
+"#
+    };
+}
+
+/// DDL for the durable `main.ward_audit` table inside `coven.sqlite3` (§3.4),
+/// at the v0.3.0 shape (#144).
+///
+/// See module docs for the full schema-state contract. This `BEGIN IMMEDIATE`
+/// transaction is safe to run unconditionally on every store open: it permits
+/// only exact `missing` or `current_v030` before any mutation, uses idempotent
+/// `IF NOT EXISTS` DDL, then requires exact `current_v030` before `COMMIT`.
+/// Exact `legacy_v013` and `current_v020` fail closed here: migrate them first
+/// with [`WARD_AUDIT_MIGRATION_V020_SQL`] and then
+/// [`WARD_AUDIT_MIGRATION_V030_SQL`]. Every drifted `unknown` shape, every
+/// unexpected durable reserved-namespace object, and every temp shadow also
+/// fail closed. If this SQL errors, callers must explicitly `ROLLBACK` before
+/// continuing. This DDL never mutates database-wide `PRAGMA user_version`.
+pub const WARD_AUDIT_SCHEMA_SQL: &str = concat!(
+    "\nBEGIN IMMEDIATE;\n",
+    ward_audit_guard_sql!(
+        "coven_threads_ward_audit_schema_pre_guard",
+        concat!(
+            "(",
+            ward_audit_schema_state_case_sql!(),
+            ") IN ('missing', 'current_v030')"
+        )
+    ),
+    ward_audit_v030_objects_sql!(),
+    ward_audit_guard_sql!(
+        "coven_threads_ward_audit_schema_post_guard",
+        concat!(
+            "(",
+            ward_audit_schema_state_case_sql!(),
+            ") = 'current_v030'"
+        )
+    ),
+    "\nCOMMIT;\n",
+);
+
+/// Transactional migration from the exact v0.2.0 fingerprint to v0.3.0
+/// (#144).
+///
+/// Under `BEGIN IMMEDIATE` it re-checks exact `current_v020` before any
+/// mutation, rebuilds `main.ward_audit` with the v0.3.0 `event_type` CHECK
+/// (SQLite cannot `ALTER` a CHECK constraint), copies every row with its `id`,
+/// re-creates both explicit indexes and all seven triggers, and requires exact
+/// `current_v030` in a TEMP post-guard before `COMMIT`. On an already-current
+/// store it fails at the pre-guard without mutation, so callers that branch on
+/// [`WARD_AUDIT_SCHEMA_STATE_SQL`] first get an idempotent upgrade. If it
+/// errors, callers must `ROLLBACK` before continuing.
+pub const WARD_AUDIT_MIGRATION_V030_SQL: &str = concat!(
+    "\nBEGIN IMMEDIATE;\n",
+    ward_audit_guard_sql!(
+        "coven_threads_ward_audit_migration_v030_guard",
+        concat!(
+            "(",
+            ward_audit_schema_state_case_sql!(),
+            ") = 'current_v020'"
+        )
+    ),
+    "\nCREATE TABLE main.ward_audit_new ",
+    ward_audit_v030_table_body_sql!(),
+    ";\n",
+    ward_audit_copy_rows_sql!(),
+    ward_audit_indexes_and_append_only_sql!(),
+    ward_audit_v030_authority_triggers_sql!(),
+    "\n",
+    ward_audit_guard_sql!(
+        "coven_threads_ward_audit_migration_v030_post_guard",
+        concat!(
+            "(",
+            ward_audit_schema_state_case_sql!(),
+            ") = 'current_v030'"
+        )
+    ),
+    "\nCOMMIT;\n",
+);
+
+/// Explicit rollback from exact v0.3.0 to exact v0.2.0 (#144).
+///
+/// It refuses, before any mutation, unless the store is exact `current_v030`
+/// **and** holds no `proposal_outcome_unresolved` row. Such a row is an
+/// outcome-unknown close that a v0.2.x consumer cannot represent, and
+/// `ward_audit` is append-only, so once one exists the store can only move
+/// forward. Otherwise it rebuilds the table to the exact v0.2.0 migrated
+/// shape, copies every row with its `id`, re-creates the six v0.2.0 triggers,
+/// and requires exact `current_v020` before `COMMIT`. If it errors, callers
+/// must `ROLLBACK` before continuing.
+pub const WARD_AUDIT_ROLLBACK_V030_SQL: &str = concat!(
+    "\nBEGIN IMMEDIATE;\n",
+    ward_audit_guard_sql!(
+        "coven_threads_ward_audit_rollback_v030_guard",
+        concat!(
+            "(",
+            ward_audit_schema_state_case_sql!(),
+            ") = 'current_v030'\n        AND NOT EXISTS (SELECT 1 FROM main.ward_audit WHERE event_type = 'proposal_outcome_unresolved')"
+        )
+    ),
+    "\n",
+    ward_audit_v020_new_table_sql!(),
+    "\n",
+    ward_audit_copy_rows_sql!(),
+    ward_audit_indexes_and_append_only_sql!(),
+    ward_audit_authority_triggers_sql!(),
+    "\n",
+    ward_audit_guard_sql!(
+        "coven_threads_ward_audit_rollback_v030_post_guard",
+        concat!("(", ward_audit_schema_state_case_sql!(), ") = 'current_v020'")
+    ),
+    "\nCOMMIT;\n",
+);
 
 #[cfg(test)]
 mod tests {
+    //! These tests pin the v0.2.0 (`current_v020`) contract, which stays
+    //! detectable and is the forward-migration source and rollback target.
+    //! The v0.3.0 (`current_v030`) contract, its migration and its rollback
+    //! are covered in `tests/owner_attested_close.rs`.
     use super::*;
     use crate::ids::{SurfaceId, WriterId};
     use rusqlite::{params, Connection};
@@ -2182,6 +3157,7 @@ mod tests {
             AuditEventType::ValidationVerdict,
             AuditEventType::CompactionLedger,
             AuditEventType::ApplyAudit,
+            AuditEventType::ProposalOutcomeUnresolved,
         ] {
             assert!(
                 WARD_AUDIT_SCHEMA_SQL.contains(&format!("'{}'", et.tag())),
@@ -2195,16 +3171,25 @@ mod tests {
     }
     #[test]
     fn schema_enforces_append_only() {
-        assert!(WARD_AUDIT_SCHEMA_SQL.contains("ward_audit_append_only_update"));
-        assert!(WARD_AUDIT_SCHEMA_SQL.contains("ward_audit_append_only_delete"));
-        assert!(WARD_AUDIT_SCHEMA_SQL.contains("append-only (RFC-0001 §5.6)"));
-        assert!(WARD_AUDIT_SCHEMA_SQL.contains("ward_audit_require_single_terminal_insert"));
+        for sql in [WARD_AUDIT_SCHEMA_SQL, WARD_AUDIT_SCHEMA_V020_SQL] {
+            assert!(sql.contains("ward_audit_append_only_update"));
+            assert!(sql.contains("ward_audit_append_only_delete"));
+            assert!(sql.contains("append-only (RFC-0001 §5.6)"));
+            assert!(sql.contains("ward_audit_require_single_terminal_insert"));
+        }
+        assert!(WARD_AUDIT_SCHEMA_SQL.contains("ward_audit_require_owner_attested_close_insert"));
+        assert!(!WARD_AUDIT_SCHEMA_V020_SQL.contains("'proposal_outcome_unresolved'),"));
     }
 
     #[test]
     fn schema_names_all_window_close_reason_tags() {
         // The trigger SQL literals and the enum must not drift.
-        for sql in [WARD_AUDIT_SCHEMA_SQL, WARD_AUDIT_MIGRATION_V020_SQL] {
+        for sql in [
+            WARD_AUDIT_SCHEMA_SQL,
+            WARD_AUDIT_SCHEMA_V020_SQL,
+            WARD_AUDIT_MIGRATION_V020_SQL,
+            WARD_AUDIT_MIGRATION_V030_SQL,
+        ] {
             for reason in [
                 WindowCloseReason::Applied,
                 WindowCloseReason::Vetoed,
@@ -2227,7 +3212,12 @@ mod tests {
     #[test]
     fn schema_names_all_approval_path_labels() {
         // The trigger SQL literals and the display-label contract must not drift.
-        for sql in [WARD_AUDIT_SCHEMA_SQL, WARD_AUDIT_MIGRATION_V020_SQL] {
+        for sql in [
+            WARD_AUDIT_SCHEMA_SQL,
+            WARD_AUDIT_SCHEMA_V020_SQL,
+            WARD_AUDIT_MIGRATION_V020_SQL,
+            WARD_AUDIT_MIGRATION_V030_SQL,
+        ] {
             for kind in [
                 ApprovalPathKind::AutoRegression,
                 ApprovalPathKind::FamiliarCoherence,
@@ -3163,7 +4153,7 @@ END;
     }
 
     fn current_schema_with_extra_table_constraint(constraint_sql: &str) -> String {
-        schema_sql_with_extra_table_constraint(ward_audit_current_objects_sql!(), constraint_sql)
+        schema_sql_with_extra_table_constraint(ward_audit_v020_objects_sql!(), constraint_sql)
     }
 
     fn drift_event_type_literal(
@@ -3366,7 +4356,7 @@ END;
     fn assert_fresh_schema_preserves_user_version(initial_version: i64) {
         let conn = Connection::open_in_memory().unwrap();
         set_user_version(&conn, initial_version);
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
 
         assert_eq!(user_version(&conn), initial_version);
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020);
@@ -3690,7 +4680,7 @@ END;
     #[test]
     fn schema_and_migration_sql_use_begin_immediate() {
         for (label, sql) in [
-            ("schema", WARD_AUDIT_SCHEMA_SQL),
+            ("schema", WARD_AUDIT_SCHEMA_V020_SQL),
             ("migration", WARD_AUDIT_MIGRATION_V020_SQL),
         ] {
             assert!(
@@ -3737,7 +4727,7 @@ END;
     #[test]
     fn schema_qualified_table_valued_pragmas_resolve_main_and_temp_separately() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         conn.execute_batch(
             "CREATE TEMP TABLE ward_audit (
                  id INTEGER PRIMARY KEY,
@@ -3787,18 +4777,18 @@ END;
     fn current_main_with_temp_shadow_is_unknown_and_guards_preserve_main_and_temp_rows() {
         let conn = Connection::open_in_memory().unwrap();
         set_user_version(&conn, 37);
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         let main_row_id = insert_current_apply_audit_row(&conn);
         let main_before = load_audit_row(&conn, main_row_id);
 
-        create_temp_shadow_table(&conn, ward_audit_current_objects_sql!());
+        create_temp_shadow_table(&conn, ward_audit_v020_objects_sql!());
         let temp_row_id = insert_current_apply_audit_row_into_schema(&conn, "temp");
         let temp_before = load_audit_row_from_schema(&conn, "temp", temp_row_id);
 
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_UNKNOWN);
 
         let init_err = conn
-            .execute_batch(WARD_AUDIT_SCHEMA_SQL)
+            .execute_batch(WARD_AUDIT_SCHEMA_V020_SQL)
             .expect_err("temp shadow must make schema init fail closed");
         assert!(
             init_err.to_string().contains("CHECK constraint failed"),
@@ -3848,14 +4838,14 @@ END;
     ) {
         let conn = Connection::open_in_memory().unwrap();
         set_user_version(&conn, 23);
-        create_temp_shadow_table(&conn, ward_audit_current_objects_sql!());
+        create_temp_shadow_table(&conn, ward_audit_v020_objects_sql!());
         let temp_row_id = insert_current_apply_audit_row_into_schema(&conn, "temp");
         let temp_before = load_audit_row_from_schema(&conn, "temp", temp_row_id);
 
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_UNKNOWN);
 
         let err = conn
-            .execute_batch(WARD_AUDIT_SCHEMA_SQL)
+            .execute_batch(WARD_AUDIT_SCHEMA_V020_SQL)
             .expect_err("temp ward_audit shadow must block schema init before main creation");
         assert!(
             err.to_string().contains("CHECK constraint failed"),
@@ -3911,7 +4901,7 @@ END;
             assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_UNKNOWN);
 
             let err = conn
-                .execute_batch(WARD_AUDIT_SCHEMA_SQL)
+                .execute_batch(WARD_AUDIT_SCHEMA_V020_SQL)
                 .expect_err("reserved temp object must block schema init");
             assert!(
                 err.to_string().contains("CHECK constraint failed"),
@@ -3938,7 +4928,7 @@ END;
         set_user_version(&conn, 11);
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_MISSING);
 
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
 
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020);
         assert_eq!(user_version(&conn), 11);
@@ -3963,7 +4953,7 @@ END;
     #[test]
     fn fresh_schema_rejects_invalid_proposal_window_detail() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
 
         let error = conn
             .execute(
@@ -3984,7 +4974,7 @@ END;
     #[test]
     fn fresh_schema_rejects_invalid_memory_admission_detail() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
 
         let error = conn
             .execute(
@@ -4028,7 +5018,7 @@ END;
     #[test]
     fn exact_current_schema_returns_current_v020() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020);
         assert_eq!(
             reserved_main_namespace_objects(&conn),
@@ -4061,14 +5051,14 @@ END;
     fn current_schema_sql_reruns_idempotently_and_preserves_rows_and_objects() {
         let conn = Connection::open_in_memory().unwrap();
         set_user_version(&conn, 29);
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         let row_id = insert_current_apply_audit_row(&conn);
         let before = load_audit_row(&conn, row_id);
         let before_table_sql = stored_table_sql(&conn);
         let before_indexes = explicit_index_names(&conn);
         let before_triggers = trigger_names(&conn);
 
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
 
         assert_eq!(load_audit_row(&conn, row_id), before);
         assert_eq!(stored_table_sql(&conn), before_table_sql);
@@ -4081,7 +5071,7 @@ END;
     #[test]
     fn fresh_and_migrated_current_schemas_use_controlled_exact_sql_variants() {
         let fresh = Connection::open_in_memory().unwrap();
-        fresh.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        fresh.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
 
         let migrated = Connection::open_in_memory().unwrap();
         migrated
@@ -4127,7 +5117,7 @@ END;
     fn current_schema_with_spaced_event_type_literal_is_unknown() {
         let conn = Connection::open_in_memory().unwrap();
         conn.execute_batch(&drift_event_type_literal(
-            ward_audit_current_objects_sql!(),
+            ward_audit_v020_objects_sql!(),
             "apply_audit",
             "apply_ audit",
         ))
@@ -4211,7 +5201,7 @@ END;
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_LEGACY_V013);
 
         let err = conn
-            .execute_batch(WARD_AUDIT_SCHEMA_SQL)
+            .execute_batch(WARD_AUDIT_SCHEMA_V020_SQL)
             .expect_err("exact legacy schema must fail closed at the schema-init guard");
         assert!(
             err.to_string().contains("CHECK constraint failed"),
@@ -4333,7 +5323,7 @@ END;
     #[test]
     fn current_schema_missing_append_only_trigger_is_unknown_and_update_succeeds() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020);
         let row_id = insert_current_apply_audit_row(&conn);
 
@@ -4352,7 +5342,7 @@ END;
     #[test]
     fn current_schema_with_extra_index_is_unknown() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020);
 
         conn.execute_batch("CREATE INDEX ward_audit_decision_idx ON ward_audit (decision);")
@@ -4364,7 +5354,7 @@ END;
     #[test]
     fn current_schema_with_desc_index_is_unknown() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020);
 
         conn.execute_batch(
@@ -4384,7 +5374,7 @@ END;
     #[test]
     fn current_schema_with_collated_index_is_unknown() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020);
 
         conn.execute_batch(
@@ -4423,7 +5413,7 @@ END;
         ] {
             let conn = Connection::open_in_memory().unwrap();
             set_user_version(&conn, 41);
-            conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+            conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
             let row_id = insert_current_apply_audit_row(&conn);
             let before = load_audit_row(&conn, row_id);
 
@@ -4445,7 +5435,7 @@ END;
             assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_UNKNOWN);
 
             let err = conn
-                .execute_batch(WARD_AUDIT_SCHEMA_SQL)
+                .execute_batch(WARD_AUDIT_SCHEMA_V020_SQL)
                 .expect_err("extra reserved durable object must make schema init fail closed");
             assert!(
                 err.to_string().contains("CHECK constraint failed"),
@@ -4476,7 +5466,7 @@ END;
     #[test]
     fn current_schema_with_altered_trigger_error_literal_is_unknown() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020);
 
         conn.execute_batch(
@@ -4500,7 +5490,7 @@ END;
     #[test]
     fn current_schema_with_altered_trigger_body_is_unknown() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020);
 
         conn.execute_batch(
@@ -4537,7 +5527,7 @@ END;
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_UNKNOWN);
 
         let err = conn
-            .execute_batch(WARD_AUDIT_SCHEMA_SQL)
+            .execute_batch(WARD_AUDIT_SCHEMA_V020_SQL)
             .expect_err("reserved index collision must fail closed before creating ward_audit");
         assert!(
             err.to_string().contains("CHECK constraint failed"),
@@ -4581,7 +5571,7 @@ END;
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_UNKNOWN);
 
         let err = conn
-            .execute_batch(WARD_AUDIT_SCHEMA_SQL)
+            .execute_batch(WARD_AUDIT_SCHEMA_V020_SQL)
             .expect_err("reserved trigger collision must fail closed before creating ward_audit");
         assert!(
             err.to_string().contains("CHECK constraint failed"),
@@ -4614,7 +5604,7 @@ END;
     fn unknown_partial_current_schema_rejects_schema_sql_and_preserves_state() {
         let conn = Connection::open_in_memory().unwrap();
         set_user_version(&conn, 37);
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         let row_id = insert_current_apply_audit_row(&conn);
         let before = load_audit_row(&conn, row_id);
 
@@ -4625,7 +5615,7 @@ END;
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_UNKNOWN);
 
         let err = conn
-            .execute_batch(WARD_AUDIT_SCHEMA_SQL)
+            .execute_batch(WARD_AUDIT_SCHEMA_V020_SQL)
             .expect_err("partial current schema must fail closed at the schema-init guard");
         assert!(
             err.to_string().contains("CHECK constraint failed"),
@@ -4644,7 +5634,7 @@ END;
     fn migration_rejects_current_schema_rows_with_detail_and_preserves_state() {
         let conn = Connection::open_in_memory().unwrap();
         set_user_version(&conn, 37);
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         let row_id = insert_current_apply_audit_row(&conn);
         let before = load_audit_row(&conn, row_id);
         let before_version = user_version(&conn);
@@ -4858,7 +5848,7 @@ END;
                     set_user_version(&setup, 41);
                 }
 
-                let outcomes = run_concurrent_sql(db.path(), WARD_AUDIT_SCHEMA_SQL);
+                let outcomes = run_concurrent_sql(db.path(), WARD_AUDIT_SCHEMA_V020_SQL);
                 assert!(
                     outcomes.iter().all(|result| result.is_ok()),
                     "attempt {attempt} concurrent init outcomes: {outcomes:?}"
@@ -4948,11 +5938,11 @@ END;
     #[test]
     fn unqualified_insert_targets_temp_shadow_while_schema_state_stays_unknown() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(WARD_AUDIT_SCHEMA_SQL).unwrap();
+        conn.execute_batch(WARD_AUDIT_SCHEMA_V020_SQL).unwrap();
         let main_row_id = insert_current_apply_audit_row(&conn);
         let main_before = load_audit_row(&conn, main_row_id);
 
-        create_temp_shadow_table(&conn, ward_audit_current_objects_sql!());
+        create_temp_shadow_table(&conn, ward_audit_v020_objects_sql!());
 
         assert_schema_state(&conn, WARD_AUDIT_SCHEMA_STATE_UNKNOWN);
         assert_eq!(ward_audit_row_count(&conn, "main"), 1);

@@ -23,7 +23,7 @@ const PROPOSAL: &str = "00000000-0000-4000-8000-000000000001";
 const OTHER_PROPOSAL: &str = "00000000-0000-4000-8000-000000000002";
 const FAMILIAR: &str = "00000000-0000-4000-8000-0000000000f1";
 const REPLAY_HASH: &str = "1111111111111111111111111111111111111111111111111111111111111111";
-const EVIDENCE: &str = "2222222222222222222222222222222222222222222222222222222222222222";
+const EVIDENCE: &str = "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a";
 const STAGED: OffsetDateTime = datetime!(2026-11-01 00:00:00 UTC);
 const MARKER: OffsetDateTime = datetime!(2026-11-01 06:00:00 UTC);
 const DEADLINE: OffsetDateTime = datetime!(2026-11-01 01:00:00 UTC);
@@ -924,4 +924,41 @@ fn ill_typed_attestation_fields_are_refused() {
     assert!(raw_close(Some(&extra.to_string()), Some(OWNER))
         .validate_event_detail()
         .is_err());
+}
+
+#[test]
+fn record_refusals_name_their_rule() {
+    let valid = detail_json(&close_record(interrupted_apply()));
+    for (path, value, rule) in [
+        (
+            "/attestation/proposal_id",
+            serde_json::json!(OTHER_PROPOSAL),
+            "R4",
+        ),
+        (
+            "/attestation/owner_principal",
+            serde_json::json!("owner:other"),
+            "R3",
+        ),
+        (
+            "/attestation/evidence_sha256",
+            serde_json::json!("abc"),
+            "R5",
+        ),
+        (
+            "/attestation/apply_intent_present",
+            serde_json::json!(false),
+            "R6",
+        ),
+    ] {
+        let mut changed = valid.clone();
+        *changed.pointer_mut(path).unwrap() = value;
+        if path.ends_with("apply_intent_present") {
+            changed["attestation"]["applying_sidecar_retained"] = false.into();
+        }
+        let record = raw_close(Some(&changed.to_string()), Some(OWNER));
+        let refusal =
+            check_owner_attested_close(&record, &interrupted_history(), &owner()).unwrap_err();
+        assert_eq!(refusal.rule(), rule, "{path}: {refusal}");
+    }
 }

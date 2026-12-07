@@ -2,6 +2,42 @@
 
 All notable changes to `coven-threads-core` are documented here.
 
+## [0.3.0] — unreleased (#144)
+
+Compatibility note: this release adds `WindowCloseReason::RecoveryUnresolved`
+and `AuditEventType::ProposalOutcomeUnresolved`. Both enums are public and
+exhaustive, so downstream `match` arms break, and the `ward_audit` contract
+moves to `current_v030`. A `^0.2` requirement does not accept this release.
+
+### Added
+
+- The owner-attested `recovery_unresolved` close, from Val's 2026-11-30
+  decision 4.2 (option B). It closes a veto window whose outcome cannot be
+  determined: an interrupted apply, or a history staged before the Coven #1305
+  store marker. It rides on its own terminal event, `proposal_outcome_unresolved`,
+  and means "may have been written" (`CloseWriteOutcome::MayHaveBeenWritten`).
+  It is neither `applied` nor a rejection. The new public items are
+  `OwnerAttestation`, `OwnerAttestedCloseAuditDetail`, `UnresolvedEligibility`,
+  `AttestationMethod`, `WardAuditRecord::for_owner_attested_close`,
+  `check_owner_attested_close`, `OwnerAttestedCloseRefusal`,
+  `WindowCloseReason::write_outcome`, `WindowCloseReason::terminal_event` and
+  `APPLY_INTENT_DECISION_TAG`. Rules R1–R6 and H1–H7 are in
+  `docs/reviews/2026-12-06-owner-attested-close.md`.
+- `ward_audit` schema `current_v030`:
+  - the `event_type` CHECK gains `proposal_outcome_unresolved`;
+  - the single-terminal trigger counts it as a terminal;
+  - a new `ward_audit_require_owner_attested_close_insert` trigger enforces
+    R1–R6 and H1, H3–H6 in the store;
+  - `WARD_AUDIT_SCHEMA_SQL` now initializes `current_v030`;
+  - `WARD_AUDIT_MIGRATION_V030_SQL` migrates exact `current_v020`;
+  - `WARD_AUDIT_ROLLBACK_V030_SQL` returns to `current_v020`. It refuses while
+    any `proposal_outcome_unresolved` row exists.
+- `WARD_AUDIT_SCHEMA_V020_SQL` keeps the previous initializer, for fixtures
+  and as the rollback target, and `WARD_AUDIT_SCHEMA_STATE_CURRENT_V030` is the
+  new state tag. `current_v020` and `legacy_v013` remain detected.
+- The `owner_attested_close_eval` example is the Threads adapter for the engine
+  comparison in `comparison/`, which is not a production dependency.
+
 ## [0.2.0] — unreleased
 
 Compatibility note: `AuditEventType::ApplyAudit` and `WardAuditRecord::detail`
