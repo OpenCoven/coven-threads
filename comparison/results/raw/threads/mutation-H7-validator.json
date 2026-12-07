@@ -1,0 +1,42 @@
+{
+  "mutant": {
+    "rule": "H7",
+    "layer": "validator",
+    "case_id": "p1-non-owner",
+    "validator": "H7",
+    "drop": [],
+    "expect_flip": true
+  },
+  "baseline": {
+    "id": "p1-non-owner",
+    "store": {
+      "decision": "permit",
+      "diagnostic": null,
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H7: NonOwner",
+      "rule": "H7"
+    },
+    "engine": "coven-threads-core",
+    "version": "0.3.0"
+  },
+  "mutated": {
+    "id": "p1-non-owner",
+    "store": {
+      "decision": "permit",
+      "diagnostic": null,
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "permit",
+      "diagnostic": null,
+      "rule": null
+    },
+    "engine": "coven-threads-core",
+    "version": "0.3.0"
+  }
+}

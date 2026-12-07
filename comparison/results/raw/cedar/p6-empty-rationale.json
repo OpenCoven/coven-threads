@@ -1,0 +1,96 @@
+{
+  "id": "p6-empty-rationale",
+  "input_sha256": "5161e60d1a232834f76d57a3ce5d6cdd7cbc005c6855ed6509ae263aa5336ee3",
+  "native": {
+    "adapter_output": {
+      "entities": [
+        {
+          "attrs": {},
+          "parents": [],
+          "uid": {
+            "id": "owner:val",
+            "type": "Principal"
+          }
+        },
+        {
+          "attrs": {
+            "deadline": {
+              "__extn": {
+                "arg": "2026-11-01T01:00:00Z",
+                "fn": "datetime"
+              }
+            },
+            "intent_row_present": true,
+            "opening_count": 1,
+            "opening_evidence_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "owner": {
+              "__entity": {
+                "id": "owner:val",
+                "type": "Principal"
+              }
+            },
+            "proposal_id": "00000000-0000-4000-8000-000000000001",
+            "submission_count": 1,
+            "submission_staged_at": {
+              "__extn": {
+                "arg": "2026-11-01T00:00:00Z",
+                "fn": "datetime"
+              }
+            },
+            "terminal_count": 0
+          },
+          "parents": [],
+          "uid": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "type": "Window"
+          }
+        }
+      ],
+      "request": {
+        "action": "Action::\"close_unresolved\"",
+        "context": {
+          "attestation": {
+            "apply_intent_present": true,
+            "applying_sidecar_retained": false,
+            "eligibility": "interrupted_apply",
+            "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+            "evidence_sha256_lower_hex64": true,
+            "method": "owner_command",
+            "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "owner_principal": {
+              "__entity": {
+                "id": "owner:val",
+                "type": "Principal"
+              }
+            },
+            "proposal_id": "00000000-0000-4000-8000-000000000001",
+            "staged_at": {
+              "__extn": {
+                "arg": "2026-11-01T00:00:00Z",
+                "fn": "datetime"
+              }
+            },
+            "store_marker_at": {
+              "__extn": {
+                "arg": "2026-10-15T00:00:00Z",
+                "fn": "datetime"
+              }
+            }
+          },
+          "attestation_present": true,
+          "rationale_nonblank": false,
+          "trusted_now": {
+            "__extn": {
+              "arg": "2026-11-01T03:00:00Z",
+              "fn": "datetime"
+            }
+          }
+        },
+        "principal": "Principal::\"owner:val\"",
+        "resource": "Window::\"00000000-0000-4000-8000-000000000001\""
+      }
+    },
+    "exit": 2,
+    "output": "DENY\n\nnote: no policies applied to this request"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "p2-attestation-other-opening",
+  "input_sha256": "fdfad513dc228ffa6499bbd0797c4cddd6287ab2f894d3645f34085cf443f93d",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H3:opening_mismatch"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "p4-intent-claimed-no-row",
+  "input_sha256": "84588aa9f712efd1fbbd0c96f557b99f032e9e77ef5c8348465e0cf4bd5a66bc",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H6:intent_contradiction"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

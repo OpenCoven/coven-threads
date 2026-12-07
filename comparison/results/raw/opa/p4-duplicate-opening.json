@@ -1,0 +1,26 @@
+{
+  "id": "p4-duplicate-opening",
+  "input_sha256": "24bc9eaf730f965344ec40ebe5962f81ead5b2f7c324ca6ec7ecf538c22307a6",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H1:opening_count"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

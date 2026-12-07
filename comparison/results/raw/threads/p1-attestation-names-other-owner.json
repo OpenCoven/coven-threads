@@ -1,0 +1,20 @@
+{
+  "id": "p1-attestation-names-other-owner",
+  "input_sha256": "522e07e6df25bd357eb37830e691c2f597c0f055e02443fe39eaf08831d62fb3",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p1-attestation-names-other-owner",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "R: the approver must be the attesting owner",
+      "rule": "R"
+    },
+    "version": "0.3.0"
+  }
+}

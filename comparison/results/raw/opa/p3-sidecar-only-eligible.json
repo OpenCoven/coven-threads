@@ -1,0 +1,24 @@
+{
+  "id": "p3-sidecar-only-eligible",
+  "input_sha256": "e80855ce581b837b1ac5a6333f443afe6edab11d987f38bcec422734ea23b416",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": true,
+              "deny": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

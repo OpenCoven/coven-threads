@@ -1,0 +1,28 @@
+{
+  "id": "auto-recovery",
+  "input_sha256": "e40a9645b29729f69066086b5e81412183c77323141d660367591b36d0f86507",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H7:not_owner",
+                "R5:attestation_absent",
+                "R5:rationale_empty"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

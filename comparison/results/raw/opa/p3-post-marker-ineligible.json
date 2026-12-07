@@ -1,0 +1,26 @@
+{
+  "id": "p3-post-marker-ineligible",
+  "input_sha256": "cd152315e3cc70195c1134af1b52680ff55b2463ec8561ac6e1b57680cc60647",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R6:pre_marker_not_before_marker"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

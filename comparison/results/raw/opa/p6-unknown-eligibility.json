@@ -1,0 +1,26 @@
+{
+  "id": "p6-unknown-eligibility",
+  "input_sha256": "19559dac173c6b6da3114931060ee7bf747a27fa008720e97db6b28d90a317c2",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R6:unknown_eligibility"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

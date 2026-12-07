@@ -1,0 +1,26 @@
+{
+  "id": "p5-explicit-veto",
+  "input_sha256": "155ef7d8ff8c03cd437d1e65d1627a1ad3101095c293a4fc4775d5ec0ad2f6f9",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H2:existing_terminal"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

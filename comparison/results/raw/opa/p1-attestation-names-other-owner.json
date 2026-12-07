@@ -1,0 +1,26 @@
+{
+  "id": "p1-attestation-names-other-owner",
+  "input_sha256": "522e07e6df25bd357eb37830e691c2f597c0f055e02443fe39eaf08831d62fb3",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R3:approver_mismatch"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

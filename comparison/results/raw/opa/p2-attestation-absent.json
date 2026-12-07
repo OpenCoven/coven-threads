@@ -1,0 +1,26 @@
+{
+  "id": "p2-attestation-absent",
+  "input_sha256": "a80ef2fa398463ced684eeef0ad1e01b67edff7824b4f94dd31c245cfaeb0bb6",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R5:attestation_absent"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

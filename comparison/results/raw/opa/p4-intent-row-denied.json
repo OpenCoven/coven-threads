@@ -1,0 +1,26 @@
+{
+  "id": "p4-intent-row-denied",
+  "input_sha256": "bddd2eb6ec4af06d83b24bfe81aa9bf7ec2a9988326c07e88ba68cb769f8f76f",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H6:intent_contradiction"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "p4-other-proposal-terminal",
+  "input_sha256": "01b6249aeb827d89896f1aa072628deb2afb4fd07a0ef3b5c8d23b924e659a26",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": true,
+              "deny": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

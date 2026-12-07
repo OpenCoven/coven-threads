@@ -1,0 +1,24 @@
+{
+  "id": "p3-staged-before-opened-after-marker",
+  "input_sha256": "8eb35f09380d09c3416b52078c12a57ede13929ed96ed28cf3374fea98c093ae",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": true,
+              "deny": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

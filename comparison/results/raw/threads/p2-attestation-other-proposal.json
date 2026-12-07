@@ -1,0 +1,20 @@
+{
+  "id": "p2-attestation-other-proposal",
+  "input_sha256": "d68754f41a29cb8bc23a8df6c61a4b529a33d8e62c7b045f115eb1fa6e280b46",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p2-attestation-other-proposal",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "R: the attestation is bound to a different proposal",
+      "rule": "R"
+    },
+    "version": "0.3.0"
+  }
+}

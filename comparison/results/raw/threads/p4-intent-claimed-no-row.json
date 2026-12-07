@@ -1,0 +1,20 @@
+{
+  "id": "p4-intent-claimed-no-row",
+  "input_sha256": "84588aa9f712efd1fbbd0c96f557b99f032e9e77ef5c8348465e0cf4bd5a66bc",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p4-intent-claimed-no-row",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H6: ContradictoryIntent",
+      "rule": "H6"
+    },
+    "version": "0.3.0"
+  }
+}

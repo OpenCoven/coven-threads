@@ -1,0 +1,26 @@
+{
+  "id": "p6-now-not-time",
+  "input_sha256": "ea9f9a4cd9b3a7a00c05915791c65d5e3c9674b0278fb199ebc249ec8ec47b7c",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H4:trusted_time_invalid"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

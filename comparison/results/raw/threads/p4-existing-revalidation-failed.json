@@ -1,0 +1,20 @@
+{
+  "id": "p4-existing-revalidation-failed",
+  "input_sha256": "d18e3a19c7b2e3ad16ccf997d31b1bcbb8f9546d271a0fd6c5c6b3d60c0c0eb4",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p4-existing-revalidation-failed",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "proposal requires exactly one terminal event",
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H2: ExistingTerminal",
+      "rule": "H2"
+    },
+    "version": "0.3.0"
+  }
+}

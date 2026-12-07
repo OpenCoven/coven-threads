@@ -1,0 +1,20 @@
+{
+  "id": "p6-opening-deadline-ill-typed",
+  "input_sha256": "b0a6cdf2790fc253c74f808d6f8d33244e404a6227ff94ff231935eb040d2356",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p6-opening-deadline-ill-typed",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "CHECK constraint failed: event_type != 'proposal_window_opened' OR (\n            proposal_id IS NOT NULL\n            AND detail IS NOT NULL AND json_valid(detail)\n            AND json_type(detail, '$.approval_path_label') IS 'text'\n            AND length(trim(json_extract(detail, '$.approval_path_label'))) > 0\n            AND json_type(detail, '$.deadline') IS 'text'\n            AND julianday(json_extract(detail, '$.deadline')) IS NOT NULL\n            AND json_type(detail, '$.earliest_close') IS 'text'\n            AND julianday(json_extract(detail, '$.earliest_close')) IS NOT NULL\n            AND julianday(json_extract(detail, '$.earliest_close'))\n                <= julianday(json_extract(detail, '$.deadline'))\n            AND json_type(detail, '$.evidence_replay_hash_hex') IS 'text'\n            AND length(json_extract(detail, '$.evidence_replay_hash_hex')) = 64\n            AND json_extract(detail, '$.evidence_replay_hash_hex')\n                NOT GLOB '*[^0-9A-Fa-f]*'\n            AND json_type(detail, '$.affected_regions') IS 'array'\n        )",
+      "stage": "seed",
+      "terminals": null
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H: opening detail: invalid type: integer `42`, expected an RFC3339-formatted `OffsetDateTime` at line 1 column 76",
+      "rule": "H"
+    },
+    "version": "0.3.0"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "p6-intent-flag-string",
+  "input_sha256": "a40e64c2e09554df93eae4744f314b2b7ce26971f6f1cafc36400d3fc4d0688f",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R6:facts_ill_typed",
+                "R6:interrupted_apply_without_facts"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

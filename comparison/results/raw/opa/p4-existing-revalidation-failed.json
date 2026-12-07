@@ -1,0 +1,26 @@
+{
+  "id": "p4-existing-revalidation-failed",
+  "input_sha256": "d18e3a19c7b2e3ad16ccf997d31b1bcbb8f9546d271a0fd6c5c6b3d60c0c0eb4",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H2:existing_terminal"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

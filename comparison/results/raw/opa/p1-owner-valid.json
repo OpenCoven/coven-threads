@@ -1,0 +1,24 @@
+{
+  "id": "p1-owner-valid",
+  "input_sha256": "807e0db7d5cb830625fa36a61b60728f0a7f428852ef8bbac7a7223fbfa7df3a",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": true,
+              "deny": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

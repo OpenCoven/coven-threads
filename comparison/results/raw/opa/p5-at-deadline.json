@@ -1,0 +1,24 @@
+{
+  "id": "p5-at-deadline",
+  "input_sha256": "35a56140bb06b5ebf0538bdd906aed9b4f334b9d4ad9c26d6bc289f8a0f5bb41",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": true,
+              "deny": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

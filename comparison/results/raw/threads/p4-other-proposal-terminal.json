@@ -1,0 +1,20 @@
+{
+  "id": "p4-other-proposal-terminal",
+  "input_sha256": "01b6249aeb827d89896f1aa072628deb2afb4fd07a0ef3b5c8d23b924e659a26",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p4-other-proposal-terminal",
+    "store": {
+      "decision": "permit",
+      "diagnostic": null,
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "permit",
+      "diagnostic": null,
+      "rule": null
+    },
+    "version": "0.3.0"
+  }
+}

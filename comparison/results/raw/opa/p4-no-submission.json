@@ -1,0 +1,26 @@
+{
+  "id": "p4-no-submission",
+  "input_sha256": "0d8b86dbc9c9212e80e27c5c7558e27f802543fb1c16d79679db74448eef9efb",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H5:submission_count"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

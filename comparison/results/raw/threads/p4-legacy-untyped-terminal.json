@@ -1,0 +1,20 @@
+{
+  "id": "p4-legacy-untyped-terminal",
+  "input_sha256": "b63a52d350f3e0b409f1a77559d34d2f504c7355f09c8390ed6866f72190c4e1",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p4-legacy-untyped-terminal",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "window terminal events require a valid close reason",
+      "stage": "seed",
+      "terminals": null
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H2: ExistingTerminal",
+      "rule": "H2"
+    },
+    "version": "0.3.0"
+  }
+}

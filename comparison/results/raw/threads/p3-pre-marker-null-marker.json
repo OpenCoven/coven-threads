@@ -1,0 +1,20 @@
+{
+  "id": "p3-pre-marker-null-marker",
+  "input_sha256": "3f629568667ca67218fc4d8b5c9e9d4685c30614c807ecd2f3067dc124768219",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p3-pre-marker-null-marker",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "R: pre_marker_history requires staging before the store durability marker",
+      "rule": "R"
+    },
+    "version": "0.3.0"
+  }
+}

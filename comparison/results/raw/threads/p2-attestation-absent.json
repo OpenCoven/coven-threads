@@ -1,0 +1,20 @@
+{
+  "id": "p2-attestation-absent",
+  "input_sha256": "a80ef2fa398463ced684eeef0ad1e01b67edff7824b4f94dd31c245cfaeb0bb6",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p2-attestation-absent",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "R: invalid owner-attested close detail: invalid type: null, expected struct OwnerAttestation at line 1 column 19",
+      "rule": "R"
+    },
+    "version": "0.3.0"
+  }
+}

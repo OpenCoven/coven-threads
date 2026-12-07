@@ -1,0 +1,26 @@
+{
+  "id": "p4-no-opening",
+  "input_sha256": "17f246f4636c6f6492408aabebf26c434415f52001fb145066bf115ca3cac805",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H1:opening_count"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

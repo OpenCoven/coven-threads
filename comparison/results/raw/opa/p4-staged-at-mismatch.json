@@ -1,0 +1,26 @@
+{
+  "id": "p4-staged-at-mismatch",
+  "input_sha256": "e78b50d1234eda6b893e32610f32a59ce88c8bc9a335b3241c8c32d7f28b299b",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H5:staged_at_mismatch"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "p1-owner-valid",
+  "input_sha256": "807e0db7d5cb830625fa36a61b60728f0a7f428852ef8bbac7a7223fbfa7df3a",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p1-owner-valid",
+    "store": {
+      "decision": "permit",
+      "diagnostic": null,
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "permit",
+      "diagnostic": null,
+      "rule": null
+    },
+    "version": "0.3.0"
+  }
+}

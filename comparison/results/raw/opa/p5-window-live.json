@@ -1,0 +1,26 @@
+{
+  "id": "p5-window-live",
+  "input_sha256": "4a7cb952c65a2fcb6f94d7a78eb463b0179b6041498803abace172892383f8d7",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H4:window_live"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

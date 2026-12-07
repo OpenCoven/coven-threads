@@ -1,0 +1,26 @@
+{
+  "id": "p6-opening-deadline-ill-typed",
+  "input_sha256": "b0a6cdf2790fc253c74f808d6f8d33244e404a6227ff94ff231935eb040d2356",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H4:deadline_invalid"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

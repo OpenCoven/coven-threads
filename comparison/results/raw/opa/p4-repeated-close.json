@@ -1,0 +1,26 @@
+{
+  "id": "p4-repeated-close",
+  "input_sha256": "c83ebfa1a8a0a80814ae6b4f3a9efb3553a1480160b0501c488318072443e27e",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H2:existing_terminal"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

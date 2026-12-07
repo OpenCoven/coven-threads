@@ -1,0 +1,20 @@
+{
+  "id": "p6-method-automatic",
+  "input_sha256": "8d409354bbd1da43d7056b8725b298884ce175bc9f23c1a5b40316ebecbc461e",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p6-method-automatic",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "R: invalid owner-attested close detail: unknown variant `automatic`, expected `owner_command` at line 1 column 217",
+      "rule": "R"
+    },
+    "version": "0.3.0"
+  }
+}

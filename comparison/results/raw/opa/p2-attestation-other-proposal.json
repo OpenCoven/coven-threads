@@ -1,0 +1,26 @@
+{
+  "id": "p2-attestation-other-proposal",
+  "input_sha256": "d68754f41a29cb8bc23a8df6c61a4b529a33d8e62c7b045f115eb1fa6e280b46",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R4:proposal_mismatch"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

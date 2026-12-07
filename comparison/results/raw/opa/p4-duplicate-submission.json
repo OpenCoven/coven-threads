@@ -1,0 +1,26 @@
+{
+  "id": "p4-duplicate-submission",
+  "input_sha256": "e8a0170770125c8343c305fed2c089366cfe482638b2cc47c083e24eafc7d6bd",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H5:submission_count"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

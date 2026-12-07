@@ -1,0 +1,24 @@
+{
+  "id": "p3-pre-marker-eligible",
+  "input_sha256": "3225b2d9ac897714c775bf13edcd094f2bbdc423e9d5f974611796166e6842d9",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": true,
+              "deny": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

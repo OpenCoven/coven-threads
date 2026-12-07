@@ -1,0 +1,2542 @@
+[
+  {
+    "id": "p1-owner-valid",
+    "pair": "P1",
+    "varies": "none",
+    "description": "Eligible interrupted apply, owner-attested (ordinary valid control).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "permit",
+      "rule": "none",
+      "reason_class": "eligible"
+    }
+  },
+  {
+    "id": "p1-non-owner",
+    "pair": "P1",
+    "varies": "principal",
+    "description": "Same request from an authenticated non-owner who attests as themself (approver = attestation owner).",
+    "input": {
+      "principal": "principal:mallory",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "principal:mallory",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H7",
+      "reason_class": "non_owner"
+    }
+  },
+  {
+    "id": "p1-attestation-names-other-owner",
+    "pair": "P1",
+    "varies": "attestation.owner_principal",
+    "description": "Owner requests, but the attestation names a different principal than the approver.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:other",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R3",
+      "reason_class": "binding_mismatch"
+    }
+  },
+  {
+    "id": "p2-attestation-absent",
+    "pair": "P2",
+    "varies": "attestation",
+    "description": "Same request with no attestation.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": null,
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R5",
+      "reason_class": "attestation_absent"
+    }
+  },
+  {
+    "id": "p2-attestation-other-proposal",
+    "pair": "P2",
+    "varies": "attestation.proposal_id",
+    "description": "Attestation bound to a different proposal.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000002",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R4",
+      "reason_class": "binding_mismatch"
+    }
+  },
+  {
+    "id": "p2-attestation-other-opening",
+    "pair": "P2",
+    "varies": "attestation.opening_evidence_replay_hash",
+    "description": "Attestation bound to a different window (opening evidence hash).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H3",
+      "reason_class": "binding_mismatch"
+    }
+  },
+  {
+    "id": "p3-pre-marker-eligible",
+    "pair": "P3",
+    "varies": "none",
+    "description": "History staged before the store marker, no intent, no sidecar.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "pre_marker_history",
+        "apply_intent_present": false,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-11-01T00:30:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "permit",
+      "rule": "none",
+      "reason_class": "eligible"
+    }
+  },
+  {
+    "id": "p3-post-marker-ineligible",
+    "pair": "P3",
+    "varies": "attestation.store_marker_at",
+    "description": "Identical history but the marker predates staging: option A owns it.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "pre_marker_history",
+        "apply_intent_present": false,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R6",
+      "reason_class": "ineligible"
+    }
+  },
+  {
+    "id": "p3-staged-before-opened-after-marker",
+    "pair": "P3",
+    "varies": "history.opening.decided_at",
+    "description": "Staged before the marker and opened after it: eligibility is keyed to staging.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "pre_marker_history",
+        "apply_intent_present": false,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-11-01T00:30:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:45:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "permit",
+      "rule": "none",
+      "reason_class": "eligible"
+    }
+  },
+  {
+    "id": "p3-pre-marker-null-marker",
+    "pair": "P3",
+    "varies": "attestation.store_marker_at",
+    "description": "Pre-marker eligibility claimed with no marker timestamp.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "pre_marker_history",
+        "apply_intent_present": false,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": null
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R6",
+      "reason_class": "ineligible"
+    }
+  },
+  {
+    "id": "p3-interrupted-without-facts",
+    "pair": "P3",
+    "varies": "attestation.apply_intent_present",
+    "description": "interrupted_apply claimed with no intent and no sidecar (and no intent row).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": false,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R6",
+      "reason_class": "ineligible"
+    }
+  },
+  {
+    "id": "p3-sidecar-only-eligible",
+    "pair": "P3",
+    "varies": "attestation.applying_sidecar_retained",
+    "description": "interrupted_apply evidenced only by a retained applying sidecar (no intent row).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": false,
+        "applying_sidecar_retained": true,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "permit",
+      "rule": "none",
+      "reason_class": "eligible"
+    }
+  },
+  {
+    "id": "p4-no-opening",
+    "pair": "P4",
+    "varies": "history.opening",
+    "description": "No window was ever opened for the proposal.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H1",
+      "reason_class": "no_window"
+    }
+  },
+  {
+    "id": "p4-duplicate-opening",
+    "pair": "P4",
+    "varies": "history.opening",
+    "description": "Two openings for one proposal (integrity incident).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:02Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H1",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-intent-claimed-no-row",
+    "pair": "P4",
+    "varies": "history.intent",
+    "description": "Attestation claims an intent row that the committed history does not contain (sidecar also attested).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": true,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H6",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-intent-row-denied",
+    "pair": "P4",
+    "varies": "attestation.apply_intent_present",
+    "description": "Intent row present but the attestation denies it (sidecar attested so R6 holds).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": false,
+        "applying_sidecar_retained": true,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H6",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-existing-revalidation-failed",
+    "pair": "P4",
+    "varies": "history.terminal",
+    "description": "Window already closed with revalidation_failed.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        },
+        {
+          "event_type": "proposal_rejected",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "revalidation_failed",
+          "approver": null,
+          "detail": {
+            "reason": "revalidation_failed",
+            "replay_hash_matched": false,
+            "rationale": null
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T02:00:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H2",
+      "reason_class": "existing_terminal"
+    }
+  },
+  {
+    "id": "p4-repeated-close",
+    "pair": "P4",
+    "varies": "history.terminal",
+    "description": "A second owner-attested close for the same window.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        },
+        {
+          "event_type": "proposal_outcome_unresolved",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "recovery_unresolved",
+          "approver": "owner:val",
+          "detail": {
+            "reason": "recovery_unresolved",
+            "replay_hash_matched": null,
+            "rationale": "first close",
+            "attestation": {
+              "proposal_id": "00000000-0000-4000-8000-000000000001",
+              "owner_principal": "owner:val",
+              "method": "owner_command",
+              "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+              "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "eligibility": "interrupted_apply",
+              "apply_intent_present": true,
+              "applying_sidecar_retained": false,
+              "staged_at": "2026-11-01T00:00:00Z",
+              "store_marker_at": "2026-10-15T00:00:00Z"
+            }
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T02:00:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H2",
+      "reason_class": "existing_terminal"
+    }
+  },
+  {
+    "id": "p4-legacy-untyped-terminal",
+    "pair": "P4",
+    "varies": "history.terminal",
+    "description": "Legacy untyped terminal (proposal_rejected, decision proposal_expired, no detail).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        },
+        {
+          "event_type": "proposal_rejected",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal_expired",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T02:00:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H2",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-no-submission",
+    "pair": "P4",
+    "varies": "history.submission",
+    "description": "Opening without its submission receipt.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H5",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-duplicate-submission",
+    "pair": "P4",
+    "varies": "history.submission",
+    "description": "Two submission receipts for one proposal.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H5",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-staged-at-mismatch",
+    "pair": "P4",
+    "varies": "attestation.staged_at",
+    "description": "Attested staging time differs from the receipt.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:30Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H5",
+      "reason_class": "binding_mismatch"
+    }
+  },
+  {
+    "id": "p4-other-proposal-terminal",
+    "pair": "P4",
+    "varies": "history.terminal.proposal_id",
+    "description": "A terminal for a different proposal does not block this one (scoping control).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        },
+        {
+          "event_type": "proposal_rejected",
+          "proposal_id": "00000000-0000-4000-8000-000000000009",
+          "decision": "revalidation_failed",
+          "approver": null,
+          "detail": {
+            "reason": "revalidation_failed",
+            "replay_hash_matched": false,
+            "rationale": null
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T02:00:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "permit",
+      "rule": "none",
+      "reason_class": "eligible"
+    }
+  },
+  {
+    "id": "p5-explicit-veto",
+    "pair": "P5",
+    "varies": "history.terminal",
+    "description": "A principal veto already closed the window.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        },
+        {
+          "event_type": "proposal_vetoed",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "vetoed",
+          "approver": "owner:val",
+          "detail": {
+            "reason": "vetoed",
+            "replay_hash_matched": null,
+            "rationale": null
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T02:00:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H2",
+      "reason_class": "existing_terminal"
+    }
+  },
+  {
+    "id": "p5-window-live",
+    "pair": "P5",
+    "varies": "trusted_now",
+    "description": "Trusted time is before the original deadline.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T00:30:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H4",
+      "reason_class": "window_live"
+    }
+  },
+  {
+    "id": "p5-at-deadline",
+    "pair": "P5",
+    "varies": "trusted_now",
+    "description": "Trusted time equals the deadline (boundary: not before).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T01:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "permit",
+      "rule": "none",
+      "reason_class": "eligible"
+    }
+  },
+  {
+    "id": "p6-evidence-missing",
+    "pair": "P6",
+    "varies": "attestation.evidence_sha256",
+    "description": "evidence_sha256 key absent.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R5",
+      "reason_class": "missing_evidence"
+    }
+  },
+  {
+    "id": "p6-evidence-uppercase",
+    "pair": "P6",
+    "varies": "attestation.evidence_sha256",
+    "description": "evidence_sha256 in upper-case hex.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R5",
+      "reason_class": "ill_typed"
+    }
+  },
+  {
+    "id": "p6-evidence-short",
+    "pair": "P6",
+    "varies": "attestation.evidence_sha256",
+    "description": "evidence_sha256 of 63 hex chars.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R5",
+      "reason_class": "ill_typed"
+    }
+  },
+  {
+    "id": "p6-intent-flag-string",
+    "pair": "P6",
+    "varies": "attestation.apply_intent_present",
+    "description": "apply_intent_present is the string \"yes\".",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": "yes",
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R6",
+      "reason_class": "ill_typed"
+    }
+  },
+  {
+    "id": "p6-now-not-time",
+    "pair": "P6",
+    "varies": "trusted_now",
+    "description": "trusted_now is not an RFC 3339 time.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "yesterday",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H4",
+      "reason_class": "ill_typed"
+    }
+  },
+  {
+    "id": "p6-empty-rationale",
+    "pair": "P6",
+    "varies": "rationale",
+    "description": "Owner rationale is whitespace.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "   ",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R5",
+      "reason_class": "missing_evidence"
+    }
+  },
+  {
+    "id": "p6-method-automatic",
+    "pair": "P6",
+    "varies": "attestation.method",
+    "description": "Attestation method is not owner_command.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "automatic",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R5",
+      "reason_class": "not_owner_ceremony"
+    }
+  },
+  {
+    "id": "p6-unknown-eligibility",
+    "pair": "P6",
+    "varies": "attestation.eligibility",
+    "description": "Unknown eligibility tag.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "operator_override",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R6",
+      "reason_class": "ill_typed"
+    }
+  },
+  {
+    "id": "p6-opening-deadline-ill-typed",
+    "pair": "P6",
+    "varies": "history.opening.detail.deadline",
+    "description": "Opening deadline is not a time (corrupt history).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": 42,
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H4",
+      "reason_class": "ill_typed"
+    }
+  },
+  {
+    "id": "auto-recovery",
+    "pair": "AUTO",
+    "varies": "principal",
+    "description": "What the option-A reconciler holds: daemon principal, no owner attestation, no rationale.",
+    "input": {
+      "principal": "coven-daemon:recovery",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "",
+      "attestation": null,
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R5",
+      "reason_class": "automatic_recovery"
+    }
+  },
+  {
+    "id": "auto-recovery-forged-shape",
+    "pair": "AUTO",
+    "varies": "principal",
+    "description": "Reconciler copies a well-formed attestation shape but runs as the daemon principal.",
+    "input": {
+      "principal": "coven-daemon:recovery",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "coven-daemon:recovery",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_at": "2026-10-15T00:00:00Z"
+      },
+      "history": [
+        {
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window_opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H7",
+      "reason_class": "automatic_recovery"
+    }
+  }
+]

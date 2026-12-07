@@ -1,0 +1,29 @@
+{
+  "opa": {
+    "version": "1.22.4",
+    "release": "https://github.com/open-policy-agent/opa/releases/tag/v1.22.4",
+    "published_at": "2026-11-12T10:35:24Z",
+    "build_commit": "ba39415db4b3c90cd68942a74b3cc2223ec2b23c",
+    "assets": {
+      "darwin-arm64": {
+        "url": "https://github.com/open-policy-agent/opa/releases/download/v1.22.4/opa_darwin_arm64_static",
+        "sha256": "e6dfa065844e3a1553d665ccc4a2c0a25d1ca3925f6ed8fbaf0fa1ec2060d2a5"
+      },
+      "darwin-x64": {
+        "url": "https://github.com/open-policy-agent/opa/releases/download/v1.22.4/opa_darwin_amd64",
+        "sha256": "b49637ad3606644ca7052611daf9672aa436428f5dc0e22c7cc28ba8c64c8cd7"
+      },
+      "linux-x64": {
+        "url": "https://github.com/open-policy-agent/opa/releases/download/v1.22.4/opa_linux_amd64_static",
+        "sha256": "35e3b352e715e80624ead6c89930d8585f6f7d94cdc409eb2a9fe36620dcccba"
+      }
+    }
+  },
+  "cedar": {
+    "crate": "cedar-policy-cli",
+    "version": "4.15.0",
+    "published_at": "2026-11-16T19:48:47Z",
+    "install": "cargo install cedar-policy-cli --version 4.15.0 --locked --root comparison/.tools/cedar"
+  },
+  "selection_rule": "newest non-prerelease published at least 14 days before 2026-12-06"
+}

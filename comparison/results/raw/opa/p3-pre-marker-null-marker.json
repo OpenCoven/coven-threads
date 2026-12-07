@@ -1,0 +1,26 @@
+{
+  "id": "p3-pre-marker-null-marker",
+  "input_sha256": "3f629568667ca67218fc4d8b5c9e9d4685c30614c807ecd2f3067dc124768219",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R6:pre_marker_not_before_marker"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

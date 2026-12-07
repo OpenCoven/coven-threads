@@ -1,0 +1,51 @@
+[
+  {
+    "uid": {
+      "type": "Principal",
+      "id": "owner:val"
+    },
+    "attrs": {},
+    "parents": []
+  },
+  {
+    "uid": {
+      "type": "Principal",
+      "id": "principal:mallory"
+    },
+    "attrs": {},
+    "parents": []
+  },
+  {
+    "uid": {
+      "type": "Window",
+      "id": "00000000-0000-4000-8000-000000000001"
+    },
+    "attrs": {
+      "proposal_id": "00000000-0000-4000-8000-000000000001",
+      "owner": {
+        "__entity": {
+          "type": "Principal",
+          "id": "owner:val"
+        }
+      },
+      "opening_count": 1,
+      "terminal_count": 0,
+      "submission_count": 1,
+      "intent_row_present": true,
+      "opening_evidence_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "deadline": {
+        "__extn": {
+          "fn": "datetime",
+          "arg": "2026-11-01T01:00:00Z"
+        }
+      },
+      "submission_staged_at": {
+        "__extn": {
+          "fn": "datetime",
+          "arg": "2026-11-01T00:00:00Z"
+        }
+      }
+    },
+    "parents": []
+  }
+]

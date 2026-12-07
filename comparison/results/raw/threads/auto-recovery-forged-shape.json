@@ -1,0 +1,20 @@
+{
+  "id": "auto-recovery-forged-shape",
+  "input_sha256": "60dd34c21a07b832bd22954551caab65a6341de3fc2718f7592689d86bf0e218",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "auto-recovery-forged-shape",
+    "store": {
+      "decision": "permit",
+      "diagnostic": null,
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H7: NonOwner",
+      "rule": "H7"
+    },
+    "version": "0.3.0"
+  }
+}
