@@ -77,33 +77,37 @@ Rules:
 4. Review the rendered diagrams on light and dark pages, and say in the pull
    request which upstream change you adopted.
 
-## Exports not yet regenerated
+## Committed exports
 
-Two committed PDFs predate this palette. Neither is reproducible from what the
-repository holds today, and whether to re-export, replace or retire each one
-is an open decision on #140:
+- `slides/community-explainer/coven-threads-community-explainer.pdf` is a
+  13-page export of the deck with this palette. It was regenerated on
+  2026-12-06 (#140) from the pinned toolchain below. Val chose to replace the
+  July 2026 launch-night PDF. That PDF was assembled by hand with ImageMagick
+  and included three artwork slides (Show'n Spells, The Core Move, Enforcement
+  Flow) whose images are not in the repository. Those three are now the text
+  slides from `slides.md`.
+- `docs/coven-threads-explainer.pdf` is a **dated historical artifact**: a
+  6-page LaTeX explainer from July 15, 2026 (`299e07a`), typeset before this
+  palette existed. Its source is not in the repository, so it cannot be
+  regenerated or restyled. Val chose to keep it as it is (#140). For current
+  material, use the documentation site and the deck.
 
-- `slides/community-explainer/coven-threads-community-explainer.pdf` (13
-  pages) was assembled with ImageMagick from raster slides. Three of its slides
-  (Show'n Spells, The Core Move, Enforcement Flow) are artwork that is not in
-  `slides/community-explainer/public/`. The deck's text slides in that PDF show
-  Slidev's default theme, because the deck's `<style>` block sat inside its
-  first slide and Slidev scoped it to that slide only; the styles now live in
-  `style.css`.
-- `docs/coven-threads-explainer.pdf` (6 letter-size pages) was typeset with
-  LaTeX. Its source is not in the repository.
-
-To export the deck from the pinned toolchain (Slidev 52.15.2 from the deck's
-lockfile):
+To export the deck again from the pinned toolchain (Slidev 52.15.2 from the
+deck's lockfile):
 
 ```sh
 pnpm --dir slides/community-explainer install --frozen-lockfile
 cd slides/community-explainer
-pnpm exec slidev export slides.md --format pdf --executable-path <Chromium binary> --output <file>
+pnpm exec slidev export slides.md --format pdf --executable-path <Chromium binary> --output coven-threads-community-explainer.pdf
 ```
 
 `playwright-chromium` downloads its own browser only when pnpm is allowed to
 run its install script, so pass `--executable-path` or run
-`pnpm exec playwright install chromium-headless-shell` once. Slidev labels
-itself "(global)" whenever it runs from a pnpm store path; that label does not
-mean an unpinned install.
+`pnpm exec playwright install chromium-headless-shell` once. The 2026-12-06
+export used Chrome for Testing 158.0.8127.18. Slidev labels itself "(global)"
+whenever it runs from a pnpm store path; that label does not mean an unpinned
+install.
+
+Before committing an export, check each page with a per-slide PNG export
+(`--format png`) and confirm no slide's content runs past its bottom edge.
+Bordered cards add height, and a clipped footer moves to the next PDF page.
