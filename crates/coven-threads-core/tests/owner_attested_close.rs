@@ -185,10 +185,11 @@ fn opening() -> WardAuditRecord {
 }
 
 fn intent() -> WardAuditRecord {
+    // Coven's intent detail is its own `ProposalApplyingState` JSON object.
     hist(
         AuditEventType::ValidationVerdict,
         "proposal-apply-intent",
-        None,
+        Some(r#"{"synthetic":"applying-state"}"#),
     )
 }
 
@@ -542,7 +543,14 @@ fn rollback_refuses_while_a_new_reason_row_exists() {
         .execute_batch(WARD_AUDIT_ROLLBACK_V030_SQL)
         .unwrap_err();
     conn.execute_batch("ROLLBACK").unwrap();
-    assert!(error.to_string().contains("CHECK"), "{error}");
+    // The rollback's own pre-guard refuses (its TEMP `ok = 1` check), before
+    // any copy into the v0.2.0 table could fail on that table's CHECK.
+    assert!(
+        error
+            .to_string()
+            .contains("CHECK constraint failed: ok = 1"),
+        "{error}"
+    );
     assert_eq!(state(&conn), WARD_AUDIT_SCHEMA_STATE_CURRENT_V030);
     assert_eq!(
         rows(&conn),
@@ -660,10 +668,14 @@ fn reason_without_attestation_is_refused() {
     store_refuses(&conn, &raw_close(Some("{not json"), Some(OWNER)));
 }
 
+/// A record built from what the option-A reconciler holds (window facts, no
+/// owner principal, no owner request digest, no rationale) is refused at every
+/// layer. This does not prove "never automatic": a daemon path that fabricates
+/// the owner fields produces a well-formed record, which only H7 refuses, and
+/// only when the caller passes the authenticated owner. That boundary is
+/// characterized in `owner_attested_close_review.rs` and is Coven's to keep.
 #[test]
-fn automatic_recovery_cannot_produce_a_valid_close() {
-    // What the option-A reconciler holds: the window facts, no owner principal,
-    // no authenticated owner request and no owner rationale.
+fn a_record_without_the_owner_ceremony_fields_is_refused() {
     let mut detail = detail_json(&close_record(interrupted_apply()));
     detail["attestation"]["owner_principal"] = "coven-daemon:recovery".into();
     detail["attestation"]["method"] = "automatic_recovery".into();

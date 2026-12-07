@@ -23,7 +23,17 @@
 //!
 //! ## Schema shape and migration gating
 //!
-//! `WARD_AUDIT_SCHEMA_SQL` initializes or verifies the exact v0.2.0
+//! Since 0.3.0 (#144) `WARD_AUDIT_SCHEMA_SQL` initializes or verifies the exact
+//! v0.3.0 shape (`current_v030`), which adds the `proposal_outcome_unresolved`
+//! terminal and the owner-attestation trigger.
+//! `WARD_AUDIT_MIGRATION_V030_SQL` moves an exact `current_v020` store forward,
+//! and `WARD_AUDIT_ROLLBACK_V030_SQL` moves it back while no
+//! `proposal_outcome_unresolved` row exists. The v0.2.0 text below describes
+//! `WARD_AUDIT_SCHEMA_V020_SQL` and the v0.2.0 migration; every guard and
+//! state rule applies to v0.3.0 the same way, with `current_v030` as the
+//! target state.
+//!
+//! `WARD_AUDIT_SCHEMA_V020_SQL` initializes or verifies the exact v0.2.0
 //! `main.ward_audit` shape in one `BEGIN IMMEDIATE` transaction, without
 //! mutating database-wide `PRAGMA user_version`. It is safe for the daemon to
 //! execute unconditionally on every store open: a pre-install guard permits
@@ -35,19 +45,21 @@
 //! schema, and then idempotently sees `current_v020`. If either guard fails,
 //! callers must explicitly `ROLLBACK` before continuing.
 //! `WARD_AUDIT_SCHEMA_STATE_SQL` is the reusable, table-local fingerprint query
-//! that returns one of four stable tags:
+//! that returns one of five stable tags:
 //! - `missing` — `main.ward_audit` does not exist, no unexpected durable
 //!   main-schema object named `ward_audit` or `ward_audit_*` exists, and no
 //!   temp-schema shadow/reserved object exists; initialize with
-//!   `WARD_AUDIT_SCHEMA_SQL`;
+//!   `WARD_AUDIT_SCHEMA_SQL` (v0.3.0);
 //! - `legacy_v013` — `main.ward_audit` exactly matches the v0.1.3 legacy
 //!   fingerprint, the durable reserved namespace contains only the expected
 //!   table/index/trigger objects attached to `main.ward_audit`, and no temp
 //!   shadow exists; run `WARD_AUDIT_MIGRATION_V020_SQL`;
-//! - `current_v020` — `main.ward_audit` exactly matches the v0.2.0 current
+//! - `current_v020` — `main.ward_audit` exactly matches the v0.2.0
 //!   fingerprint, the durable reserved namespace contains only the expected
 //!   table/index/trigger objects attached to `main.ward_audit`, and no temp
-//!   shadow exists; continue without schema work;
+//!   shadow exists; a 0.3.0 consumer runs `WARD_AUDIT_MIGRATION_V030_SQL`;
+//! - `current_v030` — the same, for the exact v0.3.0 fingerprint; continue
+//!   without schema work;
 //! - `unknown` — every other shape, including any extra or missing declared
 //!   table constraint, column, index, or trigger, any unexpected durable
 //!   main-schema object named `ward_audit` or `ward_audit_*`, and any
@@ -749,6 +761,14 @@ fn validate_window_close_detail(
     Ok(())
 }
 
+/// Empty after removing ASCII whitespace (space, tab, line feed, form feed,
+/// carriage return): the same set the store trigger trims.
+fn is_blank(value: &str) -> bool {
+    value
+        .trim_matches(|c: char| c.is_ascii_whitespace())
+        .is_empty()
+}
+
 /// Rules R1–R6 for a `proposal_outcome_unresolved` row
 /// (`docs/reviews/2026-12-06-owner-attested-close.md` §3.1).
 fn validate_owner_attested_close_record(
@@ -772,9 +792,10 @@ fn validate_owner_attested_close_record(
     if detail.replay_hash_matched.is_some() {
         return Err("R2: recovery_unresolved records no replay result".into());
     }
-    // R3
+    // R3. Blank means ASCII whitespace only, exactly as the store's
+    // trim(value, char(32, 9, 10, 12, 13)).
     let owner = attestation.owner_principal.as_str();
-    if owner.trim().is_empty() || record.approver.as_ref().map(WriterId::as_str) != Some(owner) {
+    if is_blank(owner) || record.approver.as_ref().map(WriterId::as_str) != Some(owner) {
         return Err("R3: the approver must be the attesting owner".into());
     }
     // R4
@@ -799,7 +820,7 @@ fn validate_owner_attested_close_record(
     {
         return Err("R5: opening_evidence_replay_hash must be 64 hex characters".into());
     }
-    if detail.rationale.trim().is_empty() {
+    if is_blank(&detail.rationale) {
         return Err("R5: recovery_unresolved requires a non-empty owner rationale".into());
     }
     // R6
@@ -843,13 +864,19 @@ pub enum OwnerAttestedCloseRefusal {
     DuplicateOpening,
     /// H2: the window already has a terminal, typed or legacy.
     ExistingTerminal,
-    /// H3: the attestation names a different window.
+    /// H2: an `apply_audit` row exists for the proposal without a terminal.
+    /// Coven writes both in one transaction, so this is either corruption or
+    /// proof that the write happened (integrity incident).
+    ApplyEvidence,
+    /// H3: the attestation or the close row names a different window.
     OpeningBindingMismatch,
     /// H4: the close is decided before the window's deadline.
     WindowLive,
-    /// H5: no single submission receipt matches the attested staging time.
+    /// H5: no single submission receipt, committed before the opening and
+    /// bound to it, matches the attested staging time.
     SubmissionMismatch,
-    /// H6: the attested intent fact contradicts the stored intent rows.
+    /// H6: the attested intent fact contradicts the stored intent rows, or
+    /// those rows are duplicated, misplaced or malformed.
     ContradictoryIntent,
     /// H7: the attesting owner is not the authenticated owner.
     NonOwner,
@@ -876,7 +903,8 @@ impl OwnerAttestedCloseRefusal {
             OwnerAttestedCloseRefusal::NoWindow | OwnerAttestedCloseRefusal::DuplicateOpening => {
                 "H1"
             }
-            OwnerAttestedCloseRefusal::ExistingTerminal => "H2",
+            OwnerAttestedCloseRefusal::ExistingTerminal
+            | OwnerAttestedCloseRefusal::ApplyEvidence => "H2",
             OwnerAttestedCloseRefusal::OpeningBindingMismatch => "H3",
             OwnerAttestedCloseRefusal::WindowLive => "H4",
             OwnerAttestedCloseRefusal::SubmissionMismatch => "H5",
@@ -955,10 +983,17 @@ pub fn check_owner_attested_close(
     };
     // H1
     let openings: Vec<&CommittedAuditRow> = of(AuditEventType::ProposalWindowOpened).collect();
-    let opening = match openings.as_slice() {
+    let opening_row = match openings.as_slice() {
         [] => return Err(Refusal::NoWindow),
-        [opening] => &opening.record,
+        [opening] => *opening,
         _ => return Err(Refusal::DuplicateOpening),
+    };
+    let opening = &opening_row.record;
+    // Rows that belong to this window carry its familiar, surfaces and channel.
+    let same_window = |row: &WardAuditRecord| {
+        row.familiar_id == opening.familiar_id
+            && row.files_touched == opening.files_touched
+            && row.channel == opening.channel
     };
     // H2: any terminal, typed or legacy untyped, already closes the window.
     if own.iter().any(|row| {
@@ -972,6 +1007,12 @@ pub fn check_owner_attested_close(
     }) {
         return Err(Refusal::ExistingTerminal);
     }
+    if own
+        .iter()
+        .any(|row| row.event_type == AuditEventType::ApplyAudit)
+    {
+        return Err(Refusal::ApplyEvidence);
+    }
     let window: ProposalWindowAuditDetail = serde_json::from_str(
         opening
             .detail
@@ -979,10 +1020,12 @@ pub fn check_owner_attested_close(
             .ok_or_else(|| Refusal::MalformedHistory("opening without detail".into()))?,
     )
     .map_err(|error| Refusal::MalformedHistory(format!("opening detail: {error}")))?;
-    // H3
+    // H3: the attestation and the close row are bound to this window.
     if !window
         .evidence_replay_hash_hex
         .eq_ignore_ascii_case(&attestation.opening_evidence_replay_hash)
+        || !same_window(record)
+        || record.ward_hash != opening.ward_hash
     {
         return Err(Refusal::OpeningBindingMismatch);
     }
@@ -993,12 +1036,38 @@ pub fn check_owner_attested_close(
     // H5
     let submissions: Vec<&CommittedAuditRow> = of(AuditEventType::ProposalSubmitted).collect();
     let submission = match submissions.as_slice() {
-        [only] if only.record.submitted_at == attestation.staged_at => *only,
+        [only]
+            if only.record.submitted_at == attestation.staged_at
+                && only.id < opening_row.id
+                && same_window(&only.record)
+                && only.record.ward_hash == opening.ward_hash
+                && opening.submitted_at == only.record.submitted_at =>
+        {
+            *only
+        }
         _ => return Err(Refusal::SubmissionMismatch),
     };
-    // H6
-    let intent_row = of(AuditEventType::ValidationVerdict)
-        .any(|row| row.record.decision == APPLY_INTENT_DECISION_TAG);
+    // H6: every row tagged as an apply intent counts, whatever its event.
+    let intents: Vec<&CommittedAuditRow> = own_rows
+        .iter()
+        .copied()
+        .filter(|row| row.record.decision == APPLY_INTENT_DECISION_TAG)
+        .collect();
+    let intent_row = match intents.as_slice() {
+        [] => false,
+        [intent]
+            if intent.record.event_type == AuditEventType::ValidationVerdict
+                && intent.id > opening_row.id
+                && same_window(&intent.record)
+                && intent.record.detail.as_deref().is_some_and(|detail| {
+                    serde_json::from_str::<serde_json::Value>(detail)
+                        .is_ok_and(|value| value.is_object())
+                }) =>
+        {
+            true
+        }
+        _ => return Err(Refusal::ContradictoryIntent),
+    };
     if intent_row != attestation.apply_intent_present {
         return Err(Refusal::ContradictoryIntent);
     }
@@ -1773,14 +1842,16 @@ WHEN (
         OR NEW.decision IS NOT ''recovery_unresolved''
         OR NEW.proposal_id IS NULL
         OR NEW.approver IS NULL
-        OR length(trim(NEW.approver)) = 0
+        OR length(trim(NEW.approver, char(32, 9, 10, 12, 13))) = 0
+        OR NEW.decided_at NOT GLOB ''[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]*''
+        OR NOT (NEW.decided_at GLOB ''*Z'' OR NEW.decided_at GLOB ''*[+-][0-9][0-9]:[0-9][0-9]'')
         OR NEW.detail IS NULL
         OR NOT json_valid(NEW.detail)
         OR json_type(NEW.detail, ''$.reason'') IS NOT ''text''
         OR json_extract(NEW.detail, ''$.reason'') IS NOT ''recovery_unresolved''
         OR json_type(NEW.detail, ''$.replay_hash_matched'') IS NOT ''null''
         OR json_type(NEW.detail, ''$.rationale'') IS NOT ''text''
-        OR length(trim(json_extract(NEW.detail, ''$.rationale''))) = 0
+        OR length(trim(json_extract(NEW.detail, ''$.rationale''), char(32, 9, 10, 12, 13))) = 0
         OR json_type(NEW.detail, ''$.attestation'') IS NOT ''object''
         OR json_type(NEW.detail, ''$.attestation.proposal_id'') IS NOT ''text''
         OR json_extract(NEW.detail, ''$.attestation.proposal_id'') IS NOT NEW.proposal_id
@@ -1798,7 +1869,12 @@ WHEN (
         OR COALESCE(json_type(NEW.detail, ''$.attestation.applying_sidecar_retained''), ''missing'')
             NOT IN (''true'',''false'')
         OR json_type(NEW.detail, ''$.attestation.staged_at'') IS NOT ''text''
-        OR julianday(json_extract(NEW.detail, ''$.attestation.staged_at'')) IS NULL
+        OR json_extract(NEW.detail, ''$.attestation.staged_at'')
+            NOT GLOB ''[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]*''
+        OR NOT (
+            json_extract(NEW.detail, ''$.attestation.staged_at'') GLOB ''*Z''
+            OR json_extract(NEW.detail, ''$.attestation.staged_at'') GLOB ''*[+-][0-9][0-9]:[0-9][0-9]''
+        )
         OR COALESCE(json_type(NEW.detail, ''$.attestation.store_marker_audit_id''), ''missing'')
             NOT IN (''null'',''integer'')
         OR (
@@ -1816,7 +1892,7 @@ WHEN (
                 json_type(NEW.detail, ''$.attestation.store_marker_audit_id'') IS NOT ''integer''
                 OR COALESCE((
                     SELECT MAX(id) FROM ward_audit
-                    WHERE proposal_id = NEW.proposal_id
+                    WHERE lower(proposal_id) = lower(NEW.proposal_id)
                       AND event_type = ''proposal_submitted''
                 ), 9223372036854775807)
                     > json_extract(NEW.detail, ''$.attestation.store_marker_audit_id'')
@@ -1824,34 +1900,69 @@ WHEN (
         )
         OR (
             SELECT COUNT(*) FROM ward_audit
-            WHERE proposal_id = NEW.proposal_id
+            WHERE lower(proposal_id) = lower(NEW.proposal_id)
               AND event_type = ''proposal_window_opened''
         ) != 1
-        OR NOT EXISTS (
+        OR EXISTS (
             SELECT 1 FROM ward_audit
-            WHERE proposal_id = NEW.proposal_id
-              AND event_type = ''proposal_window_opened''
-              AND lower(json_extract(detail, ''$.evidence_replay_hash_hex''))
+            WHERE lower(proposal_id) = lower(NEW.proposal_id)
+              AND event_type = ''apply_audit''
+        )
+        OR NOT EXISTS (
+            SELECT 1 FROM ward_audit o
+            WHERE lower(o.proposal_id) = lower(NEW.proposal_id)
+              AND o.event_type = ''proposal_window_opened''
+              AND lower(json_extract(o.detail, ''$.evidence_replay_hash_hex''))
                   = lower(json_extract(NEW.detail, ''$.attestation.opening_evidence_replay_hash''))
-              AND julianday(NEW.decided_at) >= julianday(json_extract(detail, ''$.deadline''))
+              AND julianday(NEW.decided_at) >= julianday(json_extract(o.detail, ''$.deadline''))
+              AND o.familiar_id = NEW.familiar_id
+              AND o.ward_hash = NEW.ward_hash
+              AND o.files_touched = NEW.files_touched
+              AND o.channel IS NEW.channel
         )
         OR (
             SELECT COUNT(*) FROM ward_audit
-            WHERE proposal_id = NEW.proposal_id
+            WHERE lower(proposal_id) = lower(NEW.proposal_id)
               AND event_type = ''proposal_submitted''
         ) != 1
         OR NOT EXISTS (
-            SELECT 1 FROM ward_audit
-            WHERE proposal_id = NEW.proposal_id
-              AND event_type = ''proposal_submitted''
-              AND julianday(submitted_at)
-                  = julianday(json_extract(NEW.detail, ''$.attestation.staged_at''))
+            SELECT 1 FROM ward_audit s JOIN ward_audit o
+            WHERE lower(s.proposal_id) = lower(NEW.proposal_id)
+              AND s.event_type = ''proposal_submitted''
+              AND lower(o.proposal_id) = lower(NEW.proposal_id)
+              AND o.event_type = ''proposal_window_opened''
+              AND s.id < o.id
+              AND s.familiar_id = o.familiar_id
+              AND s.ward_hash = o.ward_hash
+              AND s.files_touched = o.files_touched
+              AND s.channel IS o.channel
+              AND o.submitted_at = s.submitted_at
+              AND s.submitted_at = json_extract(NEW.detail, ''$.attestation.staged_at'')
+        )
+        OR (
+            SELECT COUNT(*) FROM ward_audit
+            WHERE lower(proposal_id) = lower(NEW.proposal_id)
+              AND decision = ''proposal-apply-intent''
+        ) > 1
+        OR EXISTS (
+            SELECT 1 FROM ward_audit i JOIN ward_audit o
+            WHERE lower(i.proposal_id) = lower(NEW.proposal_id)
+              AND i.decision = ''proposal-apply-intent''
+              AND lower(o.proposal_id) = lower(NEW.proposal_id)
+              AND o.event_type = ''proposal_window_opened''
+              AND NOT (
+                  i.event_type = ''validation_verdict''
+                  AND i.id > o.id
+                  AND i.familiar_id = o.familiar_id
+                  AND i.files_touched = o.files_touched
+                  AND i.channel IS o.channel
+                  AND (CASE WHEN json_valid(i.detail) THEN json_type(i.detail) END) IS ''object''
+              )
         )
         OR (json_type(NEW.detail, ''$.attestation.apply_intent_present'') IS ''true'')
             != EXISTS (
                 SELECT 1 FROM ward_audit
-                WHERE proposal_id = NEW.proposal_id
-                  AND event_type = ''validation_verdict''
+                WHERE lower(proposal_id) = lower(NEW.proposal_id)
                   AND decision = ''proposal-apply-intent''
             )
     )
@@ -1926,7 +2037,7 @@ WHEN NEW.event_type IN (
         NEW.proposal_id IS NULL
         OR EXISTS (
             SELECT 1 FROM ward_audit
-            WHERE proposal_id = NEW.proposal_id
+            WHERE lower(proposal_id) = lower(NEW.proposal_id)
               AND event_type IN (
                   ''proposal_approved'',''proposal_rejected'',''proposal_vetoed'',
                   ''proposal_outcome_unresolved''
@@ -2037,7 +2148,9 @@ END"#
 ///   initialize with [`WARD_AUDIT_SCHEMA_SQL`];
 /// - [`WARD_AUDIT_SCHEMA_STATE_LEGACY_V013`] — run
 ///   [`WARD_AUDIT_MIGRATION_V020_SQL`];
-/// - [`WARD_AUDIT_SCHEMA_STATE_CURRENT_V020`] — continue without schema work;
+/// - [`WARD_AUDIT_SCHEMA_STATE_CURRENT_V020`] — run
+///   [`WARD_AUDIT_MIGRATION_V030_SQL`] (0.3.0 consumers);
+/// - [`WARD_AUDIT_SCHEMA_STATE_CURRENT_V030`] — continue without schema work;
 /// - [`WARD_AUDIT_SCHEMA_STATE_UNKNOWN`] — fail closed and investigate the
 ///   table manually.
 ///
@@ -2055,10 +2168,12 @@ END"#
 /// `ward_audit_familiar_idx`, `ward_audit_append_only_update`,
 /// `ward_audit_append_only_delete`, `ward_audit_require_single_terminal_insert`,
 /// `ward_audit_require_authorization_insert`,
-/// `ward_audit_require_proposal_approval_detail_insert`, and
-/// `ward_audit_require_window_close_detail_insert`. The exact state fingerprint
-/// determines which objects must exist: current has one table, two indexes,
-/// and six triggers; legacy retains its original shape.
+/// `ward_audit_require_proposal_approval_detail_insert`,
+/// `ward_audit_require_window_close_detail_insert`, and
+/// `ward_audit_require_owner_attested_close_insert`. The exact state
+/// fingerprint determines which objects must exist: `current_v020` has one
+/// table, two indexes and six triggers; `current_v030` has one table, two
+/// indexes and seven triggers; legacy retains its original shape.
 /// Any other main-schema table/view/index/
 /// trigger whose name is exactly `ward_audit` or begins with `ward_audit_`
 /// returns `unknown`, including `ward_audit_new`, backup/shadow tables, or
@@ -2789,7 +2904,7 @@ WHEN NEW.event_type IN (
         NEW.proposal_id IS NULL
         OR EXISTS (
             SELECT 1 FROM ward_audit
-            WHERE proposal_id = NEW.proposal_id
+            WHERE lower(proposal_id) = lower(NEW.proposal_id)
               AND event_type IN (
                   'proposal_approved','proposal_rejected','proposal_vetoed',
                   'proposal_outcome_unresolved'
@@ -2802,9 +2917,11 @@ END;"#
     };
 }
 
-// Rules R1-R6 and H1, H3-H6, H8 of docs/reviews/2026-12-06-owner-attested-close.md.
-// H2 is the single-terminal trigger. H7 (authenticated owner) cannot be checked
-// in the store. Every comparison is written so that a NULL (missing or
+// Rules R1-R6 and H1-H6, H8 of docs/reviews/2026-12-06-owner-attested-close.md
+// (H2's terminal half is the single-terminal trigger; its apply-evidence half
+// is here). H7 (authenticated owner) cannot be checked in the store. Proposal
+// ids compare case-insensitively; times must have the RFC 3339 shape and the
+// attested staging time must equal the receipt's text exactly. Every comparison is written so that a NULL (missing or
 // ill-typed field) makes the abort condition true, never NULL.
 macro_rules! ward_audit_owner_attested_close_trigger_sql {
     () => {
@@ -2826,14 +2943,16 @@ WHEN (
         OR NEW.decision IS NOT 'recovery_unresolved'
         OR NEW.proposal_id IS NULL
         OR NEW.approver IS NULL
-        OR length(trim(NEW.approver)) = 0
+        OR length(trim(NEW.approver, char(32, 9, 10, 12, 13))) = 0
+        OR NEW.decided_at NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]*'
+        OR NOT (NEW.decided_at GLOB '*Z' OR NEW.decided_at GLOB '*[+-][0-9][0-9]:[0-9][0-9]')
         OR NEW.detail IS NULL
         OR NOT json_valid(NEW.detail)
         OR json_type(NEW.detail, '$.reason') IS NOT 'text'
         OR json_extract(NEW.detail, '$.reason') IS NOT 'recovery_unresolved'
         OR json_type(NEW.detail, '$.replay_hash_matched') IS NOT 'null'
         OR json_type(NEW.detail, '$.rationale') IS NOT 'text'
-        OR length(trim(json_extract(NEW.detail, '$.rationale'))) = 0
+        OR length(trim(json_extract(NEW.detail, '$.rationale'), char(32, 9, 10, 12, 13))) = 0
         OR json_type(NEW.detail, '$.attestation') IS NOT 'object'
         OR json_type(NEW.detail, '$.attestation.proposal_id') IS NOT 'text'
         OR json_extract(NEW.detail, '$.attestation.proposal_id') IS NOT NEW.proposal_id
@@ -2851,7 +2970,12 @@ WHEN (
         OR COALESCE(json_type(NEW.detail, '$.attestation.applying_sidecar_retained'), 'missing')
             NOT IN ('true','false')
         OR json_type(NEW.detail, '$.attestation.staged_at') IS NOT 'text'
-        OR julianday(json_extract(NEW.detail, '$.attestation.staged_at')) IS NULL
+        OR json_extract(NEW.detail, '$.attestation.staged_at')
+            NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]*'
+        OR NOT (
+            json_extract(NEW.detail, '$.attestation.staged_at') GLOB '*Z'
+            OR json_extract(NEW.detail, '$.attestation.staged_at') GLOB '*[+-][0-9][0-9]:[0-9][0-9]'
+        )
         OR COALESCE(json_type(NEW.detail, '$.attestation.store_marker_audit_id'), 'missing')
             NOT IN ('null','integer')
         OR (
@@ -2869,7 +2993,7 @@ WHEN (
                 json_type(NEW.detail, '$.attestation.store_marker_audit_id') IS NOT 'integer'
                 OR COALESCE((
                     SELECT MAX(id) FROM ward_audit
-                    WHERE proposal_id = NEW.proposal_id
+                    WHERE lower(proposal_id) = lower(NEW.proposal_id)
                       AND event_type = 'proposal_submitted'
                 ), 9223372036854775807)
                     > json_extract(NEW.detail, '$.attestation.store_marker_audit_id')
@@ -2877,34 +3001,69 @@ WHEN (
         )
         OR (
             SELECT COUNT(*) FROM ward_audit
-            WHERE proposal_id = NEW.proposal_id
+            WHERE lower(proposal_id) = lower(NEW.proposal_id)
               AND event_type = 'proposal_window_opened'
         ) != 1
-        OR NOT EXISTS (
+        OR EXISTS (
             SELECT 1 FROM ward_audit
-            WHERE proposal_id = NEW.proposal_id
-              AND event_type = 'proposal_window_opened'
-              AND lower(json_extract(detail, '$.evidence_replay_hash_hex'))
+            WHERE lower(proposal_id) = lower(NEW.proposal_id)
+              AND event_type = 'apply_audit'
+        )
+        OR NOT EXISTS (
+            SELECT 1 FROM ward_audit o
+            WHERE lower(o.proposal_id) = lower(NEW.proposal_id)
+              AND o.event_type = 'proposal_window_opened'
+              AND lower(json_extract(o.detail, '$.evidence_replay_hash_hex'))
                   = lower(json_extract(NEW.detail, '$.attestation.opening_evidence_replay_hash'))
-              AND julianday(NEW.decided_at) >= julianday(json_extract(detail, '$.deadline'))
+              AND julianday(NEW.decided_at) >= julianday(json_extract(o.detail, '$.deadline'))
+              AND o.familiar_id = NEW.familiar_id
+              AND o.ward_hash = NEW.ward_hash
+              AND o.files_touched = NEW.files_touched
+              AND o.channel IS NEW.channel
         )
         OR (
             SELECT COUNT(*) FROM ward_audit
-            WHERE proposal_id = NEW.proposal_id
+            WHERE lower(proposal_id) = lower(NEW.proposal_id)
               AND event_type = 'proposal_submitted'
         ) != 1
         OR NOT EXISTS (
-            SELECT 1 FROM ward_audit
-            WHERE proposal_id = NEW.proposal_id
-              AND event_type = 'proposal_submitted'
-              AND julianday(submitted_at)
-                  = julianday(json_extract(NEW.detail, '$.attestation.staged_at'))
+            SELECT 1 FROM ward_audit s JOIN ward_audit o
+            WHERE lower(s.proposal_id) = lower(NEW.proposal_id)
+              AND s.event_type = 'proposal_submitted'
+              AND lower(o.proposal_id) = lower(NEW.proposal_id)
+              AND o.event_type = 'proposal_window_opened'
+              AND s.id < o.id
+              AND s.familiar_id = o.familiar_id
+              AND s.ward_hash = o.ward_hash
+              AND s.files_touched = o.files_touched
+              AND s.channel IS o.channel
+              AND o.submitted_at = s.submitted_at
+              AND s.submitted_at = json_extract(NEW.detail, '$.attestation.staged_at')
+        )
+        OR (
+            SELECT COUNT(*) FROM ward_audit
+            WHERE lower(proposal_id) = lower(NEW.proposal_id)
+              AND decision = 'proposal-apply-intent'
+        ) > 1
+        OR EXISTS (
+            SELECT 1 FROM ward_audit i JOIN ward_audit o
+            WHERE lower(i.proposal_id) = lower(NEW.proposal_id)
+              AND i.decision = 'proposal-apply-intent'
+              AND lower(o.proposal_id) = lower(NEW.proposal_id)
+              AND o.event_type = 'proposal_window_opened'
+              AND NOT (
+                  i.event_type = 'validation_verdict'
+                  AND i.id > o.id
+                  AND i.familiar_id = o.familiar_id
+                  AND i.files_touched = o.files_touched
+                  AND i.channel IS o.channel
+                  AND (CASE WHEN json_valid(i.detail) THEN json_type(i.detail) END) IS 'object'
+              )
         )
         OR (json_type(NEW.detail, '$.attestation.apply_intent_present') IS 'true')
             != EXISTS (
                 SELECT 1 FROM ward_audit
-                WHERE proposal_id = NEW.proposal_id
-                  AND event_type = 'validation_verdict'
+                WHERE lower(proposal_id) = lower(NEW.proposal_id)
                   AND decision = 'proposal-apply-intent'
             )
     )
