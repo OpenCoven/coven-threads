@@ -123,7 +123,10 @@ Detail payload (`OwnerAttestedCloseAuditDetail`, JSON in `detail`):
 | R6 | Eligibility matches the facts: `interrupted_apply` requires `apply_intent_present` or `applying_sidecar_retained`; `pre_marker_history` requires a non-negative integer `store_marker_audit_id`. |
 
 `staged_at` and `decided_at` must be RFC 3339 date-times. The store checks
-their shape, so it cannot hold a time the validator cannot parse.
+their shape (an RFC 3339 pattern plus `julianday`), which refuses the forms
+review 1 found. It is still looser than the validator for out-of-range
+calendar values such as `2026-11-31` or hour `24`, and at sub-millisecond
+precision (§10).
 
 ### 3.2 History rules (`check_owner_attested_close`, against the committed history; the store enforces every rule except H7)
 
@@ -132,6 +135,12 @@ its committed row id, because H5, H6 and H8 compare commit order. A *window
 binding* is the familiar id, ward hash, surfaces and channel that Coven writes
 from one staged envelope. The intent row is bound by everything except the
 ward hash.
+
+H5 compares times differently in the two layers: the validator compares
+instants, and the store compares the stored text byte for byte. A receipt
+stored in a non-canonical spelling (for example `.000Z` or `+00:00`) can
+therefore never receive this close: the store refuses it, and the window
+stays held. Coven writes canonical RFC 3339 text today.
 
 | Rule | Check | Refusal class |
 | --- | --- | --- |
@@ -185,7 +194,9 @@ end-to-end acceptance assertion that awaits the Coven owner command.
   R1–R6, H1, the apply-evidence half of H2, H3–H6 and H8 (the existing-terminal
   half of H2 is the single-terminal trigger). It compares proposal ids
   case-insensitively, as the v0.3.0 single-terminal trigger does, because Rust
-  and the Coven census treat UUID spellings as one proposal. It joins the
+  and the Coven census treat ids that differ only in letter case as one
+  proposal. Other UUID spellings (hyphenless, braced, `urn:`) are not unified;
+  Coven writes only the hyphenated lower-case form. It joins the
   durable reserved-namespace whitelist. The whitelist is shared by all states.
   An extra trigger on a v0.2.0 table still breaks the exact v0.2.0 trigger
   fingerprint, so it still classifies as `unknown`.
@@ -280,7 +291,9 @@ are `#[non_exhaustive]`, with constructors, so later fields stay additive.
   intent row and the sidecar under the write lock. It passes the
   authenticated owner and the proposal's committed rows with their ids to
   `check_owner_attested_close` before it inserts, and offers the close only
-  for held windows (§6 rule 5).
+  for held windows (§6 rule 5). Acceptance item: the marker value is read
+  from `store_meta` in the same transaction, because neither Threads layer
+  reads it (§10).
 - Cave: an "outcome unknown — may have been written" label.
 
 ## 9. Engine comparison companion
@@ -307,7 +320,8 @@ checks that its adapter computes (`comparison/README.md`).
 
 Removing a material rule flipped the matching case in every engine (H7, H2,
 H2 apply evidence, H5, H8). In Threads, removing H2, H6 or H8 from only the
-validator, or only the store, leaves the case denied; removing both flips it.
+validator, or only the store trigger, leaves the case denied; removing both
+flips it. A store-only mutant drops a whole trigger, not a single rule.
 Revision 1 (37 cases, `e5a542a`) tested the pre-review contract.
 
 ## 10. Residual risk and rollback
@@ -332,6 +346,19 @@ Revision 1 (37 cases, `e5a542a`) tested the pre-review contract.
   from a daemon that fills the owner fields in. Val decides whether to accept
   this residual. Its end-to-end proof is the Coven owner command.
 - The owner close is not limited to held windows by Threads (§6 rule 5).
+- **The store marker is trusted input.** H8 compares the receipt id with
+  `store_marker_audit_id` as Coven supplies it; neither layer reads
+  `store_meta.threads_window_durability_v1`. A wrong value (for example
+  `i64::MAX`) would make every history pre-marker-eligible in both layers.
+  Coven must read it under the write lock (§8).
+- **Time precision and range (review 2, m1 and m2).** The store's RFC 3339
+  check plus `julianday` accepts out-of-range calendar values the validator
+  rejects (`2026-11-31`, hour `24`), and H4 in the store resolves to whole
+  milliseconds, so the store alone could accept a close up to about 0.5 ms
+  before the deadline. Only a writer that skips the validator can reach
+  either.
+- **Non-canonical receipt times stay held** (§3.2, H5): failing closed, not
+  open.
 - Rollback of the code: close the draft PR. Rollback of a migrated store: use
   `WARD_AUDIT_ROLLBACK_V030_SQL` while no new-type row exists. After one exists,
   a store can only move forward.
@@ -365,7 +392,28 @@ approval.
 | Nit: H6 only on `validation_verdict` | Fixed with I2. | `705fcda` |
 | Nit: conformance vectors | Not applicable: no existing vector set covers close reasons. The gate still runs the existing vectors. | gate logs |
 
-The review found the v0.2.0 SQL unchanged apart from the shared state
+**Review 2** (a fresh subagent, at `30ad2c5`, over `03b0761..30ad2c5`,
+experiments included) found no Important issue. For every record and history
+Coven can write, the validator and the store give the same answer, and I1,
+I2, I3 and M1, M3 (letter case), M5–M8 are closed.
+
+| Finding | Disposition |
+| --- | --- |
+| m1 store accepts out-of-range times the validator rejects; §3.1 overclaimed | §3.1 corrected; residual §10 |
+| m2 H4 in the store resolves to milliseconds | residual §10 |
+| m3 H5 text vs instant comparison | stated in §3.2; residual §10 (fails closed) |
+| m4 negative marker under `interrupted_apply`: store refused, validator accepted | fixed failing-first (`a_negative_marker_is_refused_under_either_eligibility`) |
+| m5 the store marker is trusted input | residual §10; Coven acceptance item §8 |
+| m6 single-layer mutation claims exceeded the mutants run | added validator-only and store-only mutants for H2 apply evidence, H6 and H8; wording names the dropped trigger |
+| m7 comparison README claimed a daemon exactly-once test | removed; it is untested until the Coven owner command |
+| n1 "UUID spellings" | narrowed to letter case (§4) |
+| n2 opening deadline looser in the store | pre-existing; covered by the §10 time residual |
+| n3 `RecoveryUnresolved` doc comment stated a Coven rule as fact | reworded |
+| n4 OPA/Cedar follow the validator on H3 hash case and H5 time spelling | recorded in `comparison/README.md`; not exercised |
+| n5 README date; Unicode `trim()` in the qualifier | fixed (qualifier blank is ASCII-only, with a test) |
+| n6 a TEMP trigger does not change the state result | outside this change; follow-up candidate |
+
+Review 1 found the v0.2.0 SQL unchanged apart from the shared state
 detection, 0.2.x readers failing closed on a v0.3.0 store, migration and
 rollback preserving rows, ids and `sqlite_sequence`, and the meaning
 ("closed, outcome unknown, may have been written") matching the issue.

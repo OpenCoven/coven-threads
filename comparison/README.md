@@ -98,7 +98,10 @@ SHA-256 digests on every run. Engines install into the git-ignored
    - or the named trigger dropped from the adapter's disposable store.
 
    Threads enforces H2, H6 and H8 twice, in the validator and in a store
-   trigger. Removing either layer alone is therefore *expected not* to flip
+   trigger. A store-only mutant drops the single-terminal trigger (H2,
+   existing terminal) or the whole owner-attestation trigger (H2 apply
+   evidence, H6, H8), so it removes every rule of that trigger at once.
+   Removing either layer alone is therefore *expected not* to flip
    the case, and removing both must flip it. The runner checks each mutant
    against that expectation.
 6. **Restart replay.** The `p1-owner-valid` case is decided before and after
@@ -129,7 +132,7 @@ The Threads adapter's store is in-memory and is discarded after each case.
 OPA and Cedar decide on the supplied snapshot only, so a host has to enforce
 uniqueness and the single terminal at write time.
 
-## Corpus revision 2 (independent review, 2026-12-07)
+## Corpus revision 2 (independent review, 2026-12-06)
 
 The independent design review of #144 found that the contract under test was
 incomplete (findings I1 and I2 in the design record). Threads changed first,
@@ -187,6 +190,12 @@ in git history at `955c256`; they tested the pre-review contract.
   parsed, OPA errored, and the case still failed closed to deny, which looked
   like a surviving rule. The pattern now removes the whole block, and any
   mutant that errors natively is reported as invalid rather than counted.
+- **OPA and Cedar follow the validator, not the store, on H3 and H5
+  (not exercised).** OPA compares the opening replay hash case-sensitively,
+  where Threads compares it case-insensitively, and OPA and Cedar compare H5
+  times as instants, where the Threads store compares the exact text. No
+  corpus case varies hash case or time spelling, so the matrix does not show
+  these differences.
 - **Cedar, a policy that errors is skipped.** Every `forbid` guards optional
   attributes with `has`. The `permit` encodes every positive condition, so a
   forbid that errors can never turn a deny into a permit.
@@ -291,11 +300,11 @@ The engines are not ranked, and this run did not measure performance.
 
   The typed Rust API refuses an unparseable trusted time before the
   validator runs. The adapter reports that refusal as `adapter`, not `H4`.
-  The mutations show the layering: removing H2, H6 or H8 from either layer
-  alone leaves the case denied. Exactly-once persistence across a real daemon
-  restart is tested at the daemon boundary
-  ([`docs/reviews/2026-12-06-owner-attested-close.md`](../docs/reviews/2026-12-06-owner-attested-close.md)),
-  not in this harness.
+  The mutations show the layering: removing H2, H6 or H8 from only the
+  validator, or only the store trigger, leaves the case denied. Exactly-once
+  persistence of an owner close is not tested anywhere yet: it needs the
+  Coven owner command and a real daemon run (design record §8), and is
+  "requires host integration; untested" for Threads as for OPA and Cedar.
 - **All three.** A decision over a supplied snapshot is repeatable across
   restarts (restart replay), and no engine authenticates the owner. For OPA
   and Cedar, exactly-once persistence requires host integration and is

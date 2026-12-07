@@ -6,7 +6,7 @@
 // outcomes come from docs/reviews/2026-12-06-owner-attested-close.md
 // (rules R1-R6, H1-H8); they are written here before any engine adapter.
 //
-// Revision 2 (2026-12-07, independent review I1/I2): history rows carry their
+// Revision 2 (2026-12-06, independent review I1/I2): history rows carry their
 // committed `id` (their position, as a store commits them) and the window
 // binding fields; the request names the close row's binding fields; the
 // store marker is an audit id (`store_marker_audit_id`), never a time. New

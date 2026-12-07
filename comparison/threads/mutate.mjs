@@ -5,8 +5,11 @@
 //   workspace, rebuilt into comparison/.tools/threads-mutant-target;
 // - `store`: the named trigger is dropped from the adapter's disposable
 //   in-memory store after initialization (COMPARISON_STORE_DROP_TRIGGERS).
-// Threads enforces H2 in both layers, so a single-layer removal is expected
-// NOT to flip the case (defense in depth); removing both layers must flip it.
+// Threads enforces H2, H6 and H8 in both layers, so a single-layer removal is
+// expected NOT to flip the case (defense in depth); removing both layers must
+// flip it. A store-only mutant for H2 (existing terminal) drops the
+// single-terminal trigger; every other store mutant drops the whole owner
+// trigger, which removes all of its rules at once, not one rule.
 
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -30,15 +33,23 @@ export const MUTANTS = [
     drop: ["ward_audit_require_single_terminal_insert"], expect_flip: false },
   { rule: "H2", layer: "validator and store", case_id: "p4-existing-revalidation-failed", validator: "H2",
     drop: ["ward_audit_require_single_terminal_insert"], expect_flip: true },
+  { rule: "H6", layer: "validator only", case_id: "p4-intent-claimed-no-row", validator: "H6",
+    drop: [], expect_flip: false },
+  { rule: "H6", layer: "store only (owner trigger dropped)", case_id: "p4-intent-claimed-no-row", validator: null,
+    drop: [OWNER_TRIGGER], expect_flip: false },
   { rule: "H6", layer: "validator and store", case_id: "p4-intent-claimed-no-row", validator: "H6",
     drop: [OWNER_TRIGGER], expect_flip: true },
   // Review I2 and I1 rules: each is enforced by the validator and the owner
   // trigger, so only removing both layers may flip the case.
   { rule: "H2", layer: "apply evidence, validator only", case_id: "p4-apply-audit-no-terminal", validator: "H2A",
     drop: [], expect_flip: false },
+  { rule: "H2", layer: "apply evidence, store only (owner trigger dropped)", case_id: "p4-apply-audit-no-terminal",
+    validator: null, drop: [OWNER_TRIGGER], expect_flip: false },
   { rule: "H2", layer: "apply evidence, validator and store", case_id: "p4-apply-audit-no-terminal", validator: "H2A",
     drop: [OWNER_TRIGGER], expect_flip: true },
   { rule: "H8", layer: "validator only", case_id: "p3-post-marker-ineligible", validator: "H8", drop: [], expect_flip: false },
+  { rule: "H8", layer: "store only (owner trigger dropped)", case_id: "p3-post-marker-ineligible", validator: null,
+    drop: [OWNER_TRIGGER], expect_flip: false },
   { rule: "H8", layer: "validator and store", case_id: "p3-post-marker-ineligible", validator: "H8",
     drop: [OWNER_TRIGGER], expect_flip: true },
 ];
@@ -85,7 +96,7 @@ export async function runThreadsMutations({ repo, cases, threads, evalThreadsBat
       }
       const mutated = threadsVerdict(evalThreadsBatch({ ...threads, bin }, [c], env).get(c.id));
       const flipped = mutated.decision !== c.expected.decision;
-      const name = `mutation-${mutant.rule}-${mutant.layer.replaceAll(",", "").replaceAll(" ", "-")}.json`;
+      const name = `mutation-${mutant.rule}-${mutant.layer.replace(/[,()]/g, "").replaceAll(" ", "-")}.json`;
       writeFileSync(join(raw, name), JSON.stringify({ mutant, baseline: baseline.native, mutated: mutated.native }, null, 2) + "\n");
       results.push({
         rule: mutant.rule, layer: mutant.layer, case_id: c.id, expected: c.expected.decision,

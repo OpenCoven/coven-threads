@@ -211,8 +211,9 @@ establish that every proposal, replay, or recovery route satisfies Phase 5.
     close;
   - the Cave display.
 
-  An independent review (design record §11) found three important and eight
-  minor issues; all are fixed or recorded as residuals.
+  Two independent reviews (design record §11): the first found three
+  important and eight minor issues; the second, of the fixes, found no
+  important issue. Every finding is fixed or recorded as a residual.
 
   [Design record](reviews/2026-12-06-owner-attested-close.md).
 
