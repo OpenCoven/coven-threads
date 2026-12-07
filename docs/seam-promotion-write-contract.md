@@ -296,7 +296,7 @@ this authorization, as §3.1 already records.
 
 A promotion write routed through a veto-window approval path in §3.1 emits:
 `proposal_submitted` → `proposal_window_opened` → exactly one terminal event
-(`proposal_approved`/`applied`, `proposal_vetoed`/`vetoed`, or `proposal_rejected` with `evidence_diverged`, `revalidation_failed`, or `superseded`). No opened window may be left without a typed close.
+(`proposal_approved`/`applied`, `proposal_vetoed`/`vetoed`, or `proposal_rejected` with `evidence_diverged`, `revalidation_failed`, or `superseded`). From 0.3.0 the owner can also close an eligible window whose outcome cannot be determined with `proposal_outcome_unresolved`/`recovery_unresolved`. No automatic path can write that event ([owner-attested close](reviews/2026-12-06-owner-attested-close.md)). No opened window may be left without a typed close.
 
 Human approval paths do not emit `proposal_window_opened` and have no
 `window_close` payload. They must not be substituted for an already-open

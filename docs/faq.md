@@ -122,7 +122,7 @@ These implementation details do not narrow the required live-evidence
 contract. Divergence requires `evidence_diverged`; unavailable authoritative
 evidence requires `revalidation_failed`.
 
-Provisional apply — write now, roll back on veto — is explicitly forbidden until Val/Nova accept rollback semantics as a distinct threat model. And the window is a first-class audit interval, not a gap: every close event carries a typed `WindowCloseReason` (`applied | vetoed | evidence_diverged | revalidation_failed | superseded`). Deadline expiry is a trigger for revalidation, not a terminal state — there is no `proposal_expired`.
+Provisional apply — write now, roll back on veto — is explicitly forbidden until Val/Nova accept rollback semantics as a distinct threat model. And the window is a first-class audit interval, not a gap: every close event carries a typed `WindowCloseReason` (`applied | vetoed | evidence_diverged | revalidation_failed | superseded`, and from 0.3.0 the owner-attested `recovery_unresolved` for an outcome that cannot be determined). Deadline expiry is a trigger for revalidation, not a terminal state — there is no `proposal_expired`.
 
 ## Why are surface regions not threads?
 

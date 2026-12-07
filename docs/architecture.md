@@ -122,6 +122,7 @@ The windowed proposal lifecycle uses the same `ward_audit` table. Each opened wi
 | `proposal_rejected` | `evidence_diverged` | Deadline replay produced a different evidence hash |
 | `proposal_rejected` | `revalidation_failed` | Replay could not produce authoritative evidence |
 | `proposal_rejected` | `superseded` | A newer proposal replaced this one before apply |
+| `proposal_outcome_unresolved` | `recovery_unresolved` | The owner closed a window whose outcome cannot be determined; the target **may have been written** (0.3.0, [owner-attested close](reviews/2026-12-06-owner-attested-close.md)) |
 
 There is deliberately no `proposal_expired` event: expiry triggers replay; the replay's outcome is what gets recorded.
 

@@ -202,6 +202,12 @@ establish that every proposal, replay, or recovery route satisfies Phase 5.
 
 - **Closed:** `.3` core approval types — `ApprovalPath`, `ApprovalPathKind`, `VetoWindow`, `ProposalClassification` (`approval.rs`); `.4` identity invariant predicates + advisory probes (`identity_invariants.rs`); `.5` `SurfaceRegionPredicate` + Gate-4 replay (`surface_regions.rs`); `.6` delayed-apply scheduler + audit — implemented **daemon-side in OpenCoven/coven#430** (daemon-owned classification and scheduler, deadline/minimum-visible revalidation, fail-closed committed-evidence replay, cross-platform conditional atomic writes, startup recovery); `.11` authority review findings resolved; `.2` RFC closure/provenance amendments; `.7` Cave veto-window contract; `.8` implementation and migration fidelity; `.12` RFC-0001 approval-tier alignment; `.13` authorized retired-Ward migration fixture. The proposal/decision-record PR #6 merged 2026-07-27 as `091607f`.
 - **Open human gates:** `.9` Val's coherence acceptance and `.10` subsequent scoped freeze/reaffirmation, under the adopted solo-maintainer policy. They are not the whole remaining scope: `threads-980` and the broader acceptance obligations remain unresolved. Agents must never simulate either decision.
+- **Owner-attested close, 0.3.0 (#144, draft, unmerged).** This implements Val's 2026-11-30 decision 4.2, option B, on the Threads side: `recovery_unresolved` on its own `proposal_outcome_unresolved` terminal, and `ward_audit` `current_v030` with migration and rollback. It also adds an executable comparison with OPA and Cedar in `comparison/`. Remaining before it counts:
+  - Val's decisions on the names, the merge and the 0.3.0 tag;
+  - the Coven consumer work and owner command (OpenCoven/coven#1899);
+  - the Cave display.
+
+  [Design record](reviews/2026-12-06-owner-attested-close.md).
 
 **Historical coherence refusal (2026-07-29).** Nova ran independent core and integration reviews against coven `f3cd322`, coven-threads `091607f`, merged OpenCoven/coven#430 and OpenCoven/coven#464, merged OpenCoven/coven-cave#3581 and OpenCoven/coven-cave#3628, and OpenCoven/familiar-contract#3 and OpenCoven/familiar-contract#4, and **refused sign-off**. The design choices were explicitly affirmed as coherent — Channel and `ApprovalPath` remain separate axes, delayed apply is correct, Cave stays thin and fail-closed. The September 13 reviewer-ownership amendment does not erase those findings or supply their engineering closure. The original review identified five beads:
 
