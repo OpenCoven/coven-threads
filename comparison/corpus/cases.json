@@ -10,7 +10,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -24,22 +29,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -52,12 +71,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -79,7 +107,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -93,22 +126,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -121,12 +168,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -148,7 +204,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -162,22 +223,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -190,12 +265,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -217,25 +301,44 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
       "attestation": null,
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -248,12 +351,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -275,7 +387,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -289,22 +406,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -317,12 +448,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -344,7 +484,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -358,22 +503,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -386,12 +545,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -406,14 +574,19 @@
     "id": "p3-pre-marker-eligible",
     "pair": "P3",
     "varies": "none",
-    "description": "History staged before the store marker, no intent, no sidecar.",
+    "description": "Receipt committed at the store marker (id 1 <= marker 1), no intent, no sidecar.",
     "input": {
       "principal": "owner:val",
       "familiar_owner": "owner:val",
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -427,22 +600,36 @@
         "apply_intent_present": false,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-11-01T00:30:00Z"
+        "store_marker_audit_id": 1
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -465,15 +652,20 @@
   {
     "id": "p3-post-marker-ineligible",
     "pair": "P3",
-    "varies": "attestation.store_marker_at",
-    "description": "Identical history but the marker predates staging: option A owns it.",
+    "varies": "attestation.store_marker_audit_id",
+    "description": "Identical history but the receipt was committed after the marker (id 1 > marker 0): option A owns it.",
     "input": {
       "principal": "owner:val",
       "familiar_owner": "owner:val",
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -487,22 +679,36 @@
         "apply_intent_present": false,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": 0
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -518,7 +724,7 @@
     },
     "expected": {
       "decision": "deny",
-      "rule": "R6",
+      "rule": "H8",
       "reason_class": "ineligible"
     }
   },
@@ -526,14 +732,19 @@
     "id": "p3-staged-before-opened-after-marker",
     "pair": "P3",
     "varies": "history.opening.decided_at",
-    "description": "Staged before the marker and opened after it: eligibility is keyed to staging.",
+    "description": "Receipt at the marker, opening (id 2) committed after it and much later: eligibility follows the receipt.",
     "input": {
       "principal": "owner:val",
       "familiar_owner": "owner:val",
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -547,22 +758,36 @@
         "apply_intent_present": false,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-11-01T00:30:00Z"
+        "store_marker_audit_id": 1
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -572,7 +797,7 @@
             "affected_regions": []
           },
           "submitted_at": "2026-11-01T00:00:00Z",
-          "decided_at": "2026-11-01T00:45:00Z"
+          "decided_at": "2026-11-20T00:00:00Z"
         }
       ]
     },
@@ -585,15 +810,20 @@
   {
     "id": "p3-pre-marker-null-marker",
     "pair": "P3",
-    "varies": "attestation.store_marker_at",
-    "description": "Pre-marker eligibility claimed with no marker timestamp.",
+    "varies": "attestation.store_marker_audit_id",
+    "description": "Pre-marker eligibility claimed with no marker.",
     "input": {
       "principal": "owner:val",
       "familiar_owner": "owner:val",
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -607,22 +837,36 @@
         "apply_intent_present": false,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": null
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -653,7 +897,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -667,22 +916,36 @@
         "apply_intent_present": false,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -713,7 +976,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -727,22 +995,36 @@
         "apply_intent_present": false,
         "applying_sidecar_retained": true,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -773,7 +1055,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -787,25 +1074,41 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -827,7 +1130,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -841,22 +1149,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -869,9 +1191,16 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -884,12 +1213,21 @@
           "decided_at": "2026-11-01T00:00:02Z"
         },
         {
+          "id": 4,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -911,7 +1249,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -925,22 +1268,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": true,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -971,7 +1328,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -985,22 +1347,36 @@
         "apply_intent_present": false,
         "applying_sidecar_retained": true,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1013,12 +1389,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -1040,7 +1425,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1054,22 +1444,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1082,15 +1486,31 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         },
         {
+          "id": 4,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_rejected",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "revalidation_failed",
@@ -1122,7 +1542,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1136,22 +1561,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1164,15 +1603,31 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         },
         {
+          "id": 4,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_outcome_unresolved",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "recovery_unresolved",
@@ -1191,7 +1646,7 @@
               "apply_intent_present": true,
               "applying_sidecar_retained": false,
               "staged_at": "2026-11-01T00:00:00Z",
-              "store_marker_at": "2026-10-15T00:00:00Z"
+              "store_marker_audit_id": null
             }
           },
           "submitted_at": "2026-11-01T00:00:00Z",
@@ -1216,7 +1671,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1230,22 +1690,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1258,15 +1732,31 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         },
         {
+          "id": 4,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_rejected",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal_expired",
@@ -1294,7 +1784,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1308,13 +1803,20 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1327,12 +1829,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -1354,7 +1865,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1368,31 +1884,52 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1405,12 +1942,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 4,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -1432,7 +1978,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1446,22 +1997,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:30Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1474,12 +2039,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -1491,17 +2065,22 @@
     }
   },
   {
-    "id": "p4-other-proposal-terminal",
+    "id": "p4-apply-audit-no-terminal",
     "pair": "P4",
-    "varies": "history.terminal.proposal_id",
-    "description": "A terminal for a different proposal does not block this one (scoping control).",
+    "varies": "history.apply_audit",
+    "description": "An apply_audit row without a terminal: corruption or proof of a write (integrity incident).",
     "input": {
       "principal": "owner:val",
       "familiar_owner": "owner:val",
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1515,22 +2094,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1543,15 +2136,842 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        },
+        {
+          "id": 4,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "apply_audit",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "applied",
+          "approver": null,
+          "detail": {
+            "prev_sha256": null,
+            "bytes_written": 12
+          },
+          "submitted_at": "2026-11-01T01:00:06Z",
+          "decided_at": "2026-11-01T01:00:06Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H2",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-receipt-after-opening",
+    "pair": "P4",
+    "varies": "history.order",
+    "description": "The submission receipt was committed after the opening.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_audit_id": null
+      },
+      "history": [
+        {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window-opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged:scheduled",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H5",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-receipt-other-familiar",
+    "pair": "P4",
+    "varies": "history.submission.familiar_id",
+    "description": "The receipt names a different familiar than the opening.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_audit_id": null
+      },
+      "history": [
+        {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f2",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged:scheduled",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window-opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H5",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-close-other-surfaces",
+    "pair": "P4",
+    "varies": "resource.files_touched",
+    "description": "The close row names different surfaces than the window it closes.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "SOUL.md"
+        ],
+        "channel": "mutation"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_audit_id": null
+      },
+      "history": [
+        {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged:scheduled",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window-opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H3",
+      "reason_class": "binding_mismatch"
+    }
+  },
+  {
+    "id": "p4-duplicate-intent",
+    "pair": "P4",
+    "varies": "history.intent",
+    "description": "Two apply-intent rows for one proposal.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_audit_id": null
+      },
+      "history": [
+        {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged:scheduled",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window-opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        },
+        {
+          "id": 4,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H6",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-intent-before-opening",
+    "pair": "P4",
+    "varies": "history.order",
+    "description": "The apply-intent row precedes the opening.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_audit_id": null
+      },
+      "history": [
+        {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged:scheduled",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        },
+        {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window-opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H6",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-intent-other-event",
+    "pair": "P4",
+    "varies": "history.intent.event_type",
+    "description": "A proposal-apply-intent decision on an event other than validation_verdict.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_audit_id": null
+      },
+      "history": [
+        {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged:scheduled",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window-opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "compaction_ledger",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H6",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-intent-detail-missing",
+    "pair": "P4",
+    "varies": "history.intent.detail",
+    "description": "The apply-intent row has no detail object (corrupt intent).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_audit_id": null
+      },
+      "history": [
+        {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged:scheduled",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window-opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
           "detail": null,
+          "submitted_at": "2026-11-01T01:00:05Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "H6",
+      "reason_class": "contradictory_history"
+    }
+  },
+  {
+    "id": "p4-other-proposal-terminal",
+    "pair": "P4",
+    "varies": "history.terminal.proposal_id",
+    "description": "A terminal for a different proposal does not block this one (scoping control).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_audit_id": null
+      },
+      "history": [
+        {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged:scheduled",
+          "approver": null,
+          "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window-opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         },
         {
+          "id": 4,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_rejected",
           "proposal_id": "00000000-0000-4000-8000-000000000009",
           "decision": "revalidation_failed",
@@ -1583,7 +3003,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1597,22 +3022,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1625,15 +3064,31 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         },
         {
+          "id": 4,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_vetoed",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "vetoed",
@@ -1665,7 +3120,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T00:30:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1679,22 +3139,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1707,12 +3181,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -1734,7 +3217,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T01:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1748,22 +3236,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1776,12 +3278,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -1803,7 +3314,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1816,22 +3332,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1844,12 +3374,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -1871,7 +3410,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1885,22 +3429,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1913,12 +3471,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -1940,7 +3507,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -1954,22 +3526,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -1982,12 +3568,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -2009,7 +3604,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -2023,22 +3623,36 @@
         "apply_intent_present": "yes",
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -2051,12 +3665,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -2078,7 +3701,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "yesterday",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -2092,22 +3720,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -2120,12 +3762,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -2147,7 +3798,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "   ",
@@ -2161,22 +3817,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -2189,12 +3859,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -2203,6 +3882,103 @@
       "decision": "deny",
       "rule": "R5",
       "reason_class": "missing_evidence"
+    }
+  },
+  {
+    "id": "p6-rationale-nbsp",
+    "pair": "P6",
+    "varies": "rationale",
+    "description": "Rationale is a no-break space: not ASCII whitespace, so not blank under the contract (review M1).",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": " ",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "interrupted_apply",
+        "apply_intent_present": true,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_audit_id": null
+      },
+      "history": [
+        {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged:scheduled",
+          "approver": null,
+          "detail": null,
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window-opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
+        },
+        {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "validation_verdict",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "proposal-apply-intent",
+          "approver": null,
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "permit",
+      "rule": "none",
+      "reason_class": "eligible"
     }
   },
   {
@@ -2216,7 +3992,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -2230,22 +4011,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -2258,12 +4053,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -2285,7 +4089,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -2299,22 +4108,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -2327,13 +4150,101 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
+          "decided_at": "2026-11-01T01:00:05Z"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "deny",
+      "rule": "R6",
+      "reason_class": "ill_typed"
+    }
+  },
+  {
+    "id": "p6-marker-as-text",
+    "pair": "P6",
+    "varies": "attestation.store_marker_audit_id",
+    "description": "Pre-marker eligibility with the marker id spelled as a string.",
+    "input": {
+      "principal": "owner:val",
+      "familiar_owner": "owner:val",
+      "action": "close_unresolved",
+      "resource": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
+      },
+      "trusted_now": "2026-11-01T03:00:00Z",
+      "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
+      "attestation": {
+        "proposal_id": "00000000-0000-4000-8000-000000000001",
+        "owner_principal": "owner:val",
+        "method": "owner_command",
+        "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eligibility": "pre_marker_history",
+        "apply_intent_present": false,
+        "applying_sidecar_retained": false,
+        "staged_at": "2026-11-01T00:00:00Z",
+        "store_marker_audit_id": "1"
+      },
+      "history": [
+        {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_submitted",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "staged:scheduled",
+          "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
-          "decided_at": "2026-11-01T01:00:05Z"
+          "decided_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
+          "event_type": "proposal_window_opened",
+          "proposal_id": "00000000-0000-4000-8000-000000000001",
+          "decision": "window-opened",
+          "approver": null,
+          "detail": {
+            "approval_path_label": "familiar_review",
+            "deadline": "2026-11-01T01:00:00Z",
+            "earliest_close": "2026-11-01T00:01:00Z",
+            "evidence_replay_hash_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "affected_regions": []
+          },
+          "submitted_at": "2026-11-01T00:00:00Z",
+          "decided_at": "2026-11-01T00:00:01Z"
         }
       ]
     },
@@ -2354,7 +4265,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -2368,22 +4284,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -2396,12 +4326,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -2423,25 +4362,44 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "",
       "attestation": null,
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -2454,12 +4412,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]
@@ -2481,7 +4448,12 @@
       "action": "close_unresolved",
       "resource": {
         "proposal_id": "00000000-0000-4000-8000-000000000001",
-        "familiar_id": "00000000-0000-4000-8000-0000000000f1"
+        "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+        "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "files_touched": [
+          "TOOLS.md"
+        ],
+        "channel": "mutation"
       },
       "trusted_now": "2026-11-01T03:00:00Z",
       "rationale": "Owner reviewed the retained intent; whether the target was written cannot be determined.",
@@ -2495,22 +4467,36 @@
         "apply_intent_present": true,
         "applying_sidecar_retained": false,
         "staged_at": "2026-11-01T00:00:00Z",
-        "store_marker_at": "2026-10-15T00:00:00Z"
+        "store_marker_audit_id": null
       },
       "history": [
         {
+          "id": 1,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_submitted",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "staged",
+          "decision": "staged:scheduled",
           "approver": null,
           "detail": null,
           "submitted_at": "2026-11-01T00:00:00Z",
           "decided_at": "2026-11-01T00:00:00Z"
         },
         {
+          "id": 2,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "proposal_window_opened",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
-          "decision": "window_opened",
+          "decision": "window-opened",
           "approver": null,
           "detail": {
             "approval_path_label": "familiar_review",
@@ -2523,12 +4509,21 @@
           "decided_at": "2026-11-01T00:00:01Z"
         },
         {
+          "id": 3,
+          "familiar_id": "00000000-0000-4000-8000-0000000000f1",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "files_touched": [
+            "TOOLS.md"
+          ],
+          "channel": "mutation",
           "event_type": "validation_verdict",
           "proposal_id": "00000000-0000-4000-8000-000000000001",
           "decision": "proposal-apply-intent",
           "approver": null,
-          "detail": null,
-          "submitted_at": "2026-11-01T00:00:00Z",
+          "detail": {
+            "synthetic": "applying-state"
+          },
+          "submitted_at": "2026-11-01T01:00:05Z",
           "decided_at": "2026-11-01T01:00:05Z"
         }
       ]

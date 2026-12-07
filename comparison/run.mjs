@@ -219,21 +219,28 @@ function withMutatedFile(source, transform, fn) {
     return fn(path);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
+// Removes every rule body for one deny message: `... if {` blocks up to their
+// closing brace at column 0, or a one-line `... if expr`.
 const removeRegoRule = (ruleId) => (text) => text.replace(
-  new RegExp(`deny contains "${ruleId}"[^\\n]*(\\{[\\s\\S]*?\\n\\}|[^\\n]*)\\n`, "g"), "");
+  new RegExp(`deny contains "${ruleId}" if (\\{\\n[\\s\\S]*?\\n\\}|[^\\n]*)\\n`, "g"), "");
 const removeCedarPolicy = (policyId) => (text) => text.replace(
   new RegExp(`@id\\("${policyId}"\\)[\\s\\S]*?\\};\\n`), "");
 const removeCedarLine = (line) => (text) => text.replace(`${line}\n`, "");
+const replaceCedarText = (from, to) => (text) => text.replace(from, to);
 
 function engineMutations(engine, evaluate, specs) {
   return specs.map(({ rule, removed, transform, policy, case_id }) => {
     const c = cases.find((x) => x.id === case_id);
     const baseline = evaluate(c.input, policy);
     const mutated = withMutatedFile(policy, transform, (path) => evaluate(c.input, path));
+    // A mutant that no longer compiles or validates denies by failing closed;
+    // that is not a surviving rule, so it is reported as an invalid mutant.
+    const valid = mutated.native_decision !== "error" && mutated.native_decision !== "undefined";
     return {
       engine, rule, removed, case_id, expected: c.expected.decision,
-      baseline: baseline.decision, mutated: mutated.decision,
-      flipped: baseline.decision === c.expected.decision && mutated.decision !== c.expected.decision,
+      baseline: baseline.decision, mutated: mutated.decision, mutated_native: mutated.native_decision,
+      flipped: valid && baseline.decision === c.expected.decision && mutated.decision !== c.expected.decision,
+      ...(valid ? {} : { status: "invalid-mutant" }),
     };
   });
 }
@@ -267,7 +274,11 @@ async function opaServerQuery(opa, inputs) {
 async function restartReplay(opa, cedar, threads) {
   const c = cases.find((x) => x.id === "p1-owner-valid");
   const after = JSON.parse(JSON.stringify(c.input));
+  // The committed close, as the store would hold it: the next id and the
+  // window's binding fields.
   after.history.push({
+    id: after.history.length + 1, familiar_id: c.input.resource.familiar_id, ward_hash: c.input.resource.ward_hash,
+    files_touched: c.input.resource.files_touched, channel: c.input.resource.channel,
     event_type: "proposal_outcome_unresolved", proposal_id: c.input.resource.proposal_id,
     decision: "recovery_unresolved", approver: c.input.principal,
     detail: { reason: "recovery_unresolved", replay_hash_matched: null, rationale: c.input.rationale,
@@ -318,6 +329,25 @@ const ENFORCEMENT = {
   default: "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
 };
 
+// The rule an engine itself names for a denial. A Cedar deny with no
+// determining forbid is a default deny (no satisfied permit) and names no
+// rule; a native error names none either. Neither counts as rule agreement.
+const CEDAR_RULES = {
+  "forbid-existing-terminal": "H2", "forbid-apply-evidence": "H2", "forbid-opening-count": "H1",
+  "forbid-submission-count": "H5", "forbid-intent-count": "H6", "forbid-window-live": "H4",
+  "forbid-intent-contradiction": "H6", "forbid-binding-mismatch": "R4",
+};
+function namedRules(engine, verdict) {
+  if (verdict.decision === "permit") return [];
+  if (engine === "opa") return [...new Set(verdict.diagnostics.map((d) => d.split(":")[0]))].sort();
+  if (engine === "cedar") {
+    return verdict.native_decision === "error" ? []
+      : [...new Set(verdict.diagnostics.map((id) => CEDAR_RULES[id]).filter(Boolean))].sort();
+  }
+  const rule = verdict.native?.validator?.rule;
+  return rule && rule !== "adapter" ? [rule] : [];
+}
+
 // ------------------------------------------------------------------ main --
 async function main() {
   // Checked before this run rewrites its own outputs; results/ is excluded.
@@ -349,10 +379,13 @@ async function main() {
       const evidence = `comparison/results/raw/${engine}/${c.id}.json`;
       if (verdict === null) { row.engines[engine] = { status: "pending", evidence: null }; continue; }
       writeJson(join(REPO, evidence), { id: c.id, input_sha256: sha256(JSON.stringify(c.input)), native: verdict.native });
+      const rules = namedRules(engine, verdict);
       row.engines[engine] = {
         native_decision: verdict.native_decision, diagnostics: verdict.diagnostics, decision: verdict.decision,
-        match: verdict.decision === c.expected.decision, evidence,
+        match: verdict.decision === c.expected.decision, rules,
+        rule_match: c.expected.decision === "deny" && rules.includes(c.expected.rule), evidence,
       };
+      if (engine === "threads") row.engines[engine].store_stage = verdict.native?.store?.stage ?? null;
     }
     row.enforcement_owner = ENFORCEMENT[c.expected.rule] ?? ENFORCEMENT.default;
     rows.push(row);
@@ -362,10 +395,16 @@ async function main() {
     ...engineMutations("opa", (input, policy) => evalOpa(opa, input, policy), [
       { rule: "H7", removed: 'deny contains "H7:not_owner"', transform: removeRegoRule("H7:not_owner"), policy: OPA_POLICY, case_id: "p1-non-owner" },
       { rule: "H2", removed: 'deny contains "H2:existing_terminal"', transform: removeRegoRule("H2:existing_terminal"), policy: OPA_POLICY, case_id: "p4-existing-revalidation-failed" },
+      { rule: "H2", removed: 'deny contains "H2:apply_evidence"', transform: removeRegoRule("H2:apply_evidence"), policy: OPA_POLICY, case_id: "p4-apply-audit-no-terminal" },
+      { rule: "H5", removed: 'deny contains "H5:submission_unbound"', transform: removeRegoRule("H5:submission_unbound"), policy: OPA_POLICY, case_id: "p4-receipt-after-opening" },
+      { rule: "H8", removed: 'deny contains "H8:receipt_after_marker"', transform: removeRegoRule("H8:receipt_after_marker"), policy: OPA_POLICY, case_id: "p3-post-marker-ineligible" },
     ]),
     ...engineMutations("cedar", (input, policy) => evalCedar(cedar, input, policy), [
       { rule: "H7", removed: "permit: principal == resource.owner", transform: removeCedarLine("  principal == resource.owner &&"), policy: CEDAR_POLICY, case_id: "p1-non-owner" },
       { rule: "H2", removed: 'policy @id("forbid-existing-terminal")', transform: removeCedarPolicy("forbid-existing-terminal"), policy: CEDAR_POLICY, case_id: "p4-existing-revalidation-failed" },
+      { rule: "H2", removed: 'policy @id("forbid-apply-evidence")', transform: removeCedarPolicy("forbid-apply-evidence"), policy: CEDAR_POLICY, case_id: "p4-apply-audit-no-terminal" },
+      { rule: "H5", removed: "permit: submission.row.id < opening.row.id", transform: removeCedarLine("  resource.submission.row.id < resource.opening.row.id &&"), policy: CEDAR_POLICY, case_id: "p4-receipt-after-opening" },
+      { rule: "H8", removed: "permit: submission.row.id <= store_marker_audit_id", transform: replaceCedarText("      resource.submission.row.id <= context.attestation.store_marker_audit_id)", "      true)"), policy: CEDAR_POLICY, case_id: "p3-post-marker-ineligible" },
     ]),
   ];
   const threadsMutator = join(HERE, "threads", "mutate.mjs");
@@ -390,7 +429,18 @@ async function main() {
       native_errors: evaluated.filter((r) => /error|undefined|missing/.test(r.engines[engine].native_decision)).map((r) => r.id),
       pending: cases.length - evaluated.length,
     };
+    const denials = evaluated.filter((r) => r.expected.decision === "deny");
+    summary[engine].rule_agreement = {
+      expected_denials: denials.length,
+      named_expected_rule: denials.filter((r) => r.engines[engine].rule_match).length,
+      named_other_rule: denials.filter((r) => !r.engines[engine].rule_match && r.engines[engine].rules.length > 0)
+        .map((r) => `${r.id}:${r.engines[engine].rules.join("+")}`),
+      named_no_rule: denials.filter((r) => r.engines[engine].rules.length === 0).map((r) => r.id),
+    };
   }
+  // Threads store path: a refusal while seeding means the store rejected the
+  // supplied history itself, before the candidate close was offered.
+  summary.threads.store_seed_refusals = rows.filter((r) => r.engines.threads.store_stage === "seed").map((r) => r.id);
   const untested = [
     "exactly-once persistence for OPA and Cedar: requires host integration; untested",
     "owner authentication: fixture-supplied identity in every engine (Coven owns authentication)",
@@ -427,7 +477,8 @@ async function main() {
   //    (single-layer Threads mutants are expected NOT to flip: defense in depth).
   // 3: complete otherwise, but something is pending (never reported as green).
   const unexpected = engines.some((e) => summary[e].mismatched.length > 0) ||
-    mutations.some((m) => m.status !== "pending" && m.flipped !== (m.expect_flip ?? true));
+    mutations.some((m) => m.status === "invalid-mutant" ||
+      (m.status !== "pending" && m.flipped !== (m.expect_flip ?? true)));
   const incomplete = engines.some((e) => summary[e].pending > 0) ||
     mutations.some((m) => m.status === "pending") || typeof replay.threads === "string";
   if (incomplete && !unexpected) log("INCOMPLETE: pending items are listed in results/matrix.md");
@@ -436,7 +487,7 @@ async function main() {
 
 function renderMatrix({ header, summary, controls, rows, mutations, replay, untested }) {
   const cell = (e) => e.status === "pending" ? "pending"
-    : `${e.match ? "✓" : "✗"} ${e.decision} (${e.native_decision})`;
+    : `${e.match ? "✓" : "✗"} ${e.decision} (${e.native_decision})${e.rules?.length ? ` [${e.rules.join(", ")}]` : ""}`;
   const lines = [
     "# Owner-attested close: engine comparison matrix", "",
     `Generated by \`node comparison/run.mjs\` from inputs at Threads \`${header.threads_commit}\`` +
@@ -449,6 +500,18 @@ function renderMatrix({ header, summary, controls, rows, mutations, replay, unte
       const s = summary[e];
       return `| ${e} | ${s.matched}/${s.total} | ${s.mismatched.length ? s.mismatched.join(", ") : "0"} | ${s.native_errors.length}/${s.evaluated} | ${s.pending} |`;
     }), "",
+    "## Rule-level agreement", "",
+    "Of the cases whose expected outcome is deny, how many denials name the expected rule. Decision agreement " +
+      "above is the verdict; this is the reason. A Cedar default deny (no permit satisfied) names no rule, and " +
+      "the Threads validator stops at its first failing rule, so a different named rule is not a wrong verdict.", "",
+    "| Engine | Named the expected rule | Named another rule | Named no rule |", "| --- | --- | --- | --- |",
+    ...["threads", "opa", "cedar"].map((e) => {
+      const a = summary[e].rule_agreement;
+      return `| ${e} | ${a.named_expected_rule}/${a.expected_denials} | ${a.named_other_rule.length}/${a.expected_denials} | ${a.named_no_rule.length}/${a.expected_denials} |`;
+    }), "",
+    `Threads store refused the supplied history while seeding (before the close was offered): ` +
+      `${summary.threads.store_seed_refusals.length}/${summary.threads.total}` +
+      (summary.threads.store_seed_refusals.length ? ` (${summary.threads.store_seed_refusals.map((id) => `\`${id}\``).join(", ")})` : "") + ".", "",
     `Own controls: OPA ${controls.opa.passed}/${controls.opa.total} (\`${controls.opa.evidence}\`); ` +
       `Cedar ${controls.cedar.passed}/${controls.cedar.total} incl. \`cedar validate\` (\`${controls.cedar.evidence}\`).`, "",
     "## Cases", "",

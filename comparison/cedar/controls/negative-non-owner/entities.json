@@ -30,20 +30,50 @@
       },
       "opening_count": 1,
       "terminal_count": 0,
+      "apply_audit_count": 0,
       "submission_count": 1,
-      "intent_row_present": true,
-      "opening_evidence_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "deadline": {
-        "__extn": {
-          "fn": "datetime",
-          "arg": "2026-11-01T01:00:00Z"
+      "intent_count": 1,
+      "opening": {
+        "row": {
+          "id": 2,
+          "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "evidence_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "deadline": {
+          "__extn": {
+            "fn": "datetime",
+            "arg": "2026-11-01T01:00:00Z"
+          }
+        },
+        "submitted_at": {
+          "__extn": {
+            "fn": "datetime",
+            "arg": "2026-11-01T00:00:00Z"
+          }
         }
       },
-      "submission_staged_at": {
-        "__extn": {
-          "fn": "datetime",
-          "arg": "2026-11-01T00:00:00Z"
+      "submission": {
+        "row": {
+          "id": 1,
+          "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "submitted_at": {
+          "__extn": {
+            "fn": "datetime",
+            "arg": "2026-11-01T00:00:00Z"
+          }
         }
+      },
+      "intent": {
+        "row": {
+          "id": 3,
+          "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]",
+          "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "event_type": "validation_verdict",
+        "detail_is_object": true
       }
     },
     "parents": []

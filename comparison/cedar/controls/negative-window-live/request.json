@@ -10,6 +10,8 @@
       }
     },
     "rationale_nonblank": true,
+    "close_window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]",
+    "close_ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
     "attestation_present": true,
     "attestation": {
       "proposal_id": "00000000-0000-4000-8000-000000000001",
@@ -29,12 +31,6 @@
         "__extn": {
           "fn": "datetime",
           "arg": "2026-11-01T00:00:00Z"
-        }
-      },
-      "store_marker_at": {
-        "__extn": {
-          "fn": "datetime",
-          "arg": "2026-10-15T00:00:00Z"
         }
       },
       "evidence_sha256_lower_hex64": true

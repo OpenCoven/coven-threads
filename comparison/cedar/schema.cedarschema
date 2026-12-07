@@ -1,22 +1,47 @@
 // Cedar schema for the owner-attested recovery_unresolved close comparison.
 //
 // Attributes marked ADAPTER are not facts Cedar can derive: Cedar has no
-// iteration, counting or regular expressions, so comparison/cedar/adapter.mjs
-// aggregates the history snapshot and checks string formats before the
-// request reaches Cedar. Everything else is passed through unchanged.
+// iteration, counting, ordered lists, null or regular expressions, so
+// comparison/cedar/adapter.mjs aggregates the history snapshot, encodes each
+// row's window binding as text and checks string formats before the request
+// reaches Cedar. Every comparison between those values is made by the policy.
 
 entity Principal;
+
+// One history row's binding: its committed id, the window fields Coven writes
+// from one staged envelope, and its ward hash.
+type Binding = {
+  "id": Long,
+  "window": String,                     // ADAPTER: JSON text of [familiar_id, files_touched, channel]
+  "ward_hash": String,
+};
 
 entity Window = {
   "proposal_id": String,
   "owner": Principal,                   // fixture: declared-verified familiar owner
   "opening_count": Long,                // ADAPTER: count of proposal_window_opened rows
   "terminal_count": Long,               // ADAPTER: count of terminal rows, any type
+  "apply_audit_count": Long,            // ADAPTER: count of apply_audit rows
   "submission_count": Long,             // ADAPTER: count of proposal_submitted rows
-  "intent_row_present": Bool,           // ADAPTER: any validation_verdict/proposal-apply-intent row
-  "opening_evidence_hash"?: String,     // ADAPTER: present only when exactly one opening
-  "deadline"?: datetime,                // ADAPTER: present only when exactly one opening
-  "submission_staged_at"?: datetime,    // ADAPTER: present only when exactly one submission
+  "intent_count": Long,                 // ADAPTER: count of proposal-apply-intent rows, any event type
+  // ADAPTER: present only when exactly one opening.
+  "opening"?: {
+    "row": Binding,
+    "evidence_hash": String,
+    "deadline": datetime,
+    "submitted_at": datetime,
+  },
+  // ADAPTER: present only when exactly one submission.
+  "submission"?: {
+    "row": Binding,
+    "submitted_at": datetime,
+  },
+  // ADAPTER: present only when exactly one intent row.
+  "intent"?: {
+    "row": Binding,
+    "event_type": String,
+    "detail_is_object": Bool,           // ADAPTER: JSON-object check (Cedar has no JSON)
+  },
 };
 
 type Attestation = {
@@ -30,7 +55,7 @@ type Attestation = {
   "apply_intent_present": Bool,
   "applying_sidecar_retained": Bool,
   "staged_at": datetime,
-  "store_marker_at"?: datetime,
+  "store_marker_audit_id"?: Long,
 };
 
 action "close_unresolved" appliesTo {
@@ -39,6 +64,8 @@ action "close_unresolved" appliesTo {
   context: {
     "trusted_now": datetime,
     "rationale_nonblank": Bool,         // ADAPTER: trim check (Cedar has no trim)
+    "close_window": String,             // ADAPTER: JSON text of the close row's window fields
+    "close_ward_hash": String,
     "attestation_present": Bool,
     "attestation"?: Attestation,
   },

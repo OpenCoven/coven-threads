@@ -1,6 +1,6 @@
 # Owner-attested recovery_unresolved close, as Rego (OPA 1.x syntax).
 #
-# Mirrors rules R1-R6 and H1-H7 of
+# Mirrors rules R1-R6 and H1-H8 of
 # docs/reviews/2026-12-06-owner-attested-close.md over the shared comparison
 # input (comparison/corpus/cases.json). R1 (event/reason/decision tags) and R2
 # (no replay result) are fixed by the action "close_unresolved" and are checked
@@ -31,7 +31,19 @@ submissions := [r | some r in own; r.event_type == "proposal_submitted"]
 
 terminals := [r | some r in own; r.event_type in terminal_types]
 
-intent_rows := [r | some r in own; r.event_type == "validation_verdict"; r.decision == "proposal-apply-intent"]
+# H6 counts every proposal-apply-intent row, whatever its event type.
+intent_rows := [r | some r in own; r.decision == "proposal-apply-intent"]
+
+apply_audits := [r | some r in own; r.event_type == "apply_audit"]
+
+# The fields Coven writes from one staged envelope. The ward hash is compared
+# separately because the intent row is not bound by it.
+window(r) := [object.get(r, "familiar_id", null), object.get(r, "files_touched", null), object.get(r, "channel", null)]
+
+bound(r, o) if {
+	window(r) == window(o)
+	object.get(r, "ward_hash", null) == object.get(o, "ward_hash", null)
+}
 
 hex64(s) if {
 	is_string(s)
@@ -57,8 +69,13 @@ deny contains "R3:approver_empty" if {
 
 deny contains "R3:approver_empty" if {
 	is_string(input.principal)
-	trim_space(input.principal) == ""
+	blank(input.principal)
 }
+
+# Blank means ASCII whitespace only (space, tab, LF, FF, CR), as in the
+# validator and the store. trim_space would also strip Unicode spaces such as
+# U+00A0: recorded as an idiom mismatch in comparison/README.md.
+blank(s) if trim(s, " \t\n\f\r") == ""
 
 deny contains "R3:approver_mismatch" if {
 	is_object(att)
@@ -88,7 +105,7 @@ deny contains "R5:rationale_empty" if not is_string(input.rationale)
 
 deny contains "R5:rationale_empty" if {
 	is_string(input.rationale)
-	trim_space(input.rationale) == ""
+	blank(input.rationale)
 }
 
 # --- R6 eligibility matches the facts ---------------------------------------
@@ -109,15 +126,18 @@ deny contains "R6:interrupted_apply_without_facts" if {
 	attested("applying_sidecar_retained") != true
 }
 
-deny contains "R6:pre_marker_not_before_marker" if {
+deny contains "R6:pre_marker_without_marker" if {
 	attested("eligibility") == "pre_marker_history"
-	not staged_before_marker
+	not marker_valid
 }
 
-staged_before_marker if {
-	is_time(attested("store_marker_at"))
-	is_time(attested("staged_at"))
-	time.parse_rfc3339_ns(attested("store_marker_at")) > time.parse_rfc3339_ns(attested("staged_at"))
+# Coven's durability marker is MAX(ward_audit.id) at first open: a
+# non-negative integer audit id, never a time.
+marker_valid if {
+	marker := attested("store_marker_audit_id")
+	is_number(marker)
+	marker >= 0
+	round(marker) == marker
 }
 
 # --- H1 exactly one opening -------------------------------------------------
@@ -126,11 +146,21 @@ deny contains "H1:opening_count" if count(openings) != 1
 # --- H2 no existing terminal of any kind ------------------------------------
 deny contains "H2:existing_terminal" if count(terminals) > 0
 
+# Coven writes apply_audit together with proposal_approved, so an apply_audit
+# row without a terminal is corruption or proof of a write.
+deny contains "H2:apply_evidence" if count(apply_audits) > 0
+
 # --- H3 attestation bound to this window -----------------------------------
 deny contains "H3:opening_mismatch" if {
 	is_object(att)
 	count(openings) == 1
 	openings[0].detail.evidence_replay_hash_hex != attested("opening_evidence_replay_hash")
+}
+
+# The close row carries the opening's familiar, ward hash, surfaces and channel.
+deny contains "H3:close_unbound" if {
+	count(openings) == 1
+	not bound(input.resource, openings[0])
 }
 
 # --- H4 trusted time not before the deadline --------------------------------
@@ -157,6 +187,21 @@ deny contains "H5:staged_at_mismatch" if {
 	not same_instant(submissions[0].submitted_at, attested("staged_at"))
 }
 
+# The receipt is committed before the opening and bound to it.
+deny contains "H5:submission_unbound" if {
+	count(openings) == 1
+	count(submissions) == 1
+	not submission_bound
+}
+
+submission_bound if {
+	s := submissions[0]
+	o := openings[0]
+	s.id < o.id
+	bound(s, o)
+	same_instant(o.submitted_at, s.submitted_at)
+}
+
 same_instant(a, b) if {
 	is_time(a)
 	is_time(b)
@@ -176,5 +221,31 @@ deny contains "H6:intent_contradiction" if {
 	count(intent_rows) > 0
 }
 
+deny contains "H6:intent_count" if count(intent_rows) > 1
+
+# A single intent row is a validation_verdict committed after the opening,
+# bound to the window, with a JSON-object detail.
+deny contains "H6:intent_malformed" if {
+	count(intent_rows) == 1
+	not intent_well_formed
+}
+
+intent_well_formed if {
+	i := intent_rows[0]
+	count(openings) == 1
+	i.event_type == "validation_verdict"
+	i.id > openings[0].id
+	window(i) == window(openings[0])
+	is_object(i.detail)
+}
+
 # --- H7 principal is the authenticated familiar owner -----------------------
 deny contains "H7:not_owner" if input.principal != input.familiar_owner
+
+# --- H8 pre-marker eligibility follows the committed receipt id -------------
+deny contains "H8:receipt_after_marker" if {
+	attested("eligibility") == "pre_marker_history"
+	marker_valid
+	count(submissions) == 1
+	submissions[0].id > attested("store_marker_audit_id")
+}

@@ -18,7 +18,10 @@ const VALIDATOR = {
   H7: ["return Err(Refusal::NonOwner);", "let _ = (); // mutation: H7 removed"],
   H2: ["return Err(Refusal::ExistingTerminal);", "let _ = (); // mutation: H2 removed"],
   H6: ["return Err(Refusal::ContradictoryIntent);", "let _ = (); // mutation: H6 removed"],
+  H2A: ["return Err(Refusal::ApplyEvidence);", "let _ = (); // mutation: H2 apply evidence removed"],
+  H8: ["return Err(Refusal::ReceiptAfterMarker);", "let _ = (); // mutation: H8 removed"],
 };
+const OWNER_TRIGGER = "ward_audit_require_owner_attested_close_insert";
 
 export const MUTANTS = [
   { rule: "H7", layer: "validator", case_id: "p1-non-owner", validator: "H7", drop: [], expect_flip: true },
@@ -28,7 +31,16 @@ export const MUTANTS = [
   { rule: "H2", layer: "validator and store", case_id: "p4-existing-revalidation-failed", validator: "H2",
     drop: ["ward_audit_require_single_terminal_insert"], expect_flip: true },
   { rule: "H6", layer: "validator and store", case_id: "p4-intent-claimed-no-row", validator: "H6",
-    drop: ["ward_audit_require_owner_attested_close_insert"], expect_flip: true },
+    drop: [OWNER_TRIGGER], expect_flip: true },
+  // Review I2 and I1 rules: each is enforced by the validator and the owner
+  // trigger, so only removing both layers may flip the case.
+  { rule: "H2", layer: "apply evidence, validator only", case_id: "p4-apply-audit-no-terminal", validator: "H2A",
+    drop: [], expect_flip: false },
+  { rule: "H2", layer: "apply evidence, validator and store", case_id: "p4-apply-audit-no-terminal", validator: "H2A",
+    drop: [OWNER_TRIGGER], expect_flip: true },
+  { rule: "H8", layer: "validator only", case_id: "p3-post-marker-ineligible", validator: "H8", drop: [], expect_flip: false },
+  { rule: "H8", layer: "validator and store", case_id: "p3-post-marker-ineligible", validator: "H8",
+    drop: [OWNER_TRIGGER], expect_flip: true },
 ];
 
 function run(command, args, options = {}) {
@@ -73,7 +85,7 @@ export async function runThreadsMutations({ repo, cases, threads, evalThreadsBat
       }
       const mutated = threadsVerdict(evalThreadsBatch({ ...threads, bin }, [c], env).get(c.id));
       const flipped = mutated.decision !== c.expected.decision;
-      const name = `mutation-${mutant.rule}-${mutant.layer.replaceAll(" ", "-")}.json`;
+      const name = `mutation-${mutant.rule}-${mutant.layer.replaceAll(",", "").replaceAll(" ", "-")}.json`;
       writeFileSync(join(raw, name), JSON.stringify({ mutant, baseline: baseline.native, mutated: mutated.native }, null, 2) + "\n");
       results.push({
         rule: mutant.rule, layer: mutant.layer, case_id: c.id, expected: c.expected.decision,
