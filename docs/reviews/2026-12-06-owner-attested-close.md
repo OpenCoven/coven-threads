@@ -341,7 +341,12 @@ Revision 1 (37 cases, `e5a542a`) tested the pre-review contract.
 - The store does not reject unknown attestation fields or duplicate JSON
   keys. The Rust validator does, through `deny_unknown_fields`. The store
   refuses a missing `replay_hash_matched`, which serde would default; that
-  direction is stricter, not looser.
+  direction is stricter, not looser. Readers can also disagree on a
+  duplicate key: SQLite's `json_extract` reads the first value, but
+  `JSON.parse` (used by `scripts/lib/daemon-window-terminals.mjs`) reads the
+  last. In a row the store accepted, they can see different
+  `attestation.owner_principal` values. The `approver` column stays the
+  authoritative attribution.
 - **"Never automatic" rests on Coven (§3.3).** Threads cannot tell an owner
   from a daemon that fills the owner fields in. Val decides whether to accept
   this residual. Its end-to-end proof is the Coven owner command.
