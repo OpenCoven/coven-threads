@@ -1,0 +1,42 @@
+{
+  "mutant": {
+    "rule": "H6",
+    "layer": "validator only",
+    "case_id": "p4-intent-claimed-no-row",
+    "validator": "H6",
+    "drop": [],
+    "expect_flip": false
+  },
+  "baseline": {
+    "id": "p4-intent-claimed-no-row",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H6: ContradictoryIntent",
+      "rule": "H6"
+    },
+    "engine": "coven-threads-core",
+    "version": "0.3.0"
+  },
+  "mutated": {
+    "id": "p4-intent-claimed-no-row",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "permit",
+      "diagnostic": null,
+      "rule": null
+    },
+    "engine": "coven-threads-core",
+    "version": "0.3.0"
+  }
+}
