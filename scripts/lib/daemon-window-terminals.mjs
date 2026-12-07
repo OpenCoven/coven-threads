@@ -51,7 +51,7 @@ export function qualifyTerminalCaptures(root) {
       // cannot be an owner-attested close at all.
       if(close.reason === "recovery_unresolved") {
         const attestation=close.attestation, approver=closes[0].approver;
-        if(!attestation || typeof attestation !== "object" || Array.isArray(attestation) || attestation.method !== "owner_command" || typeof approver !== "string" || !approver.trim() || attestation.owner_principal !== approver) refuse("recovery_unresolved close without an owner attestation");
+        if(!attestation || typeof attestation !== "object" || Array.isArray(attestation) || attestation.method !== "owner_command" || typeof approver !== "string" || /^[ \t\n\f\r]*$/.test(approver) || attestation.owner_principal !== approver) refuse("recovery_unresolved close without an owner attestation");
       }
     }
     if(rows.some(row=>row.event_type === "proposal_window_opened" && !ids.has(row.proposal_id))) refuse("census omits an opened window");

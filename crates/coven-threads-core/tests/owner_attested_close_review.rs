@@ -286,6 +286,25 @@ fn interrupted_apply_does_not_need_a_marker() {
     both_accept(&interrupted(), &with_marker);
 }
 
+/// Review 2 (m4): a marker, when present, is a non-negative audit id under
+/// either eligibility. The store refused a negative marker for
+/// `interrupted_apply` while the validator accepted it.
+#[test]
+fn a_negative_marker_is_refused_under_either_eligibility() {
+    let negative = close(&close_detail(attestation(
+        "interrupted_apply",
+        true,
+        false,
+        json!(-1),
+    )));
+    both_refuse(
+        &interrupted(),
+        &negative,
+        "R6",
+        "negative marker, interrupted_apply",
+    );
+}
+
 // ---------------------------------------------------------------------------
 // I2: contradictory histories stay integrity incidents
 // ---------------------------------------------------------------------------

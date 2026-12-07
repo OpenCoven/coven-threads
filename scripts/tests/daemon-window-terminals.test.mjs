@@ -68,13 +68,15 @@ test("an owner-attested recovery_unresolved close counts as the window's one typ
   const f=withUnresolved(t),p=qualifyTerminalCaptures(f.root);
   assert.equal(p.qualified,true);assert.equal(p.windows,3);assert.equal(p.captures,2);
 });
-for(const kind of ["unresolved-on-rejected","unresolved-with-replay","unresolved-plus-rejected","unresolved-unattested","unresolved-no-approver","unresolved-approver-mismatch","unresolved-not-owner-command"]) test(`canonical terminal rule refuses ${kind}`,t=>{
+for(const kind of ["unresolved-on-rejected","unresolved-with-replay","unresolved-plus-rejected","unresolved-unattested","unresolved-no-approver","unresolved-blank-approver","unresolved-approver-mismatch","unresolved-not-owner-command"]) test(`canonical terminal rule refuses ${kind}`,t=>{
   const f=withUnresolved(t);
   if(kind === "unresolved-on-rejected") f.rows[1].event_type="proposal_rejected";
   if(kind === "unresolved-with-replay") f.rows[1].detail=JSON.stringify({reason:"recovery_unresolved",replay_hash_matched:false,rationale:"x"});
   const detail=()=>JSON.parse(f.rows[1].detail);
   if(kind === "unresolved-unattested") {const d=detail();d.attestation={};f.rows[1].detail=JSON.stringify(d);}
   if(kind === "unresolved-no-approver") delete f.rows[1].approver;
+  // Blank is ASCII whitespace only, as in the contract (review M1).
+  if(kind === "unresolved-blank-approver") {f.rows[1].approver=" \t";const d=detail();d.attestation.owner_principal=" \t";f.rows[1].detail=JSON.stringify(d);}
   if(kind === "unresolved-approver-mismatch") f.rows[1].approver="owner:other";
   if(kind === "unresolved-not-owner-command") {const d=detail();d.attestation.method="automatic";f.rows[1].detail=JSON.stringify(d);}
   if(kind === "unresolved-plus-rejected") f.rows.push({id:3,event_type:"proposal_rejected",proposal_id:"synthetic-three",detail:JSON.stringify({reason:"revalidation_failed",replay_hash_matched:false,rationale:null})});

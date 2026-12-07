@@ -485,9 +485,11 @@ pub enum WindowCloseReason {
     /// An authenticated owner attested that the window's outcome cannot be
     /// determined (an interrupted apply, or a history staged before the Coven
     /// #1305 store marker). The window is closed, the outcome is unknown, and
-    /// consumers must treat the target as possibly written. Only an owner
-    /// command may record it; automatic recovery never does (#144, Val's
-    /// 2026-11-30 decision 4.2, option B).
+    /// consumers must treat the target as possibly written. Only Coven's
+    /// owner command may record it, and automatic recovery must never do so.
+    /// That is Coven's guarantee: Threads cannot tell the owner from a daemon
+    /// that fills the owner fields in (#144, Val's 2026-11-30 decision 4.2,
+    /// option B).
     RecoveryUnresolved,
 }
 

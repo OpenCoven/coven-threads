@@ -823,7 +823,13 @@ fn validate_owner_attested_close_record(
     if is_blank(&detail.rationale) {
         return Err("R5: recovery_unresolved requires a non-empty owner rationale".into());
     }
-    // R6
+    // R6. A marker, when present, is an audit id under either eligibility.
+    if attestation
+        .store_marker_audit_id
+        .is_some_and(|marker| marker < 0)
+    {
+        return Err("R6: the store durability marker's audit id must not be negative".into());
+    }
     match attestation.eligibility {
         UnresolvedEligibility::InterruptedApply => {
             if !attestation.apply_intent_present && !attestation.applying_sidecar_retained {
@@ -835,10 +841,7 @@ fn validate_owner_attested_close_record(
         }
         UnresolvedEligibility::PreMarkerHistory => {
             // The receipt's position against the marker is history rule H8.
-            if attestation
-                .store_marker_audit_id
-                .is_none_or(|marker| marker < 0)
-            {
+            if attestation.store_marker_audit_id.is_none() {
                 return Err(
                     "R6: pre_marker_history requires the store durability marker's audit id".into(),
                 );
