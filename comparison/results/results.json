@@ -2487,7 +2487,7 @@
     },
     "node": "v24.22.0",
     "platform": "darwin-arm64",
-    "threads_commit": "07f1f350efc2fb767211bf34c8d0aec93ab7bcb5",
+    "threads_commit": "d4a5818b0f138c07c7140a2a75036b1df7babf4b",
     "threads_tree_dirty": false
   },
   "mutations": [
