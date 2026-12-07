@@ -12,8 +12,8 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R: interrupted_apply requires an apply intent or a retained applying sidecar",
-      "rule": "R"
+      "diagnostic": "R6: interrupted_apply requires an apply intent or a retained applying sidecar",
+      "rule": "R6"
     },
     "version": "0.3.0"
   }

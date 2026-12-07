@@ -1,18 +1,18 @@
-<repo>/comparison/opa/policy_test.rego:31:
-data.threads.owner_attested_close_test.test_negative_non_owner: PASS (8.649917ms)
-<repo>/comparison/opa/policy_test.rego:36:
-data.threads.owner_attested_close_test.test_negative_attestation_absent: PASS (9.238584ms)
-<repo>/comparison/opa/policy_test.rego:46:
-data.threads.owner_attested_close_test.test_negative_window_live: PASS (17.188791ms)
 <repo>/comparison/opa/policy_test.rego:23:
-data.threads.owner_attested_close_test.test_positive_owner_attested_interrupted_apply: PASS (17.384083ms)
+data.threads.owner_attested_close_test.test_positive_owner_attested_interrupted_apply: PASS
 <repo>/comparison/opa/policy_test.rego:27:
-data.threads.owner_attested_close_test.test_positive_decision_has_no_denials: PASS (18.192875ms)
-<repo>/comparison/opa/policy_test.rego:51:
-data.threads.owner_attested_close_test.test_negative_trusted_time_unparseable_is_deny_not_undefined: PASS (17.703875ms)
-<repo>/comparison/opa/policy_test.rego:57:
-data.threads.owner_attested_close_test.test_negative_duplicate_opening: PASS (18.590667ms)
+data.threads.owner_attested_close_test.test_positive_decision_has_no_denials: PASS
+<repo>/comparison/opa/policy_test.rego:31:
+data.threads.owner_attested_close_test.test_negative_non_owner: PASS
+<repo>/comparison/opa/policy_test.rego:36:
+data.threads.owner_attested_close_test.test_negative_attestation_absent: PASS
 <repo>/comparison/opa/policy_test.rego:40:
-data.threads.owner_attested_close_test.test_negative_existing_terminal: PASS (17.995542ms)
+data.threads.owner_attested_close_test.test_negative_existing_terminal: PASS
+<repo>/comparison/opa/policy_test.rego:46:
+data.threads.owner_attested_close_test.test_negative_window_live: PASS
+<repo>/comparison/opa/policy_test.rego:51:
+data.threads.owner_attested_close_test.test_negative_trusted_time_unparseable_is_deny_not_undefined: PASS
+<repo>/comparison/opa/policy_test.rego:57:
+data.threads.owner_attested_close_test.test_negative_duplicate_opening: PASS
 --------------------------------------------------------------------------------
 PASS: 8/8

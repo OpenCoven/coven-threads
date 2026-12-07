@@ -99,7 +99,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: the approver must be the attesting owner",
+            "R3: the approver must be the attesting owner",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p1-attestation-names-other-owner.json",
@@ -139,7 +139,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: invalid owner-attested close detail: invalid type: null, expected struct OwnerAttestation at line 1 column 19",
+            "R5: invalid owner-attested close detail: invalid type: null, expected struct OwnerAttestation at line 1 column 19",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p2-attestation-absent.json",
@@ -181,7 +181,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: the attestation is bound to a different proposal",
+            "R4: the attestation is bound to a different proposal",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p2-attestation-other-proposal.json",
@@ -298,7 +298,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: pre_marker_history requires staging before the store durability marker",
+            "R6: pre_marker_history requires staging before the store durability marker",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p3-post-marker-ineligible.json",
@@ -375,7 +375,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: pre_marker_history requires staging before the store durability marker",
+            "R6: pre_marker_history requires staging before the store durability marker",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p3-pre-marker-null-marker.json",
@@ -415,7 +415,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: interrupted_apply requires an apply intent or a retained applying sidecar",
+            "R6: interrupted_apply requires an apply intent or a retained applying sidecar",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p3-interrupted-without-facts.json",
@@ -1068,7 +1068,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: invalid owner-attested close detail: missing field `evidence_sha256` at line 1 column 394",
+            "R5: invalid owner-attested close detail: missing field `evidence_sha256` at line 1 column 394",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p6-evidence-missing.json",
@@ -1108,7 +1108,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: evidence_sha256 must be 64 lower-case hex characters",
+            "R5: evidence_sha256 must be 64 lower-case hex characters",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p6-evidence-uppercase.json",
@@ -1148,7 +1148,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: evidence_sha256 must be 64 lower-case hex characters",
+            "R5: evidence_sha256 must be 64 lower-case hex characters",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p6-evidence-short.json",
@@ -1191,7 +1191,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: invalid owner-attested close detail: invalid type: string \"yes\", expected a boolean at line 1 column 44",
+            "R5: invalid owner-attested close detail: invalid type: string \"yes\", expected a boolean at line 1 column 44",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p6-intent-flag-string.json",
@@ -1273,7 +1273,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: recovery_unresolved requires a non-empty owner rationale",
+            "R5: recovery_unresolved requires a non-empty owner rationale",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p6-empty-rationale.json",
@@ -1313,7 +1313,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: invalid owner-attested close detail: unknown variant `automatic`, expected `owner_command` at line 1 column 217",
+            "R5: invalid owner-attested close detail: unknown variant `automatic`, expected `owner_command` at line 1 column 217",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p6-method-automatic.json",
@@ -1353,7 +1353,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: invalid owner-attested close detail: unknown variant `operator_override`, expected `interrupted_apply` or `pre_marker_history` at line 1 column 111",
+            "R5: invalid owner-attested close detail: unknown variant `operator_override`, expected `interrupted_apply` or `pre_marker_history` at line 1 column 111",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/p6-unknown-eligibility.json",
@@ -1377,7 +1377,7 @@
         "cedar": {
           "decision": "deny",
           "diagnostics": [
-            "× failed to parse entities from file /var/folders/5b/"
+            "× failed to parse entities from file entities.json"
           ],
           "evidence": "comparison/results/raw/cedar/p6-opening-deadline-ill-typed.json",
           "match": true,
@@ -1437,7 +1437,7 @@
         "threads": {
           "decision": "deny",
           "diagnostics": [
-            "R: invalid owner-attested close detail: invalid type: null, expected struct OwnerAttestation at line 1 column 19",
+            "R5: invalid owner-attested close detail: invalid type: null, expected struct OwnerAttestation at line 1 column 19",
             "recovery_unresolved requires a valid owner attestation for an eligible window"
           ],
           "evidence": "comparison/results/raw/threads/auto-recovery.json",
@@ -1545,7 +1545,7 @@
       "engines.lock.json": "295e0aafdec87eb39547ac1a4345cd697206be68d8f0e8da5527a72f48b941f8",
       "opa/policy.rego": "e421afa0985618314045a822082687ef9ea95390d8a41f9bab5f6c434df7fd40",
       "opa/policy_test.rego": "12e2c019ecc18ebc5036a19c7e5cae4e7119c7797e2b9c327230d9b0fc2c23f7",
-      "run.mjs": "b15946a60b96ddd8a2fdfadb8148d315eee1c1121c977d2dacce795c22b77027"
+      "run.mjs": "45aca8901b56200430931bc38d57854c84e6a645982c7bbd889e5cb1aeaaafa7"
     },
     "engines": {
       "cedar": {
@@ -1562,11 +1562,10 @@
         "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)"
       }
     },
-    "generated_at": "2026-12-07T03:20:03.127Z",
     "node": "v24.22.0",
     "platform": "darwin-arm64",
-    "threads_commit": "4143715fa73ab4ffab27a4bac604f5fd1ae7210a",
-    "threads_tree_dirty": true
+    "threads_commit": "955c2561dfebc90752a31f7db0c750f33ccb2a32",
+    "threads_tree_dirty": false
   },
   "mutations": [
     {

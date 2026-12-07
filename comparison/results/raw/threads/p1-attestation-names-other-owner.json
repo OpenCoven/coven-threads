@@ -12,8 +12,8 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R: the approver must be the attesting owner",
-      "rule": "R"
+      "diagnostic": "R3: the approver must be the attesting owner",
+      "rule": "R3"
     },
     "version": "0.3.0"
   }

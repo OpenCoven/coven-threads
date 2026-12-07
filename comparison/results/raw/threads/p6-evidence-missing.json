@@ -12,8 +12,8 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R: invalid owner-attested close detail: missing field `evidence_sha256` at line 1 column 394",
-      "rule": "R"
+      "diagnostic": "R5: invalid owner-attested close detail: missing field `evidence_sha256` at line 1 column 394",
+      "rule": "R5"
     },
     "version": "0.3.0"
   }

@@ -86,6 +86,6 @@
       }
     },
     "exit": 1,
-    "output": "× failed to parse entities from file /var/folders/5b/\n  │ njd1qhwx4h97r9lvy_wpf5lc0000gn/T/threads-cedar-eI9IBM/entities.json\n  ├─▶ error during entity deserialization\n  ╰─▶ failed to evaluate attribute `deadline` of `Window::\"00000000-0000-4000-\n      8000-000000000001\"`: type error: expected string, got long"
+    "output": "× failed to parse entities from file entities.json\n  ├─▶ error during entity deserialization\n  ╰─▶ failed to evaluate attribute `deadline` of `Window::\"00000000-0000-4000-\n      8000-000000000001\"`: type error: expected string, got long"
   }
 }

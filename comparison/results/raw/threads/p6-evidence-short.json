@@ -12,8 +12,8 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R: evidence_sha256 must be 64 lower-case hex characters",
-      "rule": "R"
+      "diagnostic": "R5: evidence_sha256 must be 64 lower-case hex characters",
+      "rule": "R5"
     },
     "version": "0.3.0"
   }

@@ -12,8 +12,8 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R: the attestation is bound to a different proposal",
-      "rule": "R"
+      "diagnostic": "R4: the attestation is bound to a different proposal",
+      "rule": "R4"
     },
     "version": "0.3.0"
   }

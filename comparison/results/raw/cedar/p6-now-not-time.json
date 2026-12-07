@@ -91,6 +91,6 @@
       }
     },
     "exit": 1,
-    "output": "× failed to parse request\n  ├─▶ failed to create a context from /var/folders/5b/\n  │   njd1qhwx4h97r9lvy_wpf5lc0000gn/T/threads-cedar-Odu8g9/request.json\n  ╰─▶ error while evaluating `datetime` extension function: invalid date\n      pattern\n  help: valid datetime strings start with `YYYY-MM-DD` and may optionally\n        include `THH:MM:SS` plus `Z`, `.SSSZ`, or an offset like `+0700`"
+    "output": "× failed to parse request\n  ├─▶ failed to create a context from request.json\n  ╰─▶ error while evaluating `datetime` extension function: invalid date\n      pattern\n  help: valid datetime strings start with `YYYY-MM-DD` and may optionally\n        include `THH:MM:SS` plus `Z`, `.SSSZ`, or an offset like `+0700`"
   }
 }

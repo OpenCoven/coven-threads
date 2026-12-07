@@ -12,8 +12,8 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R: invalid owner-attested close detail: unknown variant `operator_override`, expected `interrupted_apply` or `pre_marker_history` at line 1 column 111",
-      "rule": "R"
+      "diagnostic": "R5: invalid owner-attested close detail: unknown variant `operator_override`, expected `interrupted_apply` or `pre_marker_history` at line 1 column 111",
+      "rule": "R5"
     },
     "version": "0.3.0"
   }

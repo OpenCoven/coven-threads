@@ -12,8 +12,8 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R: invalid owner-attested close detail: invalid type: string \"yes\", expected a boolean at line 1 column 44",
-      "rule": "R"
+      "diagnostic": "R5: invalid owner-attested close detail: invalid type: string \"yes\", expected a boolean at line 1 column 44",
+      "rule": "R5"
     },
     "version": "0.3.0"
   }

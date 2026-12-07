@@ -12,8 +12,8 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R: pre_marker_history requires staging before the store durability marker",
-      "rule": "R"
+      "diagnostic": "R6: pre_marker_history requires staging before the store durability marker",
+      "rule": "R6"
     },
     "version": "0.3.0"
   }

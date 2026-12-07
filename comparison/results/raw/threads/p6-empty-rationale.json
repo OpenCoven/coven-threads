@@ -12,8 +12,8 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R: recovery_unresolved requires a non-empty owner rationale",
-      "rule": "R"
+      "diagnostic": "R5: recovery_unresolved requires a non-empty owner rationale",
+      "rule": "R5"
     },
     "version": "0.3.0"
   }

@@ -12,8 +12,8 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R: invalid owner-attested close detail: unknown variant `automatic`, expected `owner_command` at line 1 column 217",
-      "rule": "R"
+      "diagnostic": "R5: invalid owner-attested close detail: unknown variant `automatic`, expected `owner_command` at line 1 column 217",
+      "rule": "R5"
     },
     "version": "0.3.0"
   }

@@ -12,8 +12,8 @@
     },
     "validator": {
       "decision": "deny",
-      "diagnostic": "R: invalid owner-attested close detail: invalid type: null, expected struct OwnerAttestation at line 1 column 19",
-      "rule": "R"
+      "diagnostic": "R5: invalid owner-attested close detail: invalid type: null, expected struct OwnerAttestation at line 1 column 19",
+      "rule": "R5"
     },
     "version": "0.3.0"
   }
