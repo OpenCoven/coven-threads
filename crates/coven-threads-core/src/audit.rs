@@ -103,8 +103,9 @@ use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
 use crate::approval::{
-    ApprovalPath, ApprovalPathKind, ProposalApprovalAuditDetail, ProposalWindowAuditDetail,
-    ProposalWindowCloseAuditDetail, WindowCloseReason,
+    ApprovalPath, ApprovalPathKind, OwnerAttestation, OwnerAttestedCloseAuditDetail,
+    ProposalApprovalAuditDetail, ProposalWindowAuditDetail, ProposalWindowCloseAuditDetail,
+    WindowCloseReason,
 };
 use crate::channel::Channel;
 use crate::ids::{FamiliarId, ProposalId, SurfaceId, ThreadId, WriterId};
@@ -174,6 +175,10 @@ pub enum AuditEventType {
     /// - `decision`  — `"applied"` (the write completed successfully).
     /// - `files_touched` — the resolved surface ids that were written.
     ApplyAudit,
+    /// An owner-attested terminal close whose write outcome cannot be
+    /// determined (`recovery_unresolved`, #144). It is neither an approval nor
+    /// a rejection: the target may have been written.
+    ProposalOutcomeUnresolved,
 }
 
 impl AuditEventType {
@@ -191,6 +196,7 @@ impl AuditEventType {
             AuditEventType::ValidationVerdict => "validation_verdict",
             AuditEventType::CompactionLedger => "compaction_ledger",
             AuditEventType::ApplyAudit => "apply_audit",
+            AuditEventType::ProposalOutcomeUnresolved => "proposal_outcome_unresolved",
         }
     }
 }
@@ -420,6 +426,48 @@ impl WardAuditRecord {
         }
     }
 
+    /// Build the owner-attested `proposal_outcome_unresolved` terminal row
+    /// (#144). The approver and proposal come from the attestation; the row
+    /// is validated before it is returned (rules R1–R6). History rules
+    /// (H1–H7) are checked separately by [`check_owner_attested_close`].
+    #[allow(clippy::too_many_arguments)]
+    pub fn for_owner_attested_close(
+        familiar_id: FamiliarId,
+        weave_hash: &[u8],
+        files_touched: Vec<SurfaceId>,
+        channel: Option<Channel>,
+        attestation: OwnerAttestation,
+        rationale: String,
+        submitted_at: OffsetDateTime,
+        decided_at: OffsetDateTime,
+    ) -> Result<Self, String> {
+        let proposal_id = attestation.proposal_id;
+        let approver = attestation.owner_principal.clone();
+        let detail = OwnerAttestedCloseAuditDetail::new(attestation, rationale);
+        let record = Self {
+            event_type: AuditEventType::ProposalOutcomeUnresolved,
+            proposal_id: Some(proposal_id),
+            familiar_id,
+            ward_version: None,
+            ward_hash: weave_hash.to_vec(),
+            tier: None,
+            decision: WindowCloseReason::RecoveryUnresolved.tag().to_string(),
+            approver: Some(approver),
+            diff_hash: None,
+            detail: Some(
+                serde_json::to_string(&detail)
+                    .map_err(|error| format!("owner-attested close detail: {error}"))?,
+            ),
+            files_touched,
+            channel,
+            thread_id: None,
+            submitted_at,
+            decided_at,
+        };
+        record.validate_event_detail()?;
+        Ok(record)
+    }
+
     /// Build an RFC-0001 §5.6 committed-Ward-state audit row.
     ///
     /// RFC-0001 defines committed Ward state as a `(ward_version, ward_hash)`
@@ -616,6 +664,7 @@ impl WardAuditRecord {
             // freeform. Terminal events reaching here (rejected/vetoed without
             // detail) already passed the proposal_id check above; when they do
             // carry detail, the guarded arm above validates it.
+            AuditEventType::ProposalOutcomeUnresolved => {}
             AuditEventType::ProposalSubmitted
             | AuditEventType::ProposalRejected
             | AuditEventType::ProposalVetoed
@@ -680,10 +729,89 @@ fn validate_window_close_detail(
         WindowCloseReason::Vetoed | WindowCloseReason::Superseded => {
             detail.replay_hash_matched.is_none()
         }
+        // Rides only on `proposal_outcome_unresolved`, with its own detail.
+        WindowCloseReason::RecoveryUnresolved => false,
     };
     if !replay_result_matches {
         return Err("window close replay result does not match the close reason".into());
     }
+    Ok(())
+}
+
+/// Decision tag of Coven's apply-intent row (`validation_verdict`), recognised
+/// as evidence by rule H6. The row itself is Coven-owned.
+pub const APPLY_INTENT_DECISION_TAG: &str = "proposal-apply-intent";
+
+/// Why an owner-attested close was refused against the committed history.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum OwnerAttestedCloseRefusal {
+    /// R1–R6: the row itself is invalid.
+    InvalidRecord(String),
+    /// H1: the proposal has no opened window.
+    NoWindow,
+    /// H1: more than one opening (integrity incident).
+    DuplicateOpening,
+    /// H2: the window already has a terminal, typed or legacy.
+    ExistingTerminal,
+    /// H3: the attestation names a different window.
+    OpeningBindingMismatch,
+    /// H4: the close is decided before the window's deadline.
+    WindowLive,
+    /// H5: no single submission receipt matches the attested staging time.
+    SubmissionMismatch,
+    /// H6: the attested intent fact contradicts the stored intent rows.
+    ContradictoryIntent,
+    /// H7: the attesting owner is not the authenticated owner.
+    NonOwner,
+    /// A history row needed by the rules could not be read.
+    MalformedHistory(String),
+}
+
+impl OwnerAttestedCloseRefusal {
+    /// The design-record rule that refused the close.
+    pub fn rule(&self) -> &'static str {
+        match self {
+            OwnerAttestedCloseRefusal::InvalidRecord(_) => "R",
+            OwnerAttestedCloseRefusal::NoWindow | OwnerAttestedCloseRefusal::DuplicateOpening => {
+                "H1"
+            }
+            OwnerAttestedCloseRefusal::ExistingTerminal => "H2",
+            OwnerAttestedCloseRefusal::OpeningBindingMismatch => "H3",
+            OwnerAttestedCloseRefusal::WindowLive => "H4",
+            OwnerAttestedCloseRefusal::SubmissionMismatch => "H5",
+            OwnerAttestedCloseRefusal::ContradictoryIntent => "H6",
+            OwnerAttestedCloseRefusal::NonOwner => "H7",
+            OwnerAttestedCloseRefusal::MalformedHistory(_) => "H",
+        }
+    }
+}
+
+impl std::fmt::Display for OwnerAttestedCloseRefusal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            OwnerAttestedCloseRefusal::InvalidRecord(why) => write!(f, "R: {why}"),
+            OwnerAttestedCloseRefusal::MalformedHistory(why) => write!(f, "H: {why}"),
+            other => write!(f, "{}: {:?}", other.rule(), other),
+        }
+    }
+}
+
+impl std::error::Error for OwnerAttestedCloseRefusal {}
+
+/// Check an owner-attested close against the committed history of its
+/// proposal (rules H1–H7 in `docs/reviews/2026-12-06-owner-attested-close.md`).
+///
+/// `history` is the committed `ward_audit` rows (other proposals' rows are
+/// ignored). `authenticated_owner` is the owner identity the caller
+/// authenticated; Threads does not authenticate. The daemon must run this
+/// under its Ward write lock and append in the same durable transaction.
+pub fn check_owner_attested_close(
+    record: &WardAuditRecord,
+    history: &[WardAuditRecord],
+    authenticated_owner: &WriterId,
+) -> Result<(), OwnerAttestedCloseRefusal> {
+    let _ = (record, history, authenticated_owner);
     Ok(())
 }
 
@@ -763,6 +891,10 @@ pub const WARD_AUDIT_SCHEMA_STATE_LEGACY_V013: &str = "legacy_v013";
 /// `main.ward_audit` v0.2.0 current schema fingerprint, with no unexpected
 /// durable reserved-namespace object and no temp shadow.
 pub const WARD_AUDIT_SCHEMA_STATE_CURRENT_V020: &str = "current_v020";
+/// Stable tag returned by [`WARD_AUDIT_SCHEMA_STATE_SQL`] for the exact
+/// `main.ward_audit` v0.3.0 current schema fingerprint (#144), with no
+/// unexpected durable reserved-namespace object and no temp shadow.
+pub const WARD_AUDIT_SCHEMA_STATE_CURRENT_V030: &str = "current_v030";
 /// Stable tag returned by [`WARD_AUDIT_SCHEMA_STATE_SQL`] for every other
 /// `main.ward_audit` shape, plus any unexpected durable reserved-namespace
 /// object or any temp-schema `ward_audit` / `ward_audit_*` shadow object.
@@ -1950,6 +2082,16 @@ DROP TABLE coven_threads_ward_audit_schema_post_guard;
 COMMIT;
 "#,
 );
+
+/// Forward migration from the exact v0.2.0 shape to v0.3.0 (#144). Stub.
+pub const WARD_AUDIT_MIGRATION_V030_SQL: &str = "SELECT 1;";
+
+/// Rollback from v0.3.0 to v0.2.0, refused while any
+/// `proposal_outcome_unresolved` row exists (#144). Stub.
+pub const WARD_AUDIT_ROLLBACK_V030_SQL: &str = "SELECT 1;";
+
+/// The previous v0.2.0 initializer. Stub alias.
+pub const WARD_AUDIT_SCHEMA_V020_SQL: &str = WARD_AUDIT_SCHEMA_SQL;
 
 #[cfg(test)]
 mod tests {

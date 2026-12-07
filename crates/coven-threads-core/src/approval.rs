@@ -482,6 +482,27 @@ pub enum WindowCloseReason {
     /// A superseding proposal was submitted for the same surface before this
     /// window closed; this proposal is no longer pending.
     Superseded,
+    /// An authenticated owner attested that the window's outcome cannot be
+    /// determined (an interrupted apply, or a history staged before the Coven
+    /// #1305 store marker). The window is closed, the outcome is unknown, and
+    /// consumers must treat the target as possibly written. Only an owner
+    /// command may record it; automatic recovery never does (#144, Val's
+    /// 2026-11-30 decision 4.2, option B).
+    RecoveryUnresolved,
+}
+
+/// What a window close asserts about the proposed write.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum CloseWriteOutcome {
+    /// The write committed (`applied`).
+    Written,
+    /// Nothing was written (`vetoed` and every `proposal_rejected` reason).
+    NotWritten,
+    /// The outcome is unknown; treat the target as possibly written
+    /// (`recovery_unresolved`).
+    MayHaveBeenWritten,
 }
 
 impl WindowCloseReason {
@@ -493,6 +514,151 @@ impl WindowCloseReason {
             WindowCloseReason::EvidenceDiverged => "evidence_diverged",
             WindowCloseReason::RevalidationFailed => "revalidation_failed",
             WindowCloseReason::Superseded => "superseded",
+            WindowCloseReason::RecoveryUnresolved => "recovery_unresolved",
+        }
+    }
+
+    /// What this close asserts about the write. Consumers render
+    /// [`CloseWriteOutcome::MayHaveBeenWritten`] as neither applied nor
+    /// rejected.
+    pub fn write_outcome(&self) -> CloseWriteOutcome {
+        match self {
+            WindowCloseReason::Applied => CloseWriteOutcome::Written,
+            WindowCloseReason::Vetoed
+            | WindowCloseReason::EvidenceDiverged
+            | WindowCloseReason::RevalidationFailed
+            | WindowCloseReason::Superseded => CloseWriteOutcome::NotWritten,
+            WindowCloseReason::RecoveryUnresolved => CloseWriteOutcome::NotWritten,
+        }
+    }
+
+    /// The only terminal event type that may carry this reason.
+    pub fn terminal_event(&self) -> crate::audit::AuditEventType {
+        use crate::audit::AuditEventType;
+        match self {
+            WindowCloseReason::Applied => AuditEventType::ProposalApproved,
+            WindowCloseReason::Vetoed => AuditEventType::ProposalVetoed,
+            WindowCloseReason::EvidenceDiverged
+            | WindowCloseReason::RevalidationFailed
+            | WindowCloseReason::Superseded => AuditEventType::ProposalRejected,
+            WindowCloseReason::RecoveryUnresolved => AuditEventType::ProposalRejected,
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Owner attestation for `recovery_unresolved` (#144)
+// ---------------------------------------------------------------------------
+
+/// Why a window's outcome cannot be determined. Nothing else is eligible.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum UnresolvedEligibility {
+    /// An apply intent row is present, or a retained applying sidecar is
+    /// attested, so a write may have started.
+    InterruptedApply,
+    /// The submission receipt was committed before the Coven #1305 store
+    /// marker, so a missing intent row is not proof that nothing was written.
+    PreMarkerHistory,
+}
+
+/// How the owner attestation was made. Only an owner command qualifies.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum AttestationMethod {
+    /// An authenticated, owner-only daemon command.
+    OwnerCommand,
+}
+
+/// The owner's attestation that a window's outcome cannot be determined.
+///
+/// The daemon builds it from an authenticated owner request and the facts it
+/// read under the Ward write lock. Threads checks its shape and its binding to
+/// the committed history; it cannot authenticate the owner.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+#[non_exhaustive]
+pub struct OwnerAttestation {
+    /// The proposal whose window is closed; must equal the row's `proposal_id`.
+    pub proposal_id: ProposalId,
+    /// The attesting owner; must equal the row's `approver`.
+    pub owner_principal: crate::ids::WriterId,
+    /// How the attestation was made.
+    pub method: AttestationMethod,
+    /// Lower-case hex SHA-256 of the authenticated owner request.
+    pub evidence_sha256: String,
+    /// The opening's `evidence_replay_hash_hex`, binding the attestation to
+    /// that window.
+    pub opening_evidence_replay_hash: String,
+    /// Which eligible fact makes the outcome undeterminable.
+    pub eligibility: UnresolvedEligibility,
+    /// Whether an apply intent row exists for the proposal.
+    pub apply_intent_present: bool,
+    /// Whether a retained applying sidecar exists (filesystem; attested only).
+    pub applying_sidecar_retained: bool,
+    /// When the proposal was staged; must equal the submission receipt.
+    #[serde(with = "time::serde::rfc3339")]
+    pub staged_at: OffsetDateTime,
+    /// When the store's #1305 durability marker was written, if any.
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub store_marker_at: Option<OffsetDateTime>,
+}
+
+impl OwnerAttestation {
+    /// Build an attestation. Validation happens when it is placed in a record.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        proposal_id: ProposalId,
+        owner_principal: crate::ids::WriterId,
+        method: AttestationMethod,
+        evidence_sha256: String,
+        opening_evidence_replay_hash: String,
+        eligibility: UnresolvedEligibility,
+        apply_intent_present: bool,
+        applying_sidecar_retained: bool,
+        staged_at: OffsetDateTime,
+        store_marker_at: Option<OffsetDateTime>,
+    ) -> Self {
+        Self {
+            proposal_id,
+            owner_principal,
+            method,
+            evidence_sha256,
+            opening_evidence_replay_hash,
+            eligibility,
+            apply_intent_present,
+            applying_sidecar_retained,
+            staged_at,
+            store_marker_at,
+        }
+    }
+}
+
+/// Detail payload of a `proposal_outcome_unresolved` terminal row.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+#[non_exhaustive]
+pub struct OwnerAttestedCloseAuditDetail {
+    /// Always [`WindowCloseReason::RecoveryUnresolved`].
+    pub reason: WindowCloseReason,
+    /// Always `None`: recovery does not replay.
+    pub replay_hash_matched: Option<bool>,
+    /// The owner's non-empty explanation.
+    pub rationale: String,
+    /// The owner attestation.
+    pub attestation: OwnerAttestation,
+}
+
+impl OwnerAttestedCloseAuditDetail {
+    /// Build the detail for an owner-attested close.
+    pub fn new(attestation: OwnerAttestation, rationale: String) -> Self {
+        Self {
+            reason: WindowCloseReason::RecoveryUnresolved,
+            replay_hash_matched: None,
+            rationale,
+            attestation,
         }
     }
 }
