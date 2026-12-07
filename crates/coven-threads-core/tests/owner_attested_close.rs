@@ -5,11 +5,11 @@
 //! synthetic fixtures and an in-memory store.
 
 use coven_threads_core::{
-    check_owner_attested_close, AttestationMethod, AuditEventType, CloseWriteOutcome, FamiliarId,
-    OwnerAttestation, OwnerAttestedCloseAuditDetail, OwnerAttestedCloseRefusal, ProposalId,
-    SurfaceId, UnresolvedEligibility, WardAuditRecord, WindowCloseReason, WriterId,
-    WARD_AUDIT_MIGRATION_V020_SQL, WARD_AUDIT_MIGRATION_V030_SQL, WARD_AUDIT_ROLLBACK_V030_SQL,
-    WARD_AUDIT_SCHEMA_SQL, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020,
+    check_owner_attested_close, AttestationMethod, AuditEventType, CloseWriteOutcome,
+    CommittedAuditRow, FamiliarId, OwnerAttestation, OwnerAttestedCloseAuditDetail,
+    OwnerAttestedCloseRefusal, ProposalId, SurfaceId, UnresolvedEligibility, WardAuditRecord,
+    WindowCloseReason, WriterId, WARD_AUDIT_MIGRATION_V020_SQL, WARD_AUDIT_MIGRATION_V030_SQL,
+    WARD_AUDIT_ROLLBACK_V030_SQL, WARD_AUDIT_SCHEMA_SQL, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020,
     WARD_AUDIT_SCHEMA_STATE_CURRENT_V030, WARD_AUDIT_SCHEMA_STATE_LEGACY_V013,
     WARD_AUDIT_SCHEMA_STATE_MISSING, WARD_AUDIT_SCHEMA_STATE_SQL, WARD_AUDIT_SCHEMA_STATE_UNKNOWN,
     WARD_AUDIT_SCHEMA_V020_SQL,
@@ -25,7 +25,9 @@ const FAMILIAR: &str = "00000000-0000-4000-8000-0000000000f1";
 const REPLAY_HASH: &str = "1111111111111111111111111111111111111111111111111111111111111111";
 const EVIDENCE: &str = "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a";
 const STAGED: OffsetDateTime = datetime!(2026-11-01 00:00:00 UTC);
-const MARKER: OffsetDateTime = datetime!(2026-11-01 06:00:00 UTC);
+/// Coven's durability marker: the highest committed audit id when it was
+/// written. The pre-marker fixtures commit their receipt as id 1.
+const MARKER_ID: i64 = 1;
 const DEADLINE: OffsetDateTime = datetime!(2026-11-01 01:00:00 UTC);
 const AFTER_DEADLINE: OffsetDateTime = datetime!(2026-11-02 00:00:00 UTC);
 
@@ -96,7 +98,7 @@ fn interrupted_apply() -> OwnerAttestation {
         true,
         false,
         STAGED,
-        Some(MARKER - time::Duration::days(30)),
+        None,
     )
 }
 
@@ -111,7 +113,7 @@ fn pre_marker() -> OwnerAttestation {
         false,
         false,
         STAGED,
-        Some(MARKER),
+        Some(MARKER_ID),
     )
 }
 
@@ -204,6 +206,16 @@ fn interrupted_history() -> Vec<WardAuditRecord> {
 
 fn pre_marker_history() -> Vec<WardAuditRecord> {
     vec![submission(), opening()]
+}
+
+/// History rows with their committed ids, in insertion order from 1, as
+/// `seed` commits them into a fresh store.
+fn ids(history: &[WardAuditRecord]) -> Vec<CommittedAuditRow> {
+    history
+        .iter()
+        .enumerate()
+        .map(|(index, record)| CommittedAuditRow::new(index as i64 + 1, record.clone()))
+        .collect()
 }
 
 fn owner() -> WriterId {
@@ -597,7 +609,7 @@ fn valid_interrupted_apply_close_is_accepted_once_and_preserves_evidence() {
     assert_eq!(record.decision, "recovery_unresolved");
     assert_eq!(record.approver, Some(owner()));
     record.validate_event_detail().unwrap();
-    check_owner_attested_close(&record, &interrupted_history(), &owner()).unwrap();
+    check_owner_attested_close(&record, &ids(&interrupted_history()), &owner()).unwrap();
 
     let conn = fresh_v030();
     seed(&conn, &interrupted_history());
@@ -618,11 +630,13 @@ fn valid_interrupted_apply_close_is_accepted_once_and_preserves_evidence() {
 
 #[test]
 fn pre_marker_history_is_eligible_even_when_opened_after_the_marker() {
-    for opened_at in [STAGED, MARKER + time::Duration::hours(1)] {
+    // Eligibility is keyed to the receipt's committed id (1, at the marker);
+    // the opening's id (2, after the marker) and timestamps do not matter.
+    for opened_at in [STAGED, STAGED + time::Duration::days(30)] {
         let mut history = pre_marker_history();
         history[1].decided_at = opened_at;
         let record = close_record(pre_marker());
-        check_owner_attested_close(&record, &history, &owner()).unwrap();
+        check_owner_attested_close(&record, &ids(&history), &owner()).unwrap();
         let conn = fresh_v030();
         seed(&conn, &history);
         insert(&conn, &record).unwrap();
@@ -659,7 +673,9 @@ fn automatic_recovery_cannot_produce_a_valid_close() {
     for approver in [None, Some("coven-daemon:recovery")] {
         let record = raw_close(Some(&text), approver);
         assert!(record.validate_event_detail().is_err());
-        assert!(check_owner_attested_close(&record, &interrupted_history(), &owner()).is_err());
+        assert!(
+            check_owner_attested_close(&record, &ids(&interrupted_history()), &owner()).is_err()
+        );
         let conn = fresh_v030();
         seed(&conn, &interrupted_history());
         store_refuses(&conn, &record);
@@ -694,7 +710,7 @@ fn non_owner_is_refused_by_the_validator() {
     let record = close_record(interrupted_apply());
     let refusal = check_owner_attested_close(
         &record,
-        &interrupted_history(),
+        &ids(&interrupted_history()),
         &WriterId::new("principal:mallory"),
     )
     .unwrap_err();
@@ -725,7 +741,7 @@ fn attestation_bound_to_another_proposal_or_window_is_refused() {
     wrong_window.opening_evidence_replay_hash = "3".repeat(64);
     let record = close_record(wrong_window);
     assert_eq!(
-        check_owner_attested_close(&record, &interrupted_history(), &owner()).unwrap_err(),
+        check_owner_attested_close(&record, &ids(&interrupted_history()), &owner()).unwrap_err(),
         OwnerAttestedCloseRefusal::OpeningBindingMismatch
     );
     store_refuses(&conn, &record);
@@ -733,16 +749,27 @@ fn attestation_bound_to_another_proposal_or_window_is_refused() {
 
 #[test]
 fn ineligible_histories_are_refused() {
-    // Staged after the marker, with no intent and no applying sidecar: option A owns it.
+    // Receipt committed after the marker (id 1 > marker 0), with no intent
+    // and no applying sidecar: option A owns it, whatever the clock said (H8).
     let mut after_marker = pre_marker();
-    after_marker.store_marker_at = Some(STAGED - time::Duration::hours(1));
+    after_marker.store_marker_audit_id = Some(0);
+    let record = close_record(after_marker);
+    assert_eq!(
+        check_owner_attested_close(&record, &ids(&pre_marker_history()), &owner()).unwrap_err(),
+        OwnerAttestedCloseRefusal::ReceiptAfterMarker
+    );
+    let conn = fresh_v030();
+    seed(&conn, &pre_marker_history());
+    store_refuses(&conn, &record);
     // Interrupted apply claimed with neither an intent nor a sidecar.
     let mut no_facts = interrupted_apply();
     no_facts.apply_intent_present = false;
-    // Pre-marker claimed with no recorded marker.
+    // Pre-marker claimed with no recorded marker, or a negative one.
     let mut no_marker = pre_marker();
-    no_marker.store_marker_at = None;
-    for attestation in [after_marker, no_facts, no_marker] {
+    no_marker.store_marker_audit_id = None;
+    let mut negative_marker = pre_marker();
+    negative_marker.store_marker_audit_id = Some(-1);
+    for attestation in [no_facts, no_marker, negative_marker] {
         assert!(WardAuditRecord::for_owner_attested_close(
             familiar(),
             &[0xaa; 32],
@@ -800,7 +827,7 @@ fn contradictory_histories_remain_integrity_incidents() {
     ];
     for (history, expected) in cases {
         assert_eq!(
-            check_owner_attested_close(&record, &history, &owner()).unwrap_err(),
+            check_owner_attested_close(&record, &ids(&history), &owner()).unwrap_err(),
             expected
         );
     }
@@ -810,7 +837,7 @@ fn contradictory_histories_remain_integrity_incidents() {
     denies.applying_sidecar_retained = true;
     let denies = close_record(denies);
     assert_eq!(
-        check_owner_attested_close(&denies, &interrupted_history(), &owner()).unwrap_err(),
+        check_owner_attested_close(&denies, &ids(&interrupted_history()), &owner()).unwrap_err(),
         OwnerAttestedCloseRefusal::ContradictoryIntent
     );
     // The store enforces the same rules on the histories it can hold.
@@ -836,7 +863,7 @@ fn exactly_one_terminal_is_still_enforced() {
         let mut history = interrupted_history();
         history.push(earlier.clone());
         assert_eq!(
-            check_owner_attested_close(&record, &history, &owner()).unwrap_err(),
+            check_owner_attested_close(&record, &ids(&history), &owner()).unwrap_err(),
             OwnerAttestedCloseRefusal::ExistingTerminal
         );
         let conn = fresh_v030();
@@ -858,7 +885,7 @@ fn a_live_window_is_refused() {
     let mut record = close_record(interrupted_apply());
     record.decided_at = DEADLINE - time::Duration::seconds(1);
     assert_eq!(
-        check_owner_attested_close(&record, &interrupted_history(), &owner()).unwrap_err(),
+        check_owner_attested_close(&record, &ids(&interrupted_history()), &owner()).unwrap_err(),
         OwnerAttestedCloseRefusal::WindowLive
     );
     let conn = fresh_v030();
@@ -957,8 +984,8 @@ fn record_refusals_name_their_rule() {
             changed["attestation"]["applying_sidecar_retained"] = false.into();
         }
         let record = raw_close(Some(&changed.to_string()), Some(OWNER));
-        let refusal =
-            check_owner_attested_close(&record, &interrupted_history(), &owner()).unwrap_err();
+        let refusal = check_owner_attested_close(&record, &ids(&interrupted_history()), &owner())
+            .unwrap_err();
         assert_eq!(refusal.rule(), rule, "{path}: {refusal}");
     }
 }

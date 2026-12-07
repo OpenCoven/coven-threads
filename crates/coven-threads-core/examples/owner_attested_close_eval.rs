@@ -22,8 +22,8 @@
 use std::io::Read;
 
 use coven_threads_core::{
-    check_owner_attested_close, AuditEventType, FamiliarId, ProposalId, SurfaceId, WardAuditRecord,
-    WriterId, WARD_AUDIT_SCHEMA_SQL,
+    check_owner_attested_close, AuditEventType, CommittedAuditRow, FamiliarId, ProposalId,
+    SurfaceId, WardAuditRecord, WriterId, WARD_AUDIT_SCHEMA_SQL,
 };
 use rusqlite::{params, Connection};
 use serde_json::{json, Value};
@@ -134,7 +134,13 @@ fn validator(input: &Value) -> Value {
             .as_array()
             .ok_or_else(|| adapter("history is not an array".into()))?
             .iter()
-            .map(|row| history_row(row, familiar_id))
+            .enumerate()
+            // Ids follow insertion order from 1, exactly as the store path
+            // commits the same rows into a fresh store.
+            .map(|(index, row)| {
+                history_row(row, familiar_id)
+                    .map(|record| CommittedAuditRow::new(index as i64 + 1, record))
+            })
             .collect::<Result<Vec<_>, _>>()
             .map_err(adapter)?;
         let owner =

@@ -813,12 +813,14 @@ fn validate_owner_attested_close_record(
             }
         }
         UnresolvedEligibility::PreMarkerHistory => {
-            match attestation.store_marker_at {
-                Some(marker) if attestation.staged_at < marker => {}
-                _ => return Err(
-                    "R6: pre_marker_history requires staging before the store durability marker"
-                        .into(),
-                ),
+            // The receipt's position against the marker is history rule H8.
+            if attestation
+                .store_marker_audit_id
+                .is_none_or(|marker| marker < 0)
+            {
+                return Err(
+                    "R6: pre_marker_history requires the store durability marker's audit id".into(),
+                );
             }
         }
     }
@@ -851,6 +853,9 @@ pub enum OwnerAttestedCloseRefusal {
     ContradictoryIntent,
     /// H7: the attesting owner is not the authenticated owner.
     NonOwner,
+    /// H8: `pre_marker_history` is claimed, but the submission receipt was
+    /// committed after the store durability marker.
+    ReceiptAfterMarker,
     /// A history row needed by the rules could not be read.
     MalformedHistory(String),
 }
@@ -877,6 +882,7 @@ impl OwnerAttestedCloseRefusal {
             OwnerAttestedCloseRefusal::SubmissionMismatch => "H5",
             OwnerAttestedCloseRefusal::ContradictoryIntent => "H6",
             OwnerAttestedCloseRefusal::NonOwner => "H7",
+            OwnerAttestedCloseRefusal::ReceiptAfterMarker => "H8",
             OwnerAttestedCloseRefusal::MalformedHistory(_) => "H",
         }
     }
@@ -894,16 +900,34 @@ impl std::fmt::Display for OwnerAttestedCloseRefusal {
 
 impl std::error::Error for OwnerAttestedCloseRefusal {}
 
+/// A committed `ward_audit` row and its `id`, for rules that depend on commit
+/// order (H5, H6, H8).
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct CommittedAuditRow {
+    /// The row's `ward_audit.id`.
+    pub id: i64,
+    /// The row.
+    pub record: WardAuditRecord,
+}
+
+impl CommittedAuditRow {
+    /// Pair a committed row with its `ward_audit.id`.
+    pub fn new(id: i64, record: WardAuditRecord) -> Self {
+        Self { id, record }
+    }
+}
+
 /// Check an owner-attested close against the committed history of its
-/// proposal (rules H1–H7 in `docs/reviews/2026-12-06-owner-attested-close.md`).
+/// proposal (rules H1–H8 in `docs/reviews/2026-12-06-owner-attested-close.md`).
 ///
-/// `history` is the committed `ward_audit` rows (other proposals' rows are
-/// ignored). `authenticated_owner` is the owner identity the caller
+/// `history` is the committed `ward_audit` rows with their ids (other
+/// proposals' rows are ignored). `authenticated_owner` is the owner identity the caller
 /// authenticated; Threads does not authenticate. The daemon must run this
 /// under its Ward write lock and append in the same durable transaction.
 pub fn check_owner_attested_close(
     record: &WardAuditRecord,
-    history: &[WardAuditRecord],
+    history: &[CommittedAuditRow],
     authenticated_owner: &WriterId,
 ) -> Result<(), OwnerAttestedCloseRefusal> {
     use OwnerAttestedCloseRefusal as Refusal;
@@ -918,20 +942,22 @@ pub fn check_owner_attested_close(
     let attestation = validate_owner_attested_close_record(record)
         .map_err(Refusal::InvalidRecord)?
         .attestation;
-    let own: Vec<&WardAuditRecord> = history
+    let own_rows: Vec<&CommittedAuditRow> = history
         .iter()
-        .filter(|row| row.proposal_id == record.proposal_id)
+        .filter(|row| row.record.proposal_id == record.proposal_id)
         .collect();
+    let own: Vec<&WardAuditRecord> = own_rows.iter().map(|row| &row.record).collect();
     let of = |event: AuditEventType| {
-        own.iter()
+        own_rows
+            .iter()
             .copied()
-            .filter(move |row| row.event_type == event)
+            .filter(move |row| row.record.event_type == event)
     };
     // H1
-    let openings: Vec<&WardAuditRecord> = of(AuditEventType::ProposalWindowOpened).collect();
+    let openings: Vec<&CommittedAuditRow> = of(AuditEventType::ProposalWindowOpened).collect();
     let opening = match openings.as_slice() {
         [] => return Err(Refusal::NoWindow),
-        [opening] => *opening,
+        [opening] => &opening.record,
         _ => return Err(Refusal::DuplicateOpening),
     };
     // H2: any terminal, typed or legacy untyped, already closes the window.
@@ -965,19 +991,28 @@ pub fn check_owner_attested_close(
         return Err(Refusal::WindowLive);
     }
     // H5
-    let submissions: Vec<&WardAuditRecord> = of(AuditEventType::ProposalSubmitted).collect();
-    if !matches!(submissions.as_slice(), [only] if only.submitted_at == attestation.staged_at) {
-        return Err(Refusal::SubmissionMismatch);
-    }
+    let submissions: Vec<&CommittedAuditRow> = of(AuditEventType::ProposalSubmitted).collect();
+    let submission = match submissions.as_slice() {
+        [only] if only.record.submitted_at == attestation.staged_at => *only,
+        _ => return Err(Refusal::SubmissionMismatch),
+    };
     // H6
-    let intent_row =
-        of(AuditEventType::ValidationVerdict).any(|row| row.decision == APPLY_INTENT_DECISION_TAG);
+    let intent_row = of(AuditEventType::ValidationVerdict)
+        .any(|row| row.record.decision == APPLY_INTENT_DECISION_TAG);
     if intent_row != attestation.apply_intent_present {
         return Err(Refusal::ContradictoryIntent);
     }
     // H7
     if &attestation.owner_principal != authenticated_owner {
         return Err(Refusal::NonOwner);
+    }
+    // H8: pre-marker eligibility follows commit order, never the clock.
+    if attestation.eligibility == UnresolvedEligibility::PreMarkerHistory
+        && attestation
+            .store_marker_audit_id
+            .is_none_or(|marker| submission.id > marker)
+    {
+        return Err(Refusal::ReceiptAfterMarker);
     }
     Ok(())
 }
@@ -1764,11 +1799,11 @@ WHEN (
             NOT IN (''true'',''false'')
         OR json_type(NEW.detail, ''$.attestation.staged_at'') IS NOT ''text''
         OR julianday(json_extract(NEW.detail, ''$.attestation.staged_at'')) IS NULL
-        OR COALESCE(json_type(NEW.detail, ''$.attestation.store_marker_at''), ''missing'')
-            NOT IN (''null'',''text'')
+        OR COALESCE(json_type(NEW.detail, ''$.attestation.store_marker_audit_id''), ''missing'')
+            NOT IN (''null'',''integer'')
         OR (
-            json_type(NEW.detail, ''$.attestation.store_marker_at'') IS ''text''
-            AND julianday(json_extract(NEW.detail, ''$.attestation.store_marker_at'')) IS NULL
+            json_type(NEW.detail, ''$.attestation.store_marker_audit_id'') IS ''integer''
+            AND json_extract(NEW.detail, ''$.attestation.store_marker_audit_id'') < 0
         )
         OR (
             json_extract(NEW.detail, ''$.attestation.eligibility'') = ''interrupted_apply''
@@ -1778,9 +1813,13 @@ WHEN (
         OR (
             json_extract(NEW.detail, ''$.attestation.eligibility'') = ''pre_marker_history''
             AND (
-                json_type(NEW.detail, ''$.attestation.store_marker_at'') IS NOT ''text''
-                OR julianday(json_extract(NEW.detail, ''$.attestation.staged_at''))
-                    >= julianday(json_extract(NEW.detail, ''$.attestation.store_marker_at''))
+                json_type(NEW.detail, ''$.attestation.store_marker_audit_id'') IS NOT ''integer''
+                OR COALESCE((
+                    SELECT MAX(id) FROM ward_audit
+                    WHERE proposal_id = NEW.proposal_id
+                      AND event_type = ''proposal_submitted''
+                ), 9223372036854775807)
+                    > json_extract(NEW.detail, ''$.attestation.store_marker_audit_id'')
             )
         )
         OR (
@@ -2763,7 +2802,7 @@ END;"#
     };
 }
 
-// Rules R1-R6 and H1, H3-H6 of docs/reviews/2026-12-06-owner-attested-close.md.
+// Rules R1-R6 and H1, H3-H6, H8 of docs/reviews/2026-12-06-owner-attested-close.md.
 // H2 is the single-terminal trigger. H7 (authenticated owner) cannot be checked
 // in the store. Every comparison is written so that a NULL (missing or
 // ill-typed field) makes the abort condition true, never NULL.
@@ -2813,11 +2852,11 @@ WHEN (
             NOT IN ('true','false')
         OR json_type(NEW.detail, '$.attestation.staged_at') IS NOT 'text'
         OR julianday(json_extract(NEW.detail, '$.attestation.staged_at')) IS NULL
-        OR COALESCE(json_type(NEW.detail, '$.attestation.store_marker_at'), 'missing')
-            NOT IN ('null','text')
+        OR COALESCE(json_type(NEW.detail, '$.attestation.store_marker_audit_id'), 'missing')
+            NOT IN ('null','integer')
         OR (
-            json_type(NEW.detail, '$.attestation.store_marker_at') IS 'text'
-            AND julianday(json_extract(NEW.detail, '$.attestation.store_marker_at')) IS NULL
+            json_type(NEW.detail, '$.attestation.store_marker_audit_id') IS 'integer'
+            AND json_extract(NEW.detail, '$.attestation.store_marker_audit_id') < 0
         )
         OR (
             json_extract(NEW.detail, '$.attestation.eligibility') = 'interrupted_apply'
@@ -2827,9 +2866,13 @@ WHEN (
         OR (
             json_extract(NEW.detail, '$.attestation.eligibility') = 'pre_marker_history'
             AND (
-                json_type(NEW.detail, '$.attestation.store_marker_at') IS NOT 'text'
-                OR julianday(json_extract(NEW.detail, '$.attestation.staged_at'))
-                    >= julianday(json_extract(NEW.detail, '$.attestation.store_marker_at'))
+                json_type(NEW.detail, '$.attestation.store_marker_audit_id') IS NOT 'integer'
+                OR COALESCE((
+                    SELECT MAX(id) FROM ward_audit
+                    WHERE proposal_id = NEW.proposal_id
+                      AND event_type = 'proposal_submitted'
+                ), 9223372036854775807)
+                    > json_extract(NEW.detail, '$.attestation.store_marker_audit_id')
             )
         )
         OR (

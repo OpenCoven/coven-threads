@@ -558,8 +558,9 @@ pub enum UnresolvedEligibility {
     /// An apply intent row is present, or a retained applying sidecar is
     /// attested, so a write may have started.
     InterruptedApply,
-    /// The submission receipt was committed before the Coven #1305 store
-    /// marker, so a missing intent row is not proof that nothing was written.
+    /// The submission receipt was committed at or before the Coven #1305 store
+    /// marker (by audit id, not by time), so a missing intent row is not proof
+    /// that nothing was written.
     PreMarkerHistory,
 }
 
@@ -601,9 +602,12 @@ pub struct OwnerAttestation {
     /// When the proposal was staged; must equal the submission receipt.
     #[serde(with = "time::serde::rfc3339")]
     pub staged_at: OffsetDateTime,
-    /// When the store's #1305 durability marker was written, if any.
-    #[serde(with = "time::serde::rfc3339::option")]
-    pub store_marker_at: Option<OffsetDateTime>,
+    /// The store's #1305 durability marker: the highest committed
+    /// `ward_audit.id` when the marker was written (Coven's
+    /// `store_meta.threads_window_durability_v1`). `pre_marker_history`
+    /// requires it, and the submission receipt's id must not exceed it (H8).
+    /// Timestamps never decide eligibility.
+    pub store_marker_audit_id: Option<i64>,
 }
 
 impl OwnerAttestation {
@@ -619,7 +623,7 @@ impl OwnerAttestation {
         apply_intent_present: bool,
         applying_sidecar_retained: bool,
         staged_at: OffsetDateTime,
-        store_marker_at: Option<OffsetDateTime>,
+        store_marker_audit_id: Option<i64>,
     ) -> Self {
         Self {
             proposal_id,
@@ -631,7 +635,7 @@ impl OwnerAttestation {
             apply_intent_present,
             applying_sidecar_retained,
             staged_at,
-            store_marker_at,
+            store_marker_audit_id,
         }
     }
 }
