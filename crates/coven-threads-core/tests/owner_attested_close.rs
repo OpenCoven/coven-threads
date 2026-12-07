@@ -1,6 +1,6 @@
 //! Owner-attested `recovery_unresolved` close (#144, criterion 4.2 option B).
 //!
-//! Rules R1–R6 and H1–H7 are defined in
+//! Rules R1–R6 and H1–H8 are defined in
 //! `docs/reviews/2026-12-06-owner-attested-close.md`. Every test uses
 //! synthetic fixtures and an in-memory store.
 

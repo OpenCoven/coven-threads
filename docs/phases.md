@@ -203,9 +203,16 @@ establish that every proposal, replay, or recovery route satisfies Phase 5.
 - **Closed:** `.3` core approval types — `ApprovalPath`, `ApprovalPathKind`, `VetoWindow`, `ProposalClassification` (`approval.rs`); `.4` identity invariant predicates + advisory probes (`identity_invariants.rs`); `.5` `SurfaceRegionPredicate` + Gate-4 replay (`surface_regions.rs`); `.6` delayed-apply scheduler + audit — implemented **daemon-side in OpenCoven/coven#430** (daemon-owned classification and scheduler, deadline/minimum-visible revalidation, fail-closed committed-evidence replay, cross-platform conditional atomic writes, startup recovery); `.11` authority review findings resolved; `.2` RFC closure/provenance amendments; `.7` Cave veto-window contract; `.8` implementation and migration fidelity; `.12` RFC-0001 approval-tier alignment; `.13` authorized retired-Ward migration fixture. The proposal/decision-record PR #6 merged 2026-07-27 as `091607f`.
 - **Open human gates:** `.9` Val's coherence acceptance and `.10` subsequent scoped freeze/reaffirmation, under the adopted solo-maintainer policy. They are not the whole remaining scope: `threads-980` and the broader acceptance obligations remain unresolved. Agents must never simulate either decision.
 - **Owner-attested close, 0.3.0 (#144, draft, unmerged).** This implements Val's 2026-11-30 decision 4.2, option B, on the Threads side: `recovery_unresolved` on its own `proposal_outcome_unresolved` terminal, and `ward_audit` `current_v030` with migration and rollback. It also adds an executable comparison with OPA and Cedar in `comparison/`. Remaining before it counts:
-  - Val's decisions on the names, the merge and the 0.3.0 tag;
-  - the Coven consumer work and owner command (OpenCoven/coven#1899);
+  - Val's decisions on the names, the merge and the 0.3.0 tag, and whether to
+    accept the residual that "never automatic" is Coven's guarantee, not one
+    Threads can enforce;
+  - the Coven consumer work and owner command (OpenCoven/coven#1899), whose
+    end-to-end run is the only proof of exactly-once persistence of an owner
+    close;
   - the Cave display.
+
+  An independent review (design record §11) found three important and eight
+  minor issues; all are fixed or recorded as residuals.
 
   [Design record](reviews/2026-12-06-owner-attested-close.md).
 

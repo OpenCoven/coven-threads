@@ -20,14 +20,21 @@ moves to `current_v030`. A `^0.2` requirement does not accept this release.
   `OwnerAttestation`, `OwnerAttestedCloseAuditDetail`, `UnresolvedEligibility`,
   `AttestationMethod`, `WardAuditRecord::for_owner_attested_close`,
   `check_owner_attested_close`, `OwnerAttestedCloseRefusal`,
-  `WindowCloseReason::write_outcome`, `WindowCloseReason::terminal_event` and
-  `APPLY_INTENT_DECISION_TAG`. Rules R1–R6 and H1–H7 are in
-  `docs/reviews/2026-12-06-owner-attested-close.md`.
+  `WindowCloseReason::write_outcome`, `WindowCloseReason::terminal_event`,
+  `CommittedAuditRow` (a history row with its committed id; history rules
+  compare commit order) and `APPLY_INTENT_DECISION_TAG`. Pre-marker
+  eligibility is attested as `OwnerAttestation::store_marker_audit_id`, the
+  marker's audit id. Rules R1–R6 and H1–H8 are in
+  `docs/reviews/2026-12-06-owner-attested-close.md`. "Never automatic" is
+  Coven's guarantee: Threads cannot authenticate the owner.
 - `ward_audit` schema `current_v030`:
   - the `event_type` CHECK gains `proposal_outcome_unresolved`;
   - the single-terminal trigger counts it as a terminal;
   - a new `ward_audit_require_owner_attested_close_insert` trigger enforces
-    R1–R6 and H1, H3–H6 in the store;
+    every rule except H7 in the store (the existing-terminal half of H2 stays
+    in the single-terminal trigger);
+  - the v0.3.0 single-terminal and owner triggers compare proposal ids
+    case-insensitively;
   - `WARD_AUDIT_SCHEMA_SQL` now initializes `current_v030`;
   - `WARD_AUDIT_MIGRATION_V030_SQL` migrates exact `current_v020`;
   - `WARD_AUDIT_ROLLBACK_V030_SQL` returns to `current_v020`. It refuses while

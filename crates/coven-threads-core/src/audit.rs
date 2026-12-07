@@ -441,7 +441,7 @@ impl WardAuditRecord {
     /// Build the owner-attested `proposal_outcome_unresolved` terminal row
     /// (#144). The approver and proposal come from the attestation; the row
     /// is validated before it is returned (rules R1–R6). History rules
-    /// (H1–H7) are checked separately by [`check_owner_attested_close`].
+    /// (H1–H8) are checked separately by [`check_owner_attested_close`].
     #[allow(clippy::too_many_arguments)]
     pub fn for_owner_attested_close(
         familiar_id: FamiliarId,

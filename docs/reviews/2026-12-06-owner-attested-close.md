@@ -7,6 +7,13 @@ It ships in `coven-threads-core` 0.3.0. Coven owns the owner command that
 writes the close, and Cave owns how it is displayed. Val decides the final
 names, the merge and the release.
 
+**"Never automatic" is Coven's guarantee, not Threads'.** Threads makes the
+close record carry facts that only an owner ceremony supplies, binds it to
+one held window, and refuses it on contradictory history. It cannot tell an
+owner from a daemon that fills the same fields in (§3.3). The independent
+review (§11, I3) asked that this be stated here: it is a residual for Val to
+accept, and an end-to-end acceptance item for the Coven owner command.
+
 | Input | Revision |
 | --- | --- |
 | Threads base | `e6a611de421947b85e8a9b59f1b8b56c22e6364d` |
@@ -60,21 +67,27 @@ Only two histories are eligible. Nothing else is.
 | Eligibility tag | Required facts |
 | --- | --- |
 | `interrupted_apply` | An apply intent row is present for the proposal, or a retained applying sidecar is attested, or both. |
-| `pre_marker_history` | The proposal's submission receipt was committed before the Coven #1305 store marker (decision 4.3, keyed to staging, not opening). |
+| `pre_marker_history` | The proposal's submission receipt was committed at or before the Coven #1305 store marker (decision 4.3, keyed to the committed receipt, not to opening and not to any timestamp). |
 
-A proposal staged **before** the marker and opened **after** it is eligible
-as `pre_marker_history`, because eligibility is keyed to staging. A proposal
-staged after the marker, with no intent and no applying sidecar, is not
-eligible. Option A owns that history and closes it with an existing reason
-when "nothing was written" can be proven.
+The marker is Coven's `store_meta.threads_window_durability_v1`, which holds
+`MAX(ward_audit.id)` at first open (`store/schema.rs:316-320` at
+`956f929c`). Option A's post-marker test is `submission.id > marker`. The
+attestation therefore carries the marker as an audit id
+(`store_marker_audit_id`), and H8 compares it with the committed receipt's
+row id. Memo §5 item 3: "Neither the row timestamp nor the opening row is
+enough." A receipt committed at or before the marker whose opening was
+committed after it is eligible as `pre_marker_history`. A receipt committed
+after the marker, with no intent and no applying sidecar, is not eligible.
+Option A owns that history and closes it with an existing reason when
+"nothing was written" can be proven.
 
 ## 3. "Owner-attested, never automatic" as an audit contract
 
 Threads cannot authenticate anyone. Coven authenticates the owner, and it owns
-the only command allowed to write this close. Threads makes the record
-**unconstructable from facts that automatic recovery holds**. A valid record
-must carry inputs that only an owner ceremony produces, and the store refuses
-it otherwise.
+the only command allowed to write this close. Threads requires the record to
+carry inputs that an owner ceremony produces (an owner principal, a digest of
+the verified owner request, a rationale) and binds them to one window. It
+cannot verify where those inputs came from (§3.3).
 
 Detail payload (`OwnerAttestedCloseAuditDetail`, JSON in `detail`):
 
@@ -92,8 +105,8 @@ Detail payload (`OwnerAttestedCloseAuditDetail`, JSON in `detail`):
     "eligibility": "interrupted_apply | pre_marker_history",
     "apply_intent_present": true,
     "applying_sidecar_retained": false,
-    "staged_at": "<RFC 3339; must equal the submission row's submitted_at>",
-    "store_marker_at": "<RFC 3339 or null>"
+    "staged_at": "<RFC 3339; must equal the submission row's submitted_at, byte for byte in the store>",
+    "store_marker_audit_id": "<non-negative integer audit id, or null; required for pre_marker_history>"
   }
 }
 ```
@@ -104,45 +117,62 @@ Detail payload (`OwnerAttestedCloseAuditDetail`, JSON in `detail`):
 | --- | --- |
 | R1 | `event_type = proposal_outcome_unresolved` if and only if `reason = recovery_unresolved`, and `decision = recovery_unresolved`. |
 | R2 | `replay_hash_matched` is `null`. Recovery does not replay. |
-| R3 | `approver` is non-empty and equals `attestation.owner_principal`. |
+| R3 | `approver` is not blank and equals `attestation.owner_principal`. Blank means empty or ASCII whitespace only (space, tab, LF, FF, CR), in both layers. |
 | R4 | `proposal_id` is present and equals `attestation.proposal_id` (binding). |
-| R5 | `method = owner_command`; `evidence_sha256` is 64 lower-case hex; `rationale` is non-empty. |
-| R6 | Eligibility matches the facts: `interrupted_apply` requires `apply_intent_present` or `applying_sidecar_retained`; `pre_marker_history` requires a non-null `store_marker_at` later than `staged_at`. |
+| R5 | `method = owner_command`; `evidence_sha256` is 64 lower-case hex; `rationale` is not blank. |
+| R6 | Eligibility matches the facts: `interrupted_apply` requires `apply_intent_present` or `applying_sidecar_retained`; `pre_marker_history` requires a non-negative integer `store_marker_audit_id`. |
 
-### 3.2 History rules (`check_owner_attested_close`, against the committed history; the store trigger enforces the same rules)
+`staged_at` and `decided_at` must be RFC 3339 date-times. The store checks
+their shape, so it cannot hold a time the validator cannot parse.
+
+### 3.2 History rules (`check_owner_attested_close`, against the committed history; the store enforces every rule except H7)
+
+The validator takes the history as `CommittedAuditRow`s, each a record with
+its committed row id, because H5, H6 and H8 compare commit order. A *window
+binding* is the familiar id, ward hash, surfaces and channel that Coven writes
+from one staged envelope. The intent row is bound by everything except the
+ward hash.
 
 | Rule | Check | Refusal class |
 | --- | --- | --- |
 | H1 | Exactly one `proposal_window_opened` row for the proposal | none: no window; two or more: duplicate opening (integrity incident) |
-| H2 | No terminal row of any kind for the proposal, including a legacy untyped one | existing terminal or repeated close |
-| H3 | `opening_evidence_replay_hash` equals the opening's `evidence_replay_hash_hex` | attestation bound to a different window |
+| H2 | No terminal row of any kind for the proposal, including a legacy untyped one. No `apply_audit` row: Coven writes it together with `proposal_approved`, so without a terminal it is corruption or proof of a write. | existing terminal or repeated close; apply evidence (integrity incident) |
+| H3 | `opening_evidence_replay_hash` equals the opening's `evidence_replay_hash_hex`, and the close row carries the opening's window binding | attestation or close bound to a different window |
 | H4 | `decided_at` (daemon-trusted time) is not before the opening's `deadline` | the window is still live; the ordinary path owns it |
-| H5 | Exactly one `proposal_submitted` row, and its `submitted_at` equals `staged_at` | missing or contradictory submission receipt |
-| H6 | `apply_intent_present` agrees with the stored intent row (`validation_verdict` with `decision = proposal-apply-intent`, Coven's intent row). A claimed intent with no row, or a row the attestation denies, is contradictory. | contradictory facts |
+| H5 | Exactly one `proposal_submitted` row, committed before the opening, with the opening's window binding, and `opening.submitted_at = submission.submitted_at = staged_at` (Coven's `audit_only_candidates` checks the same) | missing, unbound or contradictory submission receipt |
+| H6 | Every row with `decision = proposal-apply-intent` counts, whatever its event type. At most one may exist: a `validation_verdict` committed after the opening, bound to the window, whose detail is a JSON object (Coven's `ProposalApplyingState`). `apply_intent_present` agrees with its presence. | contradictory facts |
 | H7 | Rust API only: `owner_principal` equals the owner identity that the caller authenticated. The store cannot check this. | non-owner |
+| H8 | `pre_marker_history` only: the receipt's row id is at most `store_marker_audit_id` | receipt after the marker (option A owns it) |
 
 H6 adopts Coven's intent row shape as recognised evidence. The row itself
 stays Coven-owned. The retained applying sidecar lives on the filesystem, so
 the owner attests it and Threads cannot cross-check it.
 
-### 3.3 Why automatic recovery cannot produce a valid record
+### 3.3 What automatic recovery can and cannot produce
 
 Automatic recovery (the option-A reconciler, `api/window_recovery.rs` in
 Coven) holds no owner principal, no authenticated owner request digest and no
-owner rationale:
+owner rationale. A record built from only what it holds is refused by the
+constructor, the validator and the store (test
+`a_record_without_the_owner_ceremony_fields_is_refused`, comparison case
+`auto-recovery`).
 
-- the Rust constructor `WardAuditRecord::for_owner_attested_close` requires an
-  `OwnerAttestation` and a rationale;
-- `check_owner_attested_close` additionally requires the authenticated owner
-  (H7);
-- the store trigger refuses any `proposal_outcome_unresolved` row that fails R1–R6 or H1–H6.
+That does **not** make automatic recovery unable to produce a valid record.
+A Coven code path that fills the owner fields in, labelling its own
+attestation `owner_command` and naming itself as owner with any 64-hex
+digest, produces a well-formed record:
 
-A record built from what the reconciler holds is refused at all three layers.
-The tests and the comparison corpus include this case (`automatic-recovery`).
-What Threads cannot prevent is a Coven code path that fabricates owner inputs.
-Coven covers that by keeping the command owner-only. It is consumer work (§8)
-and is named in the acceptance ledger as an end-to-end assertion that awaits
-the command.
+- the store accepts it, because it cannot know who the authenticated owner is
+  (comparison case `auto-recovery-forged-shape`);
+- `validate_event_detail` accepts it;
+- `check_owner_attested_close` refuses it (H7) only when the caller passes the
+  real authenticated owner. A caller that passes its own principal passes H7
+  (test `threads_cannot_tell_a_self_attesting_daemon_from_the_owner`).
+
+"Never automatic" therefore holds only if Coven keeps the write path
+owner-only and passes the authenticated owner to the validator. That is
+Coven's guarantee (§6, §8), an explicit residual for Val (§10), and the
+end-to-end acceptance assertion that awaits the Coven owner command.
 
 ## 4. Store contract
 
@@ -152,7 +182,10 @@ the command.
   terminal lists. A second terminal of any type, including a second
   unresolved close, aborts.
 - **New trigger `ward_audit_require_owner_attested_close_insert`.** It enforces
-  R1–R6 and H1, H3–H6 (H2 is the single-terminal trigger). It joins the
+  R1–R6, H1, the apply-evidence half of H2, H3–H6 and H8 (the existing-terminal
+  half of H2 is the single-terminal trigger). It compares proposal ids
+  case-insensitively, as the v0.3.0 single-terminal trigger does, because Rust
+  and the Coven census treat UUID spellings as one proposal. It joins the
   durable reserved-namespace whitelist. The whitelist is shared by all states.
   An extra trigger on a v0.2.0 table still breaks the exact v0.2.0 trigger
   fingerprint, so it still classifies as `unknown`.
@@ -176,8 +209,10 @@ the command.
   5. A TEMP post-guard requires exact `current_v030`.
   6. `COMMIT`.
 
-  Re-running it on a v0.3.0 store fails at the guard and leaves the store
-  unchanged. Callers branch on the state query first, so a re-run is a no-op.
+  Running it on a v0.3.0 store is not an idempotent no-op: it fails closed at
+  the guard, and the caller must `ROLLBACK`, which leaves the store unchanged
+  (as for the v0.2.0 migration). Callers branch on the state query first, so
+  a correct caller never re-runs it.
 - **`WARD_AUDIT_ROLLBACK_V030_SQL`** (v0.3.0 → v0.2.0).
   1. `BEGIN IMMEDIATE`.
   2. Guard on exact `current_v030` **and** zero `proposal_outcome_unresolved`
@@ -214,6 +249,11 @@ that needs the forward migration.
    been written", never "rejected" or "applied".
 3. The census counts it as a typed close.
 4. Quarantined artifacts and the intent row are preserved after the close.
+5. The owner command offers this close only for a window Coven still holds:
+   past its deadline, with no terminal, and not closable by the ordinary path
+   or by option A. Pre-marker eligibility alone does not make a healthy
+   window closable (memo §5.3: B is for histories that "stay held"). Threads
+   cannot see whether a window is held, so this is Coven's rule (review M4).
 
 ## 7. Semver
 
@@ -236,7 +276,11 @@ are `#[non_exhaustive]`, with constructors, so later fields stay additive.
   the new event.
 - An owner-only IPC command that writes the close from an authenticated owner
   request. It fills `evidence_sha256` from the verified request and reads
-  `store_marker_at`, the intent row and the sidecar under the write lock.
+  `store_marker_audit_id` (the `threads_window_durability_v1` value), the
+  intent row and the sidecar under the write lock. It passes the
+  authenticated owner and the proposal's committed rows with their ids to
+  `check_owner_attested_close` before it inserts, and offers the close only
+  for held windows (§6 rule 5).
 - Cave: an "outcome unknown — may have been written" label.
 
 ## 9. Engine comparison companion
@@ -249,7 +293,22 @@ An executable comparison runs the same decision corpus through:
 
 It lives in `comparison/` and is not a production dependency. Its expected
 outcomes come from §2–§3 of this record. Results and tradeoffs are in
-`comparison/README.md`.
+`comparison/README.md`, and the matrix is in `comparison/results/matrix.md`.
+
+Revision 2 (`07f1f35` inputs, `faa231d` results) follows the reviewed
+contract: 47 cases, 7 permits and 40 denials. Each engine's own controls
+passed first (OPA 14/14, Cedar 5/5). Each engine matched the expected
+decision in 47 of 47 cases, and a rerun was byte-identical. Decision
+agreement is not rule agreement: over the 40 expected denials, OPA named the
+expected rule in 40, the Threads validator in 35 (it stops at the first
+failing rule), and Cedar in 14 (a failed `permit` condition is a default deny
+that names no rule). Cedar decides on counts, exactly-one records and format
+checks that its adapter computes (`comparison/README.md`).
+
+Removing a material rule flipped the matching case in every engine (H7, H2,
+H2 apply evidence, H5, H8). In Threads, removing H2, H6 or H8 from only the
+validator, or only the store, leaves the case denied; removing both flips it.
+Revision 1 (37 cases, `e5a542a`) tested the pre-review contract.
 
 ## 10. Residual risk and rollback
 
@@ -257,10 +316,56 @@ outcomes come from §2–§3 of this record. Results and tradeoffs are in
   "never automatic", and it does not exist yet.
 - The `applying_sidecar_retained` fact is attested, not verifiable in the
   store.
+- The store enforces every rule except H7. Taken alone, it accepts a
+  non-owner or self-attested row whose approver equals
+  `attestation.owner_principal` (comparison cases `p1-non-owner` and
+  `auto-recovery-forged-shape`). A consumer must call
+  `check_owner_attested_close` with the authenticated owner before it
+  inserts.
+- The store reports every R and H refusal with one message. The rule id comes
+  from `OwnerAttestedCloseRefusal::rule()`.
+- The store does not reject unknown attestation fields or duplicate JSON
+  keys. The Rust validator does, through `deny_unknown_fields`. The store
+  refuses a missing `replay_hash_matched`, which serde would default; that
+  direction is stricter, not looser.
+- **"Never automatic" rests on Coven (§3.3).** Threads cannot tell an owner
+  from a daemon that fills the owner fields in. Val decides whether to accept
+  this residual. Its end-to-end proof is the Coven owner command.
+- The owner close is not limited to held windows by Threads (§6 rule 5).
 - Rollback of the code: close the draft PR. Rollback of a migrated store: use
   `WARD_AUDIT_ROLLBACK_V030_SQL` while no new-type row exists. After one exists,
   a store can only move forward.
 
 ## 11. Independent review
 
-Pending. Findings and their fixes will be recorded here.
+Requirement (#144): a fresh agent given the specs and code. A peer session
+could not receive messages (permission-mode mismatch), so a fresh subagent
+reviewed the worktree at `03b0761` plus the uncommitted §3.2, §3.3, §9 and
+§10 edits. It ran its own experiments (E1–E18). It is independent of the
+author's reasoning but not of the author's tooling, and it is not Val's
+approval.
+
+| Finding | Disposition | Evidence |
+| --- | --- | --- |
+| **I1** pre-marker eligibility keyed to timestamps, not commit order; Coven's marker is an audit id | Fixed. `store_marker_audit_id` replaces `store_marker_at`; history rows carry ids (`CommittedAuditRow`); new H8 in both layers. | `c4f36d2`; tests `pre_marker_eligibility_follows_the_committed_submission_id`, `interrupted_apply_does_not_need_a_marker` |
+| **I2** contradictory histories closable: `apply_audit` without terminal, unbound receipt, bad or duplicate intent rows, unbound close row | Fixed in both layers: H2 apply evidence, H3 close binding, H5 receipt binding and order, H6 counts every intent row and checks shape, order and binding. | red `10e896d` (7 of 10 failing), green `705fcda` |
+| **I3** "never automatic" not enforced by Threads; documents overclaimed; vacuous test | Reframed: lead, §3, §3.3, §10 and spec §4 attribute the guarantee to Coven; residual for Val; test renamed `a_record_without_the_owner_ceremony_fields_is_refused`; characterization test `threads_cannot_tell_a_self_attesting_daemon_from_the_owner`. | `705fcda`, this record |
+| **M1** whitespace: SQL `trim()` strips only spaces | Fixed: blank means ASCII whitespace in both layers. The comparison then found OPA's and JavaScript's Unicode-aware trims differ (`p6-rationale-nbsp`). | `705fcda`, `07f1f35` |
+| **M2** `julianday` looser than RFC 3339; H5 sub-second tolerance | Fixed: RFC 3339 shape checks on `staged_at` and `decided_at`, exact text equality of `staged_at` and the receipt. Unknown fields and duplicate keys remain a residual (§10). | `705fcda` |
+| **M3** a second terminal through a differently cased proposal id | Fixed in the v0.3.0 single-terminal and owner triggers (`lower(proposal_id)`). The v0.2.0 trigger text is unchanged by design. | `705fcda`, test `a_differently_cased_proposal_id_cannot_add_a_second_terminal` |
+| **M4** pre-marker eligibility not conditioned on a held window | Consumer rule §6.5 and §8 for Coven; residual in §10. Threads cannot observe "held". | this record |
+| **M5** stale `audit.rs` docs | Fixed. | `705fcda` |
+| **M6** rollback test passes without the guard | Fixed: asserts the guard's `ok = 1` refusal; with the guard removed the test fails. | `705fcda`; mutation log in the #144 evidence |
+| **M7** comparison counted decision agreement only; seed-stage denials; Cedar precomputation | Fixed: revision 2 corpus, rule-level agreement and seed-stage counts in the matrix, qualified claims (§9). | `07f1f35`, `faa231d` |
+| **M8** evidence qualifier counted an unattested close | Fixed: approver must equal `attestation.owner_principal`, method `owner_command`. | `222decf` (red 20/24, green 24/24) |
+| Nit: migration re-run called idempotent | Reworded (§4). | this record |
+| Nit: "opened after the marker" changed an unread field | Now meaningful: with id ordering the opening's row id is after the marker. | `c4f36d2` |
+| Nit: `rule()` parses message prefixes; `InvalidRecord` maps to `R` | Kept; diagnostic only. Follow-up candidate. | — |
+| Nit: `check_owner_attested_close` validates the record twice | Kept; correctness unaffected. | — |
+| Nit: H6 only on `validation_verdict` | Fixed with I2. | `705fcda` |
+| Nit: conformance vectors | Not applicable: no existing vector set covers close reasons. The gate still runs the existing vectors. | gate logs |
+
+The review found the v0.2.0 SQL unchanged apart from the shared state
+detection, 0.2.x readers failing closed on a v0.3.0 store, migration and
+rollback preserving rows, ids and `sqlite_sequence`, and the meaning
+("closed, outcome unknown, may have been written") matching the issue.
