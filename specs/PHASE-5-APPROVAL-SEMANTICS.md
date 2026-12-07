@@ -295,9 +295,27 @@ Delayed apply needs audit moments:
 | `proposal_rejected` | `evidence_diverged` | Deadline triggered replay and the evidence hash changed. |
 | `proposal_rejected` | `revalidation_failed` | Replay could not produce authoritative evidence. |
 | `proposal_rejected` | `superseded` | A newer proposal replaced this pending proposal before apply. |
+| `proposal_outcome_unresolved` | `recovery_unresolved` | The window is closed, and whether the write happened cannot be determined. Treat it as "may have been written". It is neither `applied` nor any `proposal_rejected` reason. Only an authenticated owner may attest it, and only for an interrupted apply or a history staged before the Coven #1305 store marker. Automatic recovery never writes it. |
 
 Deadline expiry is a trigger for revalidation, not a successful or failed
 terminal state by itself. There is no `proposal_expired` terminal event.
+
+**Owner-attested close for undeterminable outcomes (Val, 2026-11-30, decision
+4.2 option B; 0.3.0).** `recovery_unresolved` exists only for what option A
+cannot prove. A valid record:
+
+- names the owner principal as its approver;
+- binds an attestation to the proposal, its opening and its submission
+  receipt;
+- carries a digest of the authenticated owner request and a non-empty owner
+  rationale;
+- states which eligible fact makes the outcome undeterminable;
+- is decided at or after the original deadline;
+- is the window's only terminal.
+
+Contradictory histories stay integrity incidents, and this reason never closes
+them. Rules R1–R6 and H1–H7 are in
+[`docs/reviews/2026-12-06-owner-attested-close.md`](../docs/reviews/2026-12-06-owner-attested-close.md).
 
 **Restored opening after interrupted owner visibility (Val, 2026-12-03).** When the daemon restores a newly opened proposal from committed replay inputs, matching replay at or after the original deadline leaves the opening held and available for owner inspection if continuous visibility is unproven. The original opening and deadline remain part of its history. An authenticated owner who still wants the change submits a fresh proposal through normal intake and explicitly identifies that replacement when superseding the held proposal. A committed replacement reference and the owner's decision justify exactly one `proposal_rejected` close with reason `superseded` and no replay result. The replacement has a distinct proposal ID, submission receipt, opening and full veto period of its own. Only its own Gate-4 revalidation can authorize its apply. Recovery, elapsed time and repeated requests confer no additional authority.
 
