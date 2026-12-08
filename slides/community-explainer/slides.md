@@ -16,38 +16,6 @@ fonts:
   mono: 'JetBrains Mono'
 ---
 
-<style>
-:root {
-  --oc-purple-deep: #4A2E5C;
-  --oc-purple-mid: #8B6BA8;
-  --oc-purple-light: #C5BDED;
-  --oc-purple-accent: #D4B5FF;
-  --oc-gold: #E7C878;
-  --oc-sage: #4A7A3E;
-  --oc-red: #C44536;
-  --oc-bg: #0F0A14;
-  --oc-surface: #1A1825;
-  --oc-ink: #E8E4F5;
-}
-.slidev-layout { background: var(--oc-bg); color: var(--oc-ink); font-family: 'Inter', system-ui, sans-serif; }
-h1, h2 { font-family: 'EB Garamond', Georgia, serif; letter-spacing: -0.01em; }
-h1 { color: #fff; font-weight: 600; }
-h2 { color: var(--oc-purple-accent); font-weight: 500; }
-.label { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--oc-purple-mid); margin-bottom: 0.6rem; font-family: 'Inter', sans-serif; }
-.card { background: var(--oc-surface); border: 1px solid rgba(197,189,237,0.18); border-radius: 10px; padding: 1rem 1.2rem; color: var(--oc-ink); }
-.card strong { color: var(--oc-purple-accent); }
-.anti { background: rgba(196,69,54,0.08); border: 1px solid rgba(196,69,54,0.55); border-left: 4px solid var(--oc-red); border-radius: 8px; padding: 1rem 1.2rem; }
-.anti .anti-title { color: var(--oc-red); font-weight: 600; letter-spacing: 0.02em; font-size: 0.9rem; }
-.good { background: rgba(74,122,62,0.08); border: 1px solid rgba(74,122,62,0.55); border-left: 4px solid var(--oc-sage); border-radius: 8px; padding: 1rem 1.2rem; }
-.good .good-title { color: var(--oc-sage); font-weight: 600; letter-spacing: 0.02em; font-size: 0.9rem; }
-.pull { font-family: 'EB Garamond', Georgia, serif; font-size: 1.6rem; line-height: 1.35; color: #fff; border-left: 3px solid var(--oc-purple-accent); padding: 0.4rem 0 0.4rem 1.2rem; }
-code { color: var(--oc-purple-accent); background: rgba(212,181,255,0.08); padding: 0.1em 0.35em; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.92em; }
-.chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.chip-designed { background: rgba(139,107,168,0.18); color: var(--oc-purple-light); border: 1px solid rgba(139,107,168,0.45); }
-.chip-shipped { background: rgba(74,122,62,0.18); color: #A8D89A; border: 1px solid rgba(74,122,62,0.55); }
-.chip-deferred { background: rgba(197,189,237,0.08); color: var(--oc-purple-mid); border: 1px solid rgba(197,189,237,0.25); }
-.big { font-size: 3.2rem; font-family: 'EB Garamond', Georgia, serif; color: var(--oc-purple-accent); font-weight: 600; }
-</style>
 
 ---
 layout: default
@@ -96,7 +64,7 @@ layout: default
 ---
 
 <div style="position:absolute; inset:0; width:100%; height:100%; background-image:url('/s-problem.jpg'); background-size:cover; background-position:center; background-repeat:no-repeat;"></div>
-<div style="position:absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: rgba(15,10,20,0.72); border:1px solid rgba(197,189,237,0.25); border-radius: 8px; padding: 0.5rem 1.4rem; font-size: 0.95rem; color: #C5BDED; z-index:10;">
+<div style="position:absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: color-mix(in srgb, var(--oc-bg) 72%, transparent); border:1px solid color-mix(in srgb, var(--oc-purple-light) 25%, transparent); border-radius: 8px; padding: 0.5rem 1.4rem; font-size: 0.95rem; color: var(--oc-purple-light); z-index:10;">
 Four failure modes. One shared property: identity gets silently overwritten unless a gate says no.
 </div>
 
@@ -153,12 +121,12 @@ This is the mental model, and the words map one-to-one onto the code. Thread = a
 
 # Five channel-survival requirements.
 
-<div class="grid grid-cols-1 gap-3 mt-4" style="max-width: 920px;">
-  <div class="card"><span style="color: var(--oc-purple-accent); font-weight:600;">1 · Survives compaction</span> — identity holds when context gets summarized.</div>
-  <div class="card"><span style="color: var(--oc-purple-accent); font-weight:600;">2 · Survives injection</span> — a stray "you are now…" doesn't get a pen.</div>
-  <div class="card"><span style="color: var(--oc-purple-accent); font-weight:600;">3 · Survives the wrong writer</span> — <code>Deliberate</code> vs <code>Forced</code> are distinct channels. <strong>WARD-C1–C6</strong> governs what must hold under <code>Forced</code>.</div>
-  <div class="card"><span style="color: var(--oc-purple-accent); font-weight:600;">4 · Survives serialization</span> <span style="font-size:0.75rem; color: var(--oc-sage);">— new, numbered C7</span> — threads carry a <code>SerializationMarker</code> so protections survive export/import.</div>
-  <div class="card"><span style="color: var(--oc-purple-accent); font-weight:600;">5 · Fails closed</span> — when in doubt, the gate says <em>no.</em> That's not a feature; it's the point.</div>
+<div class="grid grid-cols-1 gap-2 mt-4" style="max-width: 920px;">
+  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">1 · Survives compaction</span> — identity holds when context gets summarized.</div>
+  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">2 · Survives injection</span> — a stray "you are now…" doesn't get a pen.</div>
+  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">3 · Survives the wrong writer</span> — <code>Deliberate</code> vs <code>Forced</code> are distinct channels. <strong>WARD-C1–C6</strong> governs what must hold under <code>Forced</code>.</div>
+  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">4 · Survives serialization</span> <span style="font-size:0.75rem; color: var(--oc-sage);">— new, numbered C7</span> — threads carry a <code>SerializationMarker</code> so protections survive export/import.</div>
+  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">5 · Fails closed</span> — when in doubt, the gate says <em>no.</em> That's not a feature; it's the point.</div>
 </div>
 
 <p style="margin-top: 1.2rem; font-size: 0.85rem; color: var(--oc-purple-mid);">C7 is <em>numbered</em> so its lineage from C1–C6 is preserved — a sibling, not a tacked-on afterthought.</p>
