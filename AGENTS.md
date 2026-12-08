@@ -52,7 +52,9 @@ state.
 4. For boundary work, read
    [`docs/testing/e2e-contract.md`](docs/testing/e2e-contract.md) and
    [`e2e/compatibility.toml`](e2e/compatibility.toml).
-5. Inspect the exact public types, predicates, SQL, and tests before proposing a
+5. Use the [code map](docs/agent/code-map.md) to find the module, its spec
+   section, its tests and the narrowest command that proves a change.
+6. Inspect the exact public types, predicates, SQL, and tests before proposing a
    change.
 
 ## Bootstrap and verification

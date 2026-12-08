@@ -45,6 +45,14 @@ checkpoints are under [History](#history).
 | [Dated reviews and evidence](reviews/README.md) | Index of every dated review, decision record, handoff and coherence packet. These records are immutable. |
 | [Plans and design specs](superpowers/README.md) | Implementation plans and design specs, with their delivery status. |
 | [Diagrams](diagrams/README.md) | What each architecture diagram shows, its sources, and how to regenerate it. |
+| [Design tokens](design/README.md) | The pinned OpenCoven palette that the diagrams, website and slide deck use, the diagram roles, and how to refresh it. |
+
+## Working in this repository
+
+| Doc | What it covers |
+|---|---|
+| [Code map](agent/code-map.md) | Every module, test, example and script: what it does, its spec section, whether it is protected, and the narrowest command that proves a change. Checked against the tree by `scripts/code-map-check.mjs`. |
+| [Worktrees and branches](contributing/worktrees-and-branches.md) | Branch names, where worktrees live, ownership and locks, and the read-only cleanup audit. |
 
 ## Who this is for
 
