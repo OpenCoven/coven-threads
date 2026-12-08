@@ -19,6 +19,7 @@ h1 { color: #fff; font-weight: 600; }
 h2 { color: var(--oc-purple-accent); font-weight: 500; }
 .label { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--oc-purple-mid); margin-bottom: 0.6rem; font-family: 'Inter', sans-serif; }
 .card { background: var(--oc-surface); border: 1px solid color-mix(in srgb, var(--oc-purple-light) 18%, transparent); border-radius: 10px; padding: 1rem 1.2rem; color: var(--oc-ink); }
+.card-compact { padding: 0.5rem 1rem; }
 .card strong { color: var(--oc-purple-accent); }
 .anti { background: color-mix(in srgb, var(--oc-red) 8%, transparent); border: 1px solid color-mix(in srgb, var(--oc-red) 55%, transparent); border-left: 4px solid var(--oc-red); border-radius: 8px; padding: 1rem 1.2rem; }
 .anti .anti-title { color: var(--oc-red); font-weight: 600; letter-spacing: 0.02em; font-size: 0.9rem; }

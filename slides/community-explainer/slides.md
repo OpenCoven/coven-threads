@@ -121,12 +121,12 @@ This is the mental model, and the words map one-to-one onto the code. Thread = a
 
 # Five channel-survival requirements.
 
-<div class="grid grid-cols-1 gap-3 mt-4" style="max-width: 920px;">
-  <div class="card"><span style="color: var(--oc-purple-accent); font-weight:600;">1 · Survives compaction</span> — identity holds when context gets summarized.</div>
-  <div class="card"><span style="color: var(--oc-purple-accent); font-weight:600;">2 · Survives injection</span> — a stray "you are now…" doesn't get a pen.</div>
-  <div class="card"><span style="color: var(--oc-purple-accent); font-weight:600;">3 · Survives the wrong writer</span> — <code>Deliberate</code> vs <code>Forced</code> are distinct channels. <strong>WARD-C1–C6</strong> governs what must hold under <code>Forced</code>.</div>
-  <div class="card"><span style="color: var(--oc-purple-accent); font-weight:600;">4 · Survives serialization</span> <span style="font-size:0.75rem; color: var(--oc-sage);">— new, numbered C7</span> — threads carry a <code>SerializationMarker</code> so protections survive export/import.</div>
-  <div class="card"><span style="color: var(--oc-purple-accent); font-weight:600;">5 · Fails closed</span> — when in doubt, the gate says <em>no.</em> That's not a feature; it's the point.</div>
+<div class="grid grid-cols-1 gap-2 mt-4" style="max-width: 920px;">
+  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">1 · Survives compaction</span> — identity holds when context gets summarized.</div>
+  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">2 · Survives injection</span> — a stray "you are now…" doesn't get a pen.</div>
+  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">3 · Survives the wrong writer</span> — <code>Deliberate</code> vs <code>Forced</code> are distinct channels. <strong>WARD-C1–C6</strong> governs what must hold under <code>Forced</code>.</div>
+  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">4 · Survives serialization</span> <span style="font-size:0.75rem; color: var(--oc-sage);">— new, numbered C7</span> — threads carry a <code>SerializationMarker</code> so protections survive export/import.</div>
+  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">5 · Fails closed</span> — when in doubt, the gate says <em>no.</em> That's not a feature; it's the point.</div>
 </div>
 
 <p style="margin-top: 1.2rem; font-size: 0.85rem; color: var(--oc-purple-mid);">C7 is <em>numbered</em> so its lineage from C1–C6 is preserved — a sibling, not a tacked-on afterthought.</p>
