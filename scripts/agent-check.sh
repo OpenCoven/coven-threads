@@ -38,11 +38,26 @@ if [[ -z "$toolchain_pin" || -z "$cargo_msrv" ]]; then
   exit 1
 fi
 
+# A mismatched rustc cannot prove the Rust steps, but every other step is
+# still worth running: run them, skip the Rust ones, and fail at the end with
+# the list of what did not run. CI remains the authority for the Rust lanes.
+rust_ok=1
+rust_skipped=()
 if [[ "$actual_rust" != "$toolchain_pin" ]]; then
+  rust_ok=0
   echo "error: selected rustc is ${actual_rust}; repository requires ${toolchain_pin}" >&2
+  echo "       running the non-Rust steps; the Rust steps will be reported as not run." >&2
   echo "run: bash scripts/agent-bootstrap.sh" >&2
-  exit 1
 fi
+
+# Runs a Rust step, or records it as not run when the toolchain is mismatched.
+rust_step() {
+  if (( rust_ok )); then
+    "$@"
+  else
+    rust_skipped+=("$*")
+  fi
+}
 
 if [[ "${toolchain_pin%.*}" != "$cargo_msrv" ]]; then
   echo "error: rust-toolchain.toml (${toolchain_pin}) and Cargo.toml MSRV (${cargo_msrv}) diverge" >&2
@@ -105,24 +120,32 @@ fi
 
 bash -n scripts/agent-bootstrap.sh scripts/agent-check.sh
 git diff --check
-cargo fmt --all -- --check
-cargo clippy --locked --workspace --all-targets -- -D warnings
+rust_step cargo fmt --all -- --check
+rust_step cargo clippy --locked --workspace --all-targets -- -D warnings
 node --test profiles/automation-authority/v1/tests/*.test.mjs
 node profiles/automation-authority/v1/run-vectors.mjs
 
 if [[ "$mode" == "fast" ]]; then
-  cargo test --locked -p coven-threads-core --lib
+  rust_step cargo test --locked -p coven-threads-core --lib
 else
-  cargo test --locked --workspace
+  rust_step cargo test --locked --workspace
 fi
 
 # Both features always run. Full verification also checks release artifacts;
 # the fast gate retains debug feedback. CI requires the release lane separately.
 if [[ "$mode" == full ]]; then
-  bash scripts/authority-differential-matrix.sh all
+  rust_step bash scripts/authority-differential-matrix.sh all
 else
-  bash scripts/authority-differential-matrix.sh debug
+  rust_step bash scripts/authority-differential-matrix.sh debug
 fi
 
 # Verification must not rewrite dependency resolution.
 git diff --exit-code -- Cargo.lock
+
+if (( ! rust_ok )); then
+  echo "error: the ${mode} gate is INCOMPLETE: rustc ${actual_rust} is not the pinned ${toolchain_pin}." >&2
+  echo "       Every non-Rust step above passed. These steps did not run:" >&2
+  printf '         %s\n' "${rust_skipped[@]}" >&2
+  echo "       Install the pinned toolchain (bash scripts/agent-bootstrap.sh) or rely on CI." >&2
+  exit 1
+fi

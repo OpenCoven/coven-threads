@@ -52,7 +52,9 @@ state.
 4. For boundary work, read
    [`docs/testing/e2e-contract.md`](docs/testing/e2e-contract.md) and
    [`e2e/compatibility.toml`](e2e/compatibility.toml).
-5. Inspect the exact public types, predicates, SQL, and tests before proposing a
+5. Use the [code map](docs/agent/code-map.md) to find the module, its spec
+   section, its tests and the narrowest command that proves a change.
+6. Inspect the exact public types, predicates, SQL, and tests before proposing a
    change.
 
 ## Bootstrap and verification
@@ -78,6 +80,10 @@ Two things to know:
 - The secret scans need the checksum-pinned `gitleaks`. Because the manifest
   sets `network_policy: bootstrap-only`, the gate never fetches it; if it is
   absent the gate says so and continues, and CI still enforces the check.
+- When the selected `rustc` is not the pinned version, the gate still runs
+  every non-Rust step. It then skips formatting, Clippy, the Rust tests and the
+  differential matrix, lists them, and **fails**. A mismatched machine gets
+  useful feedback but never a passing gate.
   Install it with `bash scripts/install-gitleaks.sh "$PWD/.tooling/bin"` and
   put that directory on `PATH`.
 
@@ -199,6 +205,15 @@ every other repository link to the build revision. The Markdown under `docs/`
 stays the only source of the words. A change that renames a heading, moves a
 listed page or edits `pages.json` must pass the website steps of the gate
 (`npm test`, `npm run build`, `npm run check` under `website/`).
+
+`node scripts/docs-check.mjs` checks every tracked Markdown file. It fails on a
+broken repository link or heading anchor, and on a document missing from its
+index: [`docs/README.md`](docs/README.md),
+[`docs/reviews/README.md`](docs/reviews/README.md) or
+[`docs/superpowers/README.md`](docs/superpowers/README.md). Both gates and CI
+run it through `scripts/tests/docs-check.test.mjs`. Dated records under
+`docs/reviews/` are immutable: add a new record and an index row instead of
+editing an old one.
 
 ## Completion evidence
 
