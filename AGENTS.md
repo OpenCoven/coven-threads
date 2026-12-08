@@ -80,6 +80,10 @@ Two things to know:
 - The secret scans need the checksum-pinned `gitleaks`. Because the manifest
   sets `network_policy: bootstrap-only`, the gate never fetches it; if it is
   absent the gate says so and continues, and CI still enforces the check.
+- When the selected `rustc` is not the pinned version, the gate still runs
+  every non-Rust step. It then skips formatting, Clippy, the Rust tests and the
+  differential matrix, lists them, and **fails**. A mismatched machine gets
+  useful feedback but never a passing gate.
   Install it with `bash scripts/install-gitleaks.sh "$PWD/.tooling/bin"` and
   put that directory on `PATH`.
 
