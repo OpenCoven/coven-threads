@@ -8,7 +8,7 @@ repository = "OpenCoven/coven"
 # It replaces the reviewed protected-main daemon 226bfcc8 (core 0021fd26) only
 # so the required check exercises 0.3.0 against its consumer. Val chooses the
 # reviewed Coven commit for main.
-ref = "69e91e4b4d73bfe69fcbd9d84c4813531b49160b"
+ref = "decda770ce23b8c230df32259e8147bd756c1f34"
 package = "coven-cli"
 threads_dependency_manifest = "crates/coven-cli/Cargo.toml"
 current_threads_rev = "9484d5b65e1fbac695c293858e10635521fe819f"
