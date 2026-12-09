@@ -32,16 +32,18 @@ Install the locked dependencies from the repository root:
 pnpm --dir slides/community-explainer install --frozen-lockfile
 ```
 
-Then, from `docs/diagrams/`:
+Then:
 
 ```sh
-./render.sh
+node docs/diagrams/build-theme.mjs   # theme and generated blocks from the token snapshot
+docs/diagrams/render.sh              # every src/*.mmd to NAME.svg and a 2x NAME.png
 ```
 
-It renders every `src/*.mmd` to `NAME.svg` and a 2x `NAME.png` through the
-shared [`mermaid-config.json`](mermaid-config.json) theme. Regeneration is
-byte-stable on a given toolchain (verified 2026-07-15: re-render diffed clean
-against the committed artifacts).
+`render.sh` renders through the shared [`mermaid-config.json`](mermaid-config.json).
+Re-rendering is byte-stable on a given toolchain. Verified on 2026-12-06: all
+six SVGs and six PNGs re-rendered identically. Before then, the note borders in
+`thread-tension-state.svg` changed on every render, because Mermaid draws them
+with randomized curves. The generated config now fixes `handDrawnSeed`.
 
 **Toolchain (pinned):**
 
@@ -52,19 +54,32 @@ against the committed artifacts).
 - A Chromium for puppeteer-core: `PUPPETEER_EXECUTABLE_PATH` if set, else
   Playwright's cached Chromium, else Google Chrome (see `resolve_chromium`
   in `render.sh`).
+- The diagram font is the token snapshot's reading stack (`Inter, "SF Pro Text",
+  system-ui, sans-serif`). Where Inter is not installed, Chromium falls back,
+  and line breaks can differ between machines.
 
-## Dark/light safety
+## Colors and dark/light safety
 
-The canvas is transparent, and the theme puts every glyph on a surface it
-owns: nodes, clusters, edge labels, and notes all carry explicit fills with
-explicit text colors, and free-floating text (titles, lines) uses mid-tone
-`#9B8BB4`, legible on both white and near-black page backgrounds. Do not add
-diagram text that sits directly on the transparent canvas in a theme-default
-color.
+Diagram colors come only from the pinned OpenCoven token snapshot. The roles,
+the mapping to tokens and the contrast rules are in
+[`docs/design/README.md`](../design/README.md). A source names a role with
+`class ID role` and declares a forbidden edge with
+`%% coven-links forbidden: <link index>`. It never contains a color, `style`,
+`classDef` or `linkStyle`. `build-theme.mjs` writes those between the
+`%% coven-theme:begin` and `%% coven-theme:end` markers.
+`node docs/diagrams/build-theme.mjs --check` fails on a stale theme, on a color
+in a source, or on any contrast pair below its minimum, and the gates run it
+through `scripts/tests/coven-design.test.mjs`.
 
-**Embedding:** embed the `.png` (rendered at 2x), not the `.svg` — mermaid's
+The canvas is transparent, and every glyph sits on a surface the theme owns:
+nodes, clusters, edge labels and notes all carry explicit charcoal fills with
+light text at WCAG AA or better. Lines use a lavender-grey that keeps 3:1 on
+white, GitHub dark and both Coven page backgrounds. Do not add diagram text
+that sits directly on the canvas.
+
+**Embedding:** embed the `.png` (rendered at 2x), not the `.svg`. Mermaid's
 `htmlLabels` emit `<foreignObject>` nodes, which many `<img>`-context
-renderers (including some GitHub paths) drop, losing every label. The SVGs
+renderers drop, losing every label; some GitHub paths are among them. The SVGs
 stay committed as the vector artifacts for direct viewing and print.
 
 ## Provenance
@@ -77,3 +92,6 @@ stay committed as the vector artifacts for direct viewing and print.
   audit found content drift in all five (worst: the old matrix contradicted
   `Channel::required_strand_kinds()` on every channel). Audit record: bead
   `threads-986.22.1`.
+- Restyled 2026-12-06 (#140) from the earlier plum palette to the pinned
+  OpenCoven brand profile. Only styling changed: each source's diff, with style,
+  class and generated lines removed, is empty.

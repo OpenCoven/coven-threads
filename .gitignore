@@ -27,8 +27,10 @@ __pycache__/
 
 /npm/dist/
 
-# Git worktrees (project-local)
+# Git worktrees (project-local; see docs/contributing/worktrees-and-branches.md)
 .worktrees/
+# Worktrees created by Claude Code sessions
+/.claude/worktrees/
 /.fastembed_cache
 *.bak-*
 /.playwright-cli
