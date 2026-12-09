@@ -2,12 +2,16 @@ schema_version = "opencoven.threads-compatibility/v1alpha1"
 
 [downstream.coven]
 repository = "OpenCoven/coven"
-# Reviewed protected-main composition of the identity, protected-route,
-# retired-corpus and read-only history-census contributions.
-ref = "226bfcc89ff6cad4bc9cc9618dad6fea970ecf58"
+# DRAFT, not for merge: the coven-threads 0.3.0 consumer with its review
+# answers, OpenCoven/coven draft pull request 1954 (tracked in
+# OpenCoven/coven#1949), which pins this branch's base, the #148 head 9484d5b6.
+# It replaces the reviewed protected-main daemon 226bfcc8 (core 0021fd26) only
+# so the required check exercises 0.3.0 against its consumer. Val chooses the
+# reviewed Coven commit for main.
+ref = "d663a67d3c2d9c5b854d51f758738165a8604289"
 package = "coven-cli"
 threads_dependency_manifest = "crates/coven-cli/Cargo.toml"
-current_threads_rev = "0021fd2662d0b82328371ee3a6957d645f776fda"
+current_threads_rev = "9484d5b65e1fbac695c293858e10635521fe819f"
 required_test_target = "threads_e2e"
 required_test_targets = [
   "threads_e2e",
