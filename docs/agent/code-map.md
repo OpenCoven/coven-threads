@@ -25,6 +25,7 @@ Section references written as a bare `§` point into
 | `docs/` | Explanatory documentation, dated records, plans. Descriptive, never normative. | ordinary review; `docs/reviews/` records are immutable |
 | `e2e/` | The pinned Coven revision and native daemon scenarios. | protected |
 | `scripts/` | Gates, guards, differentials and evidence tooling, with tests in `scripts/tests/`. | ordinary review |
+| `comparison/` | An executable comparison of the owner-attested close contract with Open Policy Agent and Cedar (#144). Not a workspace member and not a production dependency. | ordinary review |
 | `website/` | The documentation site rendered from `docs/`. | ordinary review |
 | `slides/` | The community explainer deck and the pinned Mermaid toolchain. | ordinary review |
 | `.github/workflows/` | CI. | protected |
@@ -48,9 +49,9 @@ the line-one property: Gate 4 fails closed (RFC-0001 §5.4).
 | `crates/coven-threads-core/src/ids.rs` | Newtype identifiers. | ID newtypes | §4 | no |
 | `crates/coven-threads-core/src/identity_invariants.rs` | Identity invariant compilation and predicates. | `IdentityInvariantSet`, `IdentityAwarePattern`, `AdvisoryProbes` | §2.3, §3.2; RFC-0001 §5.4 | yes |
 | `crates/coven-threads-core/src/surface_regions.rs` | Surface-region predicates and Gate-4 evidence replay. | `SurfaceRegionPredicate`, `SurfaceRegionRegistry`, `evidence_replay_hash` | §2.2, §3.3 | yes |
-| `crates/coven-threads-core/src/approval.rs` | Phase-5 approval paths, veto windows and typed closes. | `ApprovalPath`, `ApprovalPathKind`, `VetoWindow`, `WindowCloseReason` | [PHASE-5-APPROVAL-SEMANTICS](../../specs/PHASE-5-APPROVAL-SEMANTICS.md) | yes |
+| `crates/coven-threads-core/src/approval.rs` | Phase-5 approval paths, veto windows and typed closes. | `ApprovalPath`, `ApprovalPathKind`, `VetoWindow`, `WindowCloseReason`, `OwnerAttestation`, `UnresolvedEligibility` | [PHASE-5-APPROVAL-SEMANTICS](../../specs/PHASE-5-APPROVAL-SEMANTICS.md) | yes |
 | `crates/coven-threads-core/src/staging.rs` | `DegradeToProposal` staging records. | `PendingProposal`, `StagedEdit`, `StagedContents` | §5 | yes |
-| `crates/coven-threads-core/src/audit.rs` | The `ward_audit` record and the SQLite schema and migration contract. | `WardAuditRecord`, `AuditEventType`, `WARD_AUDIT_SCHEMA_SQL` | §3.4; RFC-0001 §5.6 | yes |
+| `crates/coven-threads-core/src/audit.rs` | The `ward_audit` record and the SQLite schema and migration contract. | `WardAuditRecord`, `AuditEventType`, `WARD_AUDIT_SCHEMA_SQL`, `WARD_AUDIT_MIGRATION_V030_SQL`, `check_owner_attested_close` | §3.4; RFC-0001 §5.6 | yes |
 | `crates/coven-threads-core/src/portability.rs` | `.weave` export and import, and the lossy one-way `.af` export. | `PortableWeave`, `export_weave`, `export_af`, `from_json_bytes` | [PHASE-3-PORTABILITY](../../specs/PHASE-3-PORTABILITY.md); §3.3 | yes |
 | `crates/coven-threads-core/src/lib.rs` | Crate root and module list. | — | — | no |
 
@@ -89,9 +90,12 @@ or to a vector updates the port in the same pull request.
 | `crates/coven-threads-core/tests/automation_authority_vectors.rs` | All 133 profile vectors against the Rust port. |
 | `crates/coven-threads-core/tests/promotion_seam_conformance.rs` | [The promotion seam contract](../seam-promotion-write-contract.md) §§2–5 mapped to public contracts. |
 | `crates/coven-threads-core/tests/output_format_region.rs` | Closed output-format regions never confer authority over other content. |
+| `crates/coven-threads-core/tests/owner_attested_close.rs` | The owner-attested `recovery_unresolved` close and the `current_v030` schema: rules R1–R6 and H1–H8 of the [design record](../reviews/2026-12-06-owner-attested-close.md), migration, re-run and refusing rollback. |
+| `crates/coven-threads-core/tests/owner_attested_close_review.rs` | Regressions from the independent review of that close, each checked in both the validator and the store triggers. |
 | `crates/coven-threads-core/examples/automation_authority_batch.rs` | Answers differential cases in one process, for `scripts/automation-authority-differential.mjs`. |
 | `crates/coven-threads-core/examples/automation_authority_keyring_batch.rs` | The ordered-keyring companion batch. |
 | `crates/coven-threads-core/examples/generate_phase5_retired_ward_corpus.rs` | Emits the retired-Ward corpus as canonical JSON. |
+| `crates/coven-threads-core/examples/owner_attested_close_eval.rs` | The Threads adapter for the engine comparison: evaluates each case in the validator and in a fresh v0.3.0 store, for `node comparison/run.mjs`. |
 
 Unit tests live beside the code in each module (`#[cfg(test)]`).
 
