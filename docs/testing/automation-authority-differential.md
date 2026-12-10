@@ -4,7 +4,7 @@ The mandatory [profile manifest](../../profiles/automation-authority/v1/manifest
 
 ## Reproduction and toolchain
 
-[`.node-version`](../../.node-version) pins Node 24.22.0, a supported [Node 24 LTS release](https://nodejs.org/en/download/archive/v24.22.0) checked on 2026-10-28. Bootstrap, the local gate, matrix driver, and relevant CI jobs enforce the exact release. Setup actions use immutable commit refs and cannot be conditional or continue after a failed setup. Rust remains 1.88.0 for this library; the pinned real-daemon compatibility jobs retain their separate existing 1.95.0 consumer toolchain.
+[`.node-version`](../../.node-version) pins Node 24.22.0, a supported [Node 24 LTS release](https://nodejs.org/en/download/archive/v24.22.0) checked on 2026-10-28. Bootstrap, the local gate, matrix driver, and relevant CI jobs enforce the exact release. Setup actions use immutable commit refs and cannot be conditional or continue after a failed setup. Rust remains 1.88.0 for this library; the pinned real-daemon compatibility jobs use their separate 1.99.1 consumer toolchain.
 
 ```sh
 bash scripts/agent-bootstrap.sh

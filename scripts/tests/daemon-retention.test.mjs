@@ -109,8 +109,8 @@ test("passing report bindings require all four actual nonzero target results", a
     coven_sha: "226bfcc89ff6cad4bc9cc9618dad6fea970ecf58",
     threads_sha: "a".repeat(40), local_threads_override_active: true, coven_lock_overlay_sha256: "c".repeat(64) };
   const report = { schema_version: "opencoven.threads-native-reliability/v1", status: "passed", run_id: "42", run_attempt: "1",
-    event: "schedule", platform: "linux", runner_os: "Linux", arch: "x64", kernel: "synthetic", node: "v24.22.0", rustc: "rustc 1.95.0 (synthetic)",
-    cargo: "cargo 1.95.0 (synthetic)", coven_sha: observation.coven_sha, threads_sha: "a".repeat(40),
+    event: "schedule", platform: "linux", runner_os: "Linux", arch: "x64", kernel: "synthetic", node: "v24.22.0", rustc: "rustc 1.99.1 (synthetic)",
+    cargo: "cargo 1.99.1 (synthetic)", coven_sha: observation.coven_sha, threads_sha: "a".repeat(40),
     coven_lock_overlay_sha256: "c".repeat(64), first_attempt: true, first_attempt_qualified: true,
     target_runs: targets.map(target => ({ target, status: "passed", command: ["cargo", "test", "--locked", "--message-format=json", "-p", "coven-cli", "--features", "threads-test-clock", "--test", target, "--", "--nocapture"],
       process: { exit_code: 0, signal: null, spawn_error: null },

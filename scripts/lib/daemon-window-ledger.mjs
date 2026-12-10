@@ -29,7 +29,7 @@ export function validateWindowDeclaration(d) {
     const heads=new Set();
     nativeRunners.forEach((os,i)=>{
       const p=series.profiles[os];
-      if(!p || !isDeepStrictEqual(Object.keys(p).sort(),["arch","cargo","coven_sha","lock_sha256","node","platform","rustc","threads_sha"]) || p.coven_sha !== inventory.coven_ref || !sha(p.threads_sha) || !digest(p.lock_sha256) || p.platform !== ["linux","darwin","win32"][i] || !/^[a-z0-9_-]+$/.test(p.arch ?? "") || p.node !== "v24.22.0" || !/^rustc 1\.95\.0 /.test(p.rustc ?? "") || !/^cargo 1\.95\.0 /.test(p.cargo ?? "")) refuse("incomplete source/tool/platform profile");
+      if(!p || !isDeepStrictEqual(Object.keys(p).sort(),["arch","cargo","coven_sha","lock_sha256","node","platform","rustc","threads_sha"]) || p.coven_sha !== inventory.coven_ref || !sha(p.threads_sha) || !digest(p.lock_sha256) || p.platform !== ["linux","darwin","win32"][i] || !/^[a-z0-9_-]+$/.test(p.arch ?? "") || p.node !== "v24.22.0" || !/^rustc 1\.99\.1 /.test(p.rustc ?? "") || !/^cargo 1\.99\.1 /.test(p.cargo ?? "")) refuse("incomplete source/tool/platform profile");
       heads.add(p.threads_sha);
     });
     if(heads.size !== 1) refuse("series mixes Threads heads");

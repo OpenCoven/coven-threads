@@ -43,7 +43,7 @@ jobs:
         run: node scripts/daemon-compatibility.mjs e2e/compatibility.toml ../coven
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # master
         with:
-          toolchain: 1.95.0
+          toolchain: 1.99.1
       - name: Exercise all four daemon targets with the current Threads checkout
         working-directory: threads
         env:
