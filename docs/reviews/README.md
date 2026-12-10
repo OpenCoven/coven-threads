@@ -61,3 +61,4 @@ coherence acceptance (#13) or the later freeze or reaffirmation (#14).
 | 2026-11-28 | [Held audit candidate evidence](2026-11-28-coherence-evidence.md) | evidence | What the November 28 replay of eight audit journeys and 25 census observations proves, and what it doesn't. |
 | 2026-11-28 | [Kani measurement](2026-11-28-kani-measurement.md) | evidence | The one-time Kani measurement of the bounded authority model: four safety harnesses and the erratum-1 control. |
 | 2026-12-03 | [Restored-window supersession](2026-12-03-restored-window-supersession.md) | evidence | Criterion 4 evidence for restored windows after Val selected explicit owner supersession and fresh intake. |
+| 2026-12-10 | [Requalification rehearsal](2026-12-10-requalification-rehearsal.md) | evidence | A rehearsal of the common-tuple requalification at the 0.3.0 candidate tuple (Coven `61471a00`, Threads `9484d5b`): per-criterion status, replay counts and gaps. It accepts nothing. |
