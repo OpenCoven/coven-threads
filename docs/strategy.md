@@ -176,8 +176,9 @@ canonical contract, obtain that decision rather than silently narrowing #13.
 **Tracking:** #31, completed rollout #64/#65, and
 [`e2e/compatibility.toml`](../e2e/compatibility.toml).
 
-The reviewed daemon pin is `226bfcc89ff6cad4bc9cc9618dad6fea970ecf58`;
-its committed core is `0021fd2662d0b82328371ee3a6957d645f776fda`.
+The reviewed daemon pin is `a88b603d94439877b3c6df14ac46b17c2a6ac90e`;
+its committed core is `7b5a9e688bff46bf9093e6065820921d119c4747`. It
+replaced `226bfcc8`, whose first-attempt receipts below remain as history.
 The manifest is `ready` and the dedicated PR/main lane requires all four
 daemon targets. #65 normally landed, then the sixth strict required context
 was activated under the authorized engineering scope. The separate latest-main

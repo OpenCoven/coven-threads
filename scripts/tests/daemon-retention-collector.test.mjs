@@ -69,7 +69,7 @@ function addValidSyntheticArtifact(f,terminalControl=null) {
     event: "schedule", platform: "linux", runner_os: "Linux", arch: "x64", kernel: "synthetic", node: "v24.22.0",
     rustc: "rustc 1.99.1 (synthetic)", cargo: "cargo 1.99.1 (synthetic)", first_attempt: true, first_attempt_qualified: true,
     coven_sha: inventory.coven_ref, threads_sha: "a".repeat(40), coven_lock_overlay_sha256: "c".repeat(64), target_runs: runs,
-    journeys: { manifests: 112, junit_cases: 112, scenarios } };
+    journeys: { manifests: 142, junit_cases: 142, scenarios } };
   for (const [name, data] of [["reliability.json", report], ["observation.json", observation], ["targets.json", runs]]) {
     writeFileSync(join(dir, name), JSON.stringify(data));
   }
@@ -104,7 +104,7 @@ test("full synthetic archived bytes qualify only the explicitly successful OS ro
   const f = fixture(t); addValidSyntheticArtifact(f);
   const result = collectAttempt(42, 1, join(f.root, "archive"), f.read);
   assert.equal(result.record.rows[0].state, "qualified");
-  assert.equal(result.record.rows[0].journeys.manifests, 112);
+  assert.equal(result.record.rows[0].journeys.manifests, 142);
   assert.deepEqual(result.record.rows.map(r => r.first_attempt_qualified), [true, false, false]);
   assert.deepEqual(readFileSync(join(result.destination, "ubuntu-24.04", "original.zip")), f.zip);
   verifyArtifactIndex(result.destination);
