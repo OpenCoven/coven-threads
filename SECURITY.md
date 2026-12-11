@@ -14,7 +14,7 @@ Report security issues by direct message to Val (@BunsDev on GitHub) — do not 
 
 ## Trust model
 
-Read `../coven/docs/SAFETY-MODEL.md`. `coven-threads` inherits the daemon's trust model and adds only *typed protected surface* validation on top. It does not open new network surfaces, does not accept remote configuration, does not hold secrets.
+The [Coven safety model](https://docs.opencoven.ai/docs/reference/safety) defines the daemon boundary and client trust assumptions. Threads provides typed protected-surface validation and an automation-authority profile for signed decisions. The daemon owns IPC, authoritative inputs, key storage and effects. [Threads architecture](docs/architecture.md) · [Automation Authority Profile](docs/automation-authority-profile.md)
 
 ## Reproducibility
 
@@ -98,11 +98,7 @@ not certify daemon authority, deployed behavior, branch protection, or human
 review. Pull-request code can modify CI, so maintainer review and required-check
 policy remain separate controls.
 
-"Independent" describes a separate privacy job, not a checker that PR authors
-cannot modify. An immutable enforcement design must also govern the calling
-workflow. Do not execute untrusted PR code in a privileged workflow context
-as a shortcut. Current repository CI does not prove daemon authority or
-current-checkout downstream compatibility; see the [delivery strategy](docs/strategy.md).
+The separate privacy job can be changed by pull-request code and depends on the repository's workflow and branch controls. Keep untrusted PR code out of privileged workflow contexts. The required pinned daemon job independently exercises compatibility at the reviewed source pair. The [E2E contract](docs/testing/e2e-contract.md#10-ci-rollout) and [delivery ledger](docs/phases.md#current-decision) record its scope.
 
 Policy provenance: adapted the categories and separate default-secret scan
 from `OpenCoven/coven-memory` at

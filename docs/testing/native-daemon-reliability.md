@@ -10,6 +10,10 @@ The existing canary proves that the selected daemon uses the exact current Threa
 
 Every captured journey must have a passed, setup-complete manifest with captured fixture evidence, matching Coven/Threads commits, the resolved lock digest, native platform, active local override and a clean Threads source. Its matching JUnit must parse as one actual passing test with matching scenario identity and no failure/error/skip element. Missing, empty, partial, contradictory or mismatched evidence fails qualification. The downstream checkout is intentionally modified only by its recorded Cargo overlay; its dirty flag is not interpreted as unmodified committed bytes. Existing source/config/lock guards define that exception.
 
+The [current scenario inventory](../../e2e/native-daemon-scenarios.json) binds the harness sources at the reviewed manifest pin by SHA-256. At Coven `a88b603d`, it requires 142 journey pairs on Linux, 141 on macOS and 116 on Windows. Every pair requires matching synthetic request/response evidence and a daemon log. The [delivery ledger](../phases.md#current-decision) records the first run at this pin. The per-source inventory below is historical.
+
+### Historical inventory at Coven `226bfcc8`
+
 `e2e/native-daemon-scenarios.json` enumerates the pinned harness's exact scenario inventory: 86 common scenarios, 25 additional Unix scenarios and one additional Linux scenario. It binds the scenario-generating source files by SHA-256, including each loop and helper expansion. Linux therefore requires 112 distinct pairs, macOS 111 and Windows 86, with no missing, duplicate or extra scenario. Linux's 112 agrees with the retained required-pin receipt; the other counts are source-derived expectations pending native execution, not claimed passing results. A new daemon pin or changed harness source requires a reviewed inventory update. Each pair also requires valid captured request/response JSON and a nonempty daemon log. Nested JUnit suites or additional cases are refused.
 
 ## Retained evidence
@@ -18,7 +22,7 @@ Each OS/run/attempt receives a new artifact directory and unique uploaded artifa
 
 The runner never retries. A GitHub rerun retains a new attempt identity: even if execution passes, it records `retry-passed` and returns failure so the original failing first attempt cannot be turned into a qualifying green. Local execution without a GitHub attempt can supply local engineering results but cannot qualify as a hosted first attempt. A cancelled or setup-failed job with no evidence is not a pass; artifact upload is unconditional and missing files cause an upload failure. GitHub run/job metadata must also be retained by the later ledger, because a runner terminated before the wrapper starts cannot write a receipt.
 
-Artifacts are retained for 45 days so a subsequent 30-day ledger can still authenticate the full window. This does not establish a coverage floor, flake rate, 30-day reliability rate, physical power-loss guarantee, current-main daemon acceptance, installed-binary certification or Phase-5 human acceptance. The reviewed pin predates later durability repairs. Coverage measurement, flake-trend retention and the first-attempt ledger remain separately scoped outcomes of the active goal; no historical window is transferred to this new matrix.
+Artifacts are retained for 45 days so a subsequent 30-day ledger can still authenticate the full window. This does not establish a coverage floor, flake rate, 30-day reliability rate, physical power-loss guarantee, current-main daemon acceptance, installed-binary certification or Phase-5 human acceptance. Qualification applies to the selected source pair and its declared, retained first-attempt opportunities. Coverage measurement, flake-trend retention and the first-attempt ledger remain separately scoped outcomes of the active goal; no historical window is transferred to this new matrix.
 
 ## Execution and activation
 

@@ -10,22 +10,20 @@ If you are new here, read [concepts.md](concepts.md) first. Everything else assu
 
 ## Current status
 
-**November 28, 2026.** Phases 0–4 remain frozen. Val deferred Phase 5 on November 26–27. Seven coherence criteria have acceptances limited to specific revisions. Audit completeness remains unresolved, and all eight criteria need evidence on one common set of revisions before Val can reconsider coherence and then freeze. [Coherence decision](https://github.com/OpenCoven/coven-threads/issues/13#issuecomment-7207324591) · [Freeze decision](https://github.com/OpenCoven/coven-threads/issues/14#issuecomment-7214040820) · [Delivery plan](strategy.md#work-remaining-for-phase-5)
+**Phase 5 remains active.** The four September engineering dossiers have revision-specific acceptances. The open coherence and freeze decisions, audit recovery work, and current compatibility sources are tracked in the [delivery ledger](phases.md#current-decision).
 
-The [delivery ledger](phases.md) is the authoritative status record. This
-paragraph summarizes it and changes only when the ledger does. Earlier
-checkpoints are under [History](#history).
+Earlier checkpoints are under [History](#history).
 
 ## Contracts and concepts
 
 | Doc | What it covers |
 |---|---|
 | [concepts.md](concepts.md) | The vocabulary (Thread, Weave, Strand, Channel), the two-compaction contract, the five channel-survival invariants, the descriptor-vs-predicate anti-pattern. **Read this first.** |
-| [architecture.md](architecture.md) | Where coven-threads sits in the stack, the end-to-end enforcement flow, the `ward.audit` store, relationship to RFC-0001 and `coven/docs/SAFETY-MODEL.md`. |
+| [architecture.md](architecture.md) | Where coven-threads sits in the stack, the end-to-end enforcement flow, the `ward.audit` store, relationship to RFC-0001 and the [Coven safety model](https://docs.opencoven.ai/docs/reference/safety). |
 | [authority-model.md](authority-model.md) | Gate 4 fail-closed as a conformance requirement, the three verdicts (Permit / DegradeToProposal / Reject), the thread tension state machine and repair path. |
 | [automation-authority-profile.md](automation-authority-profile.md) | Operation-specific automation authority, approvals, proposal-only downgrade, replay/TOCTOU, privacy, and portable vectors. |
 | [channels-and-strands.md](channels-and-strands.md) | The four channels of load, the five strand types, which strands each channel structurally requires, WARD-C1–C7. |
-| [seam-promotion-write-contract.md](seam-promotion-write-contract.md) | The integration contract between coven-memory promotion and the weave, for when promotion writes reach a guarded surface. Contract text only; no conforming implementation exists yet. |
+| [seam-promotion-write-contract.md](seam-promotion-write-contract.md) | The integration contract between coven-memory promotion and the weave, for when promotion writes reach a guarded surface. Contract and conformance fixtures for a producer-to-daemon boundary. See the seam for runtime evidence scope. |
 | [faq.md](faq.md) | Anticipated questions, answered honestly with sources. |
 | [glossary.md](glossary.md) | Every named term, one line each, alphabetical, with links to depth. |
 

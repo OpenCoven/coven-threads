@@ -11,14 +11,14 @@ flowchart TB
   subgraph DAEMON["coven daemon — the trust boundary (Rust; every client untrusted)"]
     direction TB
     WARD["Ward<br/>Gate 1 authorization · Gate 2 materialization"]
-    CT["coven-threads-core<br/><i>authority-boundary gate layer —<br/>imported validator crate, reachable only in here</i>"]
-    WARD -->|"consults per tier-0 target"| CT
+    CT["coven-threads-core<br/><i>Imported validator crate<br/>Daemon calls it with authoritative inputs</i>"]
+    WARD -->|"calls for gated targets"| CT
   end
 
   F["Familiar-controlled processes<br/>runtimes · harnesses · clients"]
 
-  DAEMON -->|"sole write authority<br/>(gated, audited)"| P
-  F -->|"requests over unix socket<br/>(untrusted for enforcement)"| DAEMON
+  DAEMON -->|"Gated, audited effects<br/>in a conforming deployment"| P
+  F -->|"requests over local IPC<br/>(untrusted for enforcement)"| DAEMON
   F -.-x|"NO write path — RFC-0001 §5.1:<br/>MUST NOT modify the Ward ·<br/>restart the authority · bypass gates"| P
   class P primary
   class DAEMON trusted
