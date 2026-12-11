@@ -4,7 +4,7 @@ The mandatory [profile manifest](../../profiles/automation-authority/v1/manifest
 
 ## Reproduction and toolchain
 
-[`.node-version`](../../.node-version) pins Node 24.22.0, a supported [Node 24 LTS release](https://nodejs.org/en/download/archive/v24.22.0) checked on 2026-10-28. Bootstrap, the local gate, matrix driver, and relevant CI jobs enforce the exact release. Setup actions use immutable commit refs and cannot be conditional or continue after a failed setup. Rust remains 1.88.0 for this library; the pinned real-daemon compatibility jobs retain their separate existing 1.95.0 consumer toolchain.
+[`.node-version`](../../.node-version) pins Node 24.22.0, a supported [Node 24 LTS release](https://nodejs.org/en/download/archive/v24.22.0) checked on 2026-10-28. Bootstrap, the local gate, matrix driver, and relevant CI jobs enforce the exact release. Setup actions use immutable commit refs and cannot be conditional or continue after a failed setup. Rust remains 1.88.0 for this library; the pinned real-daemon compatibility jobs use their separate 1.99.1 consumer toolchain.
 
 ```sh
 bash scripts/agent-bootstrap.sh
@@ -55,6 +55,6 @@ The six shadowed Rust guards were extracted without changing their bodies, messa
 
 ## Delivery boundaries
 
-Parser delivery remains [#92 / #97](https://github.com/OpenCoven/coven-threads/pull/97), keyring delivery remains [#93 / #98](https://github.com/OpenCoven/coven-threads/pull/98), and reproducibility, multifaults, code accounting and build profiles remain [#94](https://github.com/OpenCoven/coven-threads/issues/94). Completion requires the sibling deliveries and final composed exact-head evidence; local composition does not attest that a sibling has merged. The [parent #88](https://github.com/OpenCoven/coven-threads/issues/88) must map every original gap to merged source and toolchain proof before closure.
+The parser, keyring and composed matrix work is delivered. The [#88 closeout](https://github.com/OpenCoven/coven-threads/issues/88) maps the original gaps to merged source and toolchain evidence. Consult the landed [parser PR](https://github.com/OpenCoven/coven-threads/pull/97), [keyring PR](https://github.com/OpenCoven/coven-threads/pull/98), and [matrix work](https://github.com/OpenCoven/coven-threads/issues/94) for their original receipts. The current corpus is defined by the manifest and each run records its actual counts.
 
 The pinned daemon gate retains its four real targets and immutable Coven pin. Library/differential evidence does not certify current-daemon automation effects, production installation, human coherence or freeze. Coven remains the authenticated writer/runtime, Familiar Contract owns identity, Psyche owns orchestration, and SDK/Cave consume authority evidence. Rollback restores the candidate commits together, preserving the matrix/aggregate dependency so release failures cannot become a green required context.

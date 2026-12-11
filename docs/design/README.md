@@ -79,13 +79,7 @@ Rules:
 
 ## Committed exports
 
-- `slides/community-explainer/coven-threads-community-explainer.pdf` is a
-  13-page export of the deck with this palette. It was regenerated on
-  2026-12-06 (#140) from the pinned toolchain below. Val chose to replace the
-  July 2026 launch-night PDF. That PDF was assembled by hand with ImageMagick
-  and included three artwork slides (Show'n Spells, The Core Move, Enforcement
-  Flow) whose images are not in the repository. Those three are now the text
-  slides from `slides.md`.
+- [Community explainer PDF](../../slides/community-explainer/coven-threads-community-explainer.pdf) is the current 12-page deck export. The December 11 refresh explains the daemon boundary, proposal lifecycle, portability, and Phase 5 delivery status. It uses the same palette and pinned Slidev toolchain as the December 6 #140 export.
 - `docs/coven-threads-explainer.pdf` is a **dated historical artifact**: a
   6-page LaTeX explainer from July 15, 2026 (`299e07a`), typeset before this
   palette existed. Its source is not in the repository, so it cannot be

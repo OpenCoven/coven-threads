@@ -137,8 +137,8 @@ export function runNativeReliability(covenPath, artifactPath, env = process.env)
       }
       if (result.error || result.status !== 0) throw new Error(`${executable} ${args[0]} failed (${result.status ?? result.signal ?? "spawn"})`);
       if (["rustc", "cargo"].includes(executable) && args[0] === "--version" &&
-          !result.stdout.startsWith(`${executable} 1.95.0 `)) {
-        throw new Error("native matrix requires the existing daemon Rust/Cargo 1.95.0 tuple");
+          !result.stdout.startsWith(`${executable} 1.99.1 `)) {
+        throw new Error("native matrix requires the daemon Rust/Cargo 1.99.1 tuple");
       }
       return result.stdout.trim();
     };
@@ -151,8 +151,8 @@ export function runNativeReliability(covenPath, artifactPath, env = process.env)
     report.rustc = observation.rustc;
     report.cargo = observation.cargo;
     report.coven_lock_overlay_sha256 = observation.coven_lock_overlay_sha256;
-    if (!/^rustc 1\.95\.0 /.test(observation.rustc) || !/^cargo 1\.95\.0 /.test(observation.cargo)) {
-      throw new Error("native matrix requires the existing daemon Rust/Cargo 1.95.0 tuple");
+    if (!/^rustc 1\.99\.1 /.test(observation.rustc) || !/^cargo 1\.99\.1 /.test(observation.cargo)) {
+      throw new Error("native matrix requires the daemon Rust/Cargo 1.99.1 tuple");
     }
     report.journeys = qualifyJourneys(join(artifacts, "journeys"), {
       ...observation, platform: nativePlatform, expected_scenarios: expectedScenarios,

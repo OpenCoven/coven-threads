@@ -8,21 +8,16 @@ hand-edited. If a diagram disagrees with
 (decision record), or the shipped crate, the diagram is wrong; recreated
 2026-07-15 against both (bead `threads-986.22`).
 
-> Historical scope: `enforcement` depicts the original Phase-2 integration,
-> including a staging branch that must not authorize protected proposals.
-> `delayed-apply-scheduler` illustrates the intended windowed lifecycle, not
-> complete acceptance of every approval path. Read the current
-> [authority model](../authority-model.md) and [delivery ledger](../phases.md)
-> alongside these snapshots. This audit does not certify the PDF or slide deck.
+The stack shows the isolation required in a conforming deployment. The enforcement diagram traces the pinned daemon's edit and proposal boundaries. The delayed-apply diagram shows the required approval flow and 0.2.0 audit vocabulary. Use the [architecture](../architecture.md) for source links and the [delivery ledger](../phases.md#current-decision) for the scope of actual execution evidence.
 
 | Diagram | What it shows | Form (why) | Source of truth |
 |---|---|---|---|
-| `stack.{svg,png}` | Where the gate layer sits: familiar-controlled processes → daemon trust boundary (containing `coven-threads-core` as the imported validator crate) → protected surfaces, with the RFC-0001 §5.1 no-write-path cut drawn | flowchart with containment subgraph + forbidden edge — the containment *is* the Phase 2 architecture | PHASE-0-DESIGN §1, §3.1–3.2; RFC-0001 §5.1; `coven/docs/SAFETY-MODEL.md` |
-| `enforcement.{svg,png}` | The shipped Phase 2 write path: `apply_familiar_edits` → `Ward::evaluate` → blocked-unit refusal → coven-threads gate → `Reject` / `DegradeToProposal` (staged) / `Permit` (`Ward::apply`), every verdict appended to `ward_audit` | decision flowchart — the verdict branching is the story | PHASE-0-DESIGN §5; coven PR #382 (`threads_gate.rs`, `api.rs`) |
+| `stack.{svg,png}` | Same-user local IPC reaches the daemon, which contains Threads and owns gated effects. The forbidden edge marks the independent write path excluded by RFC-0001 §5.1. | Trust-boundary containment | [Architecture](../architecture.md#where-coven-threads-sits) |
+| `enforcement.{svg,png}` | Daemon intake refuses a blocked or protected proposal target. An eligible direct edit clears authority and commit checks, and an eligible staged proposal follows its approval path. | Decision flowchart | [Enforcement flow](../architecture.md#the-end-to-end-enforcement-flow) |
 | `weave-thread-strand.{svg,png}` | Vocabulary as the types relate: Weave carries an authoritative `PatternPredicate` (descriptor derived, **never enforced on** — §2.2 anti-pattern) and threads = `(surface → writer)` pairs, each with `holds_under` channels and a Vec of strands | containment subgraphs; dashed derive edge for the anti-pattern | PHASE-0-DESIGN §2.1–2.3; `src/{weave,thread,strand,pattern}.rs` |
 | `thread-tension-state.{svg,png}` | The tension state machine (`Holds`/`Frayed`/`Snapped`) with the `holds_under(channel)` answer each state produces, incl. the fail-closed `NotCovered` answer | stateDiagram-v2 — a state machine is a state machine; verdicts are answers, not states, so they ride as notes | `src/thread.rs` (`TensionState`, `holds_under`, `fray`, `snap`); `src/fray.rs`; PHASE-0-DESIGN §2.3, §5 |
 | `channel-strand-matrix.{svg,png}` | Exactly which strand kinds each channel's floor requires: Deliberate — none (consent is the gate); Forced — ContentHash + ManifestEntry (WARD-C1–C6); Serialization — SerializationMarker (WARD-C7); Mutation — ContentHash | per-channel grouping (box contents *are* the floor; no cross-arrow spaghetti) | `src/channel.rs` (`Channel::required_strand_kinds`); PHASE-0-DESIGN §2.4 |
-| `delayed-apply-scheduler.{svg,png}` | The Phase 5 delayed-apply lifecycle: daemon classification assigns `ApprovalPath` (never derived from `Channel`), pending-visible veto window (`opened_at` · minimum-visible floor · deadline), veto/supersession closes, deadline-triggered evidence replay deciding apply vs fail-closed reject, the blocked `AwaitingHumanApproval` lane, and a reason-tagged audit row at every transition — no path reaches APPLY without live daemon re-materialization, and no provisional apply exists | decision flowchart with daemon containment + a forbidden provisional-apply edge — the single audited road to APPLY is the story | PHASE-5-APPROVAL-SEMANTICS §4 + decision 2 (also 1, 7, 8); coven PR #430 (daemon-owned scheduler); `src/approval.rs`, `src/audit.rs` |
+| `delayed-apply-scheduler.{svg,png}` | Windowed, human-approval, and non-windowed auto paths converge on final live validation. An opened window has submission, opening, and one typed terminal record. | Approval and audit flow | [Delayed apply](../architecture.md#the-delayed-apply-flow) · [Audit lifecycle](../architecture.md#the-audit-lifecycle) |
 
 ## Regenerating
 
@@ -39,11 +34,7 @@ node docs/diagrams/build-theme.mjs   # theme and generated blocks from the token
 docs/diagrams/render.sh              # every src/*.mmd to NAME.svg and a 2x NAME.png
 ```
 
-`render.sh` renders through the shared [`mermaid-config.json`](mermaid-config.json).
-Re-rendering is byte-stable on a given toolchain. Verified on 2026-12-06: all
-six SVGs and six PNGs re-rendered identically. Before then, the note borders in
-`thread-tension-state.svg` changed on every render, because Mermaid draws them
-with randomized curves. The generated config now fixes `handDrawnSeed`.
+`render.sh` renders through the shared [`mermaid-config.json`](mermaid-config.json). The generated `handDrawnSeed` fixes randomized Mermaid geometry. The December 6 render reproduced all exports byte for byte. In the December 11 refresh, the three updated SVGs reproduced exactly and the stack PNG showed small rasterization differences across repeated renders. Compare the SVG and inspect the PNG at its intended size when reviewing an export.
 
 **Toolchain (pinned):**
 
