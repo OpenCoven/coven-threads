@@ -176,8 +176,9 @@ canonical contract, obtain that decision rather than silently narrowing #13.
 **Tracking:** #31, completed rollout #64/#65, and
 [`e2e/compatibility.toml`](../e2e/compatibility.toml).
 
-The reviewed daemon pin is `a88b603d94439877b3c6df14ac46b17c2a6ac90e`;
-its committed core is `7b5a9e688bff46bf9093e6065820921d119c4747`. It
+The reviewed daemon pin is `f2cba7883c60269a986da37e01cbe8a2b6dda577`
+(OpenCoven/coven#1951, the 0.3.0 consumer); its committed core is
+`9484d5b65e1fbac695c293858e10635521fe819f`. It replaced `a88b603d`, which
 replaced `226bfcc8`, whose first-attempt receipts below remain as history.
 The manifest is `ready` and the dedicated PR/main lane requires all four
 daemon targets. #65 normally landed, then the sixth strict required context
