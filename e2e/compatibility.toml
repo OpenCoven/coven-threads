@@ -2,12 +2,13 @@ schema_version = "opencoven.threads-compatibility/v1alpha1"
 
 [downstream.coven]
 repository = "OpenCoven/coven"
-# Reviewed protected-main composition of the identity, protected-route,
-# retired-corpus and read-only history-census contributions.
-ref = "226bfcc89ff6cad4bc9cc9618dad6fea970ecf58"
+# Frozen protected-main commit (v0.5.1 + 12) carrying the #1305, #1643,
+# #1652 and #1695 durability and load-contract repairs and the #1850
+# audit-lifecycle journeys. Replaces 226bfcc8.
+ref = "a88b603d94439877b3c6df14ac46b17c2a6ac90e"
 package = "coven-cli"
 threads_dependency_manifest = "crates/coven-cli/Cargo.toml"
-current_threads_rev = "0021fd2662d0b82328371ee3a6957d645f776fda"
+current_threads_rev = "7b5a9e688bff46bf9093e6065820921d119c4747"
 required_test_target = "threads_e2e"
 required_test_targets = [
   "threads_e2e",

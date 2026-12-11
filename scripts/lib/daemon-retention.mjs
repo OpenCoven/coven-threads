@@ -59,7 +59,7 @@ export function qualifyReport(row, report, observation) {
       report.event !== row.event || report.threads_sha !== row.threads_sha || report.coven_sha !== pin ||
       !expectedPlatform || report.platform !== expectedPlatform || report.runner_os !== expectedRunner ||
       !report.arch || !report.kernel || report.node !== "v24.22.0" ||
-      !/^rustc 1\.95\.0 /.test(report.rustc ?? "") || !/^cargo 1\.95\.0 /.test(report.cargo ?? "") ||
+      !/^rustc 1\.99\.1 /.test(report.rustc ?? "") || !/^cargo 1\.99\.1 /.test(report.cargo ?? "") ||
       !digest(report.coven_lock_overlay_sha256) || report.first_attempt !== first ||
       report.first_attempt_qualified !== first ||
       observation?.status !== "passed" || observation.suite !== "compatibility" ||

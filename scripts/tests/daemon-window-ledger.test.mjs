@@ -4,8 +4,8 @@ import {buildWindowLedger,validateWindowDeclaration} from "../lib/daemon-window-
 import {syntheticWindowControl as fixture} from "./fixtures/native-window-control.mjs";
 const build=f=>buildWindowLedger(f.declaration,f.runs,f.records,"2026-02-01T00:00:00Z");
 
-test("synthetic complete control has fixed 90 OS and 9270 journey opportunities",()=>{
-  const r=build(fixture());assert.equal(r.window_qualified,true);assert.equal(r.expected_os_observations,90);assert.equal(r.qualified_os_observations,90);assert.equal(r.first_attempt_percent,100);assert.equal(r.journey_rows.length,9270);assert.equal(r.qualified_journeys,9270);assert.equal(r.terminal_windows,180);assert.equal(r.rows[0].arrival_delay_seconds,180);
+test("synthetic complete control has fixed 90 OS and 11970 journey opportunities",()=>{
+  const r=build(fixture());assert.equal(r.window_qualified,true);assert.equal(r.expected_os_observations,90);assert.equal(r.qualified_os_observations,90);assert.equal(r.first_attempt_percent,100);assert.equal(r.journey_rows.length,11970);assert.equal(r.qualified_journeys,11970);assert.equal(r.terminal_windows,180);assert.equal(r.rows[0].arrival_delay_seconds,180);
 });
 for(const kind of ["missing-day","failed-os","skipped-os","missing-os-evidence","terminal-gap","source-mismatch","lock-mismatch","incomplete-journeys","duplicate-slot","before-slot","missing-first-attempt","manual-substitution"]) test(`${kind} cannot reduce the denominator or qualify`,()=>{
   const f=fixture();
@@ -19,7 +19,7 @@ for(const kind of ["missing-day","failed-os","skipped-os","missing-os-evidence",
   if(kind === "before-slot") f.runs[0].created_at=f.records[0].created_at=f.records[0].started_at="2026-01-01T07:46:00Z";
   if(kind === "missing-first-attempt") {f.records[0].attempt=2;f.records[0].first_attempt=false;f.records[0].rows.forEach(r=>r.first_attempt_qualified=false);f.runs[0].run_attempt=2;}
   if(kind === "manual-substitution") f.runs[0].event=f.records[0].event="workflow_dispatch";
-  const r=build(f);assert.equal(r.window_qualified,false);assert.equal(r.expected_os_observations,90);assert.ok(r.qualified_os_observations<90);assert.equal(r.journey_rows.length,9270);
+  const r=build(f);assert.equal(r.window_qualified,false);assert.equal(r.expected_os_observations,90);assert.ok(r.qualified_os_observations<90);assert.equal(r.journey_rows.length,11970);
 });
 test("rerun pass remains recovery rather than replacing the first failure",()=>{
   const f=fixture(),retry=structuredClone(f.records[0]);retry.attempt=2;retry.first_attempt=false;retry.rows.forEach(r=>r.first_attempt_qualified=false);f.records.push(retry);f.runs[0].run_attempt=2;
