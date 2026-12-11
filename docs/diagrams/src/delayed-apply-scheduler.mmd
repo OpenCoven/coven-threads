@@ -1,72 +1,29 @@
-%% delayed-apply-scheduler — the Phase 5 delayed-apply lifecycle: daemon-side
-%% classification assigns an ApprovalPath (never derived from Channel —
-%% decision 1), the veto window is a first-class audit interval (decision 8),
-%% and NO path reaches APPLY without live daemon re-materialization at the
-%% moment of apply (Gate-4 fail-closed; delayed apply ONLY — no provisional
-%% apply exists, decision 2). Deadline expiry is a trigger for revalidation,
-%% not a terminal state: there is no proposal_expired event (§4).
-%% The scheduler is daemon-owned (coven PR #430); coven-threads-core ships
-%% the types only.
-%% Source of truth: PHASE-5-APPROVAL-SEMANTICS.md §4 + decisions 1, 2, 7, 8;
-%% coven PR #430; crates/coven-threads-core/src/approval.rs (ApprovalPath,
-%% VetoWindow, WindowCloseReason), src/audit.rs (AuditEventType).
-%% Form: decision flowchart with daemon containment + a forbidden
-%% provisional-apply edge — the single audited road to APPLY is the story.
+%% The required approval lifecycle, with the 0.2.0 audit vocabulary.
+%% Sources: PHASE-5-APPROVAL-SEMANTICS §4, decisions 1, 2, 7 and 8,
+%% approval.rs, audit.rs, and Coven a88b603d (api.rs).
 flowchart TD
-  INTAKE["Proposal intake<br/>(client forwards; untrusted for enforcement)"]
-
-  subgraph DAEMON["coven daemon — owns the delayed-apply scheduler (coven PR #430); coven-threads-core ships the types only"]
-    direction TB
-    CLASSIFY["classification at intake<br/>ProposalClassification — append-only,<br/>evidence_replay_hash sealed here<br/><b>ApprovalPath assigned by daemon policy —<br/>never derived from Channel</b>"]
-    PATH{"ApprovalPath?"}
-    STAGE["stage pending"]
-    WINDOW["veto window OPEN — proposal pending-visible<br/>opened_at · earliest_close = opened_at + min_visible<br/>(minimum-visible floor) · deadline"]
-    AWAIT["AwaitingHumanApproval<br/>no window — blocked until explicit approval<br/>(human_required: rationale mandatory, audited)"]
-    REVAL["daemon re-materializes the surface diff and<br/>replays evidence_replay_hash<br/><i>live Gate-4 re-materialization —<br/>the only road to apply</i>"]
-    MATCH{"replayed hash matches<br/>evidence_replay_hash?"}
-    APPLY["APPLY — closed: applied<br/>the write commits only here"]
-    VETOED["closed: vetoed"]
-    SUPER["REJECT — closed:<br/>superseded"]
-    DIVERGED["REJECT — closed:<br/>evidence diverged"]
-    RFAIL["REJECT — closed:<br/>revalidation failed (fail closed)"]
-    AUDIT[("ward.audit<br/>in coven.sqlite3<br/>append-only")]
-  end
-
-  INTAKE -->|"POST proposal"| CLASSIFY
-  CLASSIFY --> PATH
-  PATH -->|"AutoRegression (auto) ·<br/>FamiliarCoherence (familiar_review)<br/>— veto-window paths"| STAGE
-  PATH -->|"HumanApproval (human_review) ·<br/>HumanApprovalWithRationale (human_required)<br/>— human-ceremony paths"| AWAIT
-  STAGE --> WINDOW
-
-  WINDOW -->|"principal veto<br/>before apply"| VETOED
-  WINDOW -->|"newer proposal replaces this<br/>pending proposal"| SUPER
-  WINDOW -->|"deadline fires AND minimum-visible<br/>floor elapsed — expiry triggers<br/>revalidation, it is not terminal"| REVAL
-  WINDOW -.-x|"NO provisional apply —<br/>nothing writes while pending<br/>(decision 2: delayed apply only)"| APPLY
-
-  AWAIT -->|"principal veto"| VETOED
-  AWAIT -->|"newer proposal<br/>replaces it"| SUPER
-  AWAIT -->|"explicit human approval<br/>(rationale recorded for human_required)"| REVAL
-
-  REVAL --> MATCH
-  MATCH -->|"matches — and no<br/>veto exists"| APPLY
-  MATCH -->|differs| DIVERGED
-  MATCH -->|"replay could not produce<br/>authoritative evidence"| RFAIL
-
-  CLASSIFY -.->|proposal_submitted| AUDIT
-  WINDOW -.->|"proposal_window_opened<br/>(gate evidence + veto deadline)"| AUDIT
-  APPLY -.->|"proposal_approved<br/>reason: applied"| AUDIT
-  VETOED -.->|"proposal_vetoed<br/>reason: vetoed"| AUDIT
-  SUPER -.->|"proposal_rejected<br/>reason: superseded"| AUDIT
-  DIVERGED -.->|"proposal_rejected<br/>reason: evidence_diverged"| AUDIT
-  RFAIL -.->|"proposal_rejected<br/>reason: revalidation_failed"| AUDIT
+  INTAKE["Proposal-eligible targets"] --> CLASSIFY["Classify and commit evidence<br/>ApprovalPath independent of Channel"]
+  CLASSIFY --> PATH{"Typed approval path"}
+  PATH -->|"Veto window required"| WINDOW["Publish pending and open window<br/>Deadline and minimum-visible floor"]
+  PATH -->|"Explicit human ceremony"| APPROVAL["Await approval and required rationale"]
+  PATH -->|"AutoRegression without a window"| REVAL["Daemon final Gate 4<br/>Live evidence, Ward and identity binding"]
+  APPROVAL -->|Approved| REVAL
+  WINDOW -->|"Deadline and visibility satisfied<br/>No veto or supersession"| REVAL
+  WINDOW -->|"Veto or supersession"| STOP["Refused<br/>Typed terminal for opened window"]
+  WINDOW -.-x|"No provisional apply"| APPLY["Conditional write<br/>Record applied when committed"]
+  REVAL -->|"Authoritative, matching evidence"| APPLY
+  REVAL -->|"Diverged or unavailable evidence"| STOP
+  CLASSIFY -.->|Submission| AUDIT[("ward_audit<br/>Ordered opened-window lifecycle")]
+  WINDOW -.->|Opening| AUDIT
+  APPLY -.->|Terminal if opened| AUDIT
+  STOP -.->|Terminal if opened| AUDIT
   class INTAKE untrusted
-  class DAEMON trusted
   class CLASSIFY,AUDIT primary
-  class PATH,MATCH decision
-  class STAGE,WINDOW,AWAIT pending
+  class PATH decision
+  class WINDOW,APPROVAL pending
   class REVAL gate
   class APPLY permit
-  class VETOED,SUPER,DIVERGED,RFAIL reject
+  class STOP reject
   %% coven-links forbidden: 8
 
 %% coven-theme:begin — generated by docs/diagrams/build-theme.mjs from docs/design/coven-tokens.json; do not edit
@@ -76,7 +33,6 @@ flowchart TD
   classDef permit fill:#11281b,stroke:#93e6b4,color:#f7f3fa
   classDef primary fill:#211a2b,stroke:#b991ff,color:#f7f3fa
   classDef reject fill:#321517,stroke:#ffb4ac,color:#f7f3fa
-  classDef trusted fill:#0f0d14,stroke:#93e6b4,color:#f7f3fa
   classDef untrusted fill:#17131e,stroke:#ffb4ac,color:#f7f3fa,stroke-dasharray:6 3
   linkStyle 8 stroke:#b3505e,color:#ffb4ac
 %% coven-theme:end

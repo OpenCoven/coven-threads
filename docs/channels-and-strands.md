@@ -23,7 +23,7 @@ Familiar-initiated, principal-gated compaction: memory promotion, dreaming, deli
 
 Because consent and review are present, `Deliberate` imposes **no structural strand floor** beyond an intact thread: the gate here is the principal's consent path, not a cryptographic survival requirement. That is not laxity — it is a recognition that the protection on this channel is procedural (tiers, review, veto windows per RFC-0001 §5.3) rather than structural.
 
-Phase 5 (active, not frozen) defines `VetoWindow` in `coven-threads-core`. For windowed proposals, **delayed apply only** means no apply until the deadline and minimum-visible floor are satisfied, no veto exists, and live evidence revalidation succeeds. Non-windowed approval paths still require their applicable ceremony and final live revalidation. Protected targets are not proposal-eligible. Every opened window receives exactly one typed terminal close. See [the approval flow](architecture.md#phase-5-approval-semantics-and-delayed-apply).
+The [approval flow](architecture.md#phase-5-approval-semantics-and-delayed-apply) explains the requirements for proposals on either windowed or synchronous paths. The effective channel describes the source of the load. The daemon establishes the approval ceremony separately.
 
 ### Forced
 
@@ -44,7 +44,7 @@ The six invariants that govern this channel (canonical text: `coven-grimoire` Wa
 
 Export/import round-trip: the familiar leaves the runtime as an artifact and comes back. This channel is Ward-external and format-mediated — while the artifact is in flight, no daemon is watching it. This is the channel **WARD-C7 governs**, and it is why C7 exists.
 
-**WARD-C7 — Survives serialization.** Every thread bound to `Channel::Serialization` MUST carry a **SerializationMarker** strand whose survival is a round-trip invariant: export followed by import produces a weave with *equivalent tension state*, **or fails visibly**. Silent downgrade on import — the artifact comes back and the runtime quietly runs it with weaker protection than it left with — is the named failure mode this invariant refuses (it is, specifically, the `.af` failure mode; see the [FAQ](faq.md#why-isnt-it-af-compatible)).
+**WARD-C7 — Survives serialization.** Every thread bound to `Channel::Serialization` MUST carry a **SerializationMarker** strand whose survival is a round-trip invariant: export followed by import preserves *equivalent protected bindings and tension*, **or fails visibly**. Silent downgrade on import — the artifact comes back and the runtime quietly runs it with weaker protection than it left with — is the named failure mode this invariant refuses (it is, specifically, the `.af` failure mode; see the [FAQ](faq.md#why-isnt-it-af-compatible)).
 
 C7 is **numbered, not orphaned**: it is the seventh sibling of C1–C6, canonicalized alongside them in the `coven-grimoire` Ward Layer Spec Brief §9 (per bead `threads-986.12`; this repo cites that section, it does not define the invariant). The numbering preserves the lineage: C1–C6 govern one lossy transform (forced compaction); C7 extends the same source-authoritative, hash-gated, fail-closed discipline to a second lossy transform (serialization) that additionally crosses a process boundary.
 

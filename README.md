@@ -2,7 +2,7 @@
 
 <img src="https://raw.githubusercontent.com/OpenCoven/.github/93d44fab673718401cf8374d1a579813c163db1b/profile/assets/readme-kit/protocol.svg" width="100%" alt="" />
 
-**November 28, 2026.** Phases 0–4 remain frozen. Val deferred Phase 5 on November 26–27. Seven coherence criteria have acceptances limited to specific revisions. Audit completeness remains unresolved, and all eight criteria need evidence on one common set of revisions before Val can reconsider coherence and then freeze. [Coherence decision](https://github.com/OpenCoven/coven-threads/issues/13#issuecomment-7207324591) · [Freeze decision](https://github.com/OpenCoven/coven-threads/issues/14#issuecomment-7214040820) · [Delivery plan](docs/strategy.md#work-remaining-for-phase-5)
+**Phase 5 remains active.** The four September engineering dossiers have revision-specific acceptances. The open coherence and freeze decisions, audit recovery work, and current compatibility sources are tracked in the [delivery ledger](docs/phases.md#current-decision).
 
 **License:** the committed `LICENSE` and Cargo package metadata specify MIT. The frozen design retains an older Apache-2.0 plan; reconciling that historical text requires a maintainer decision, not an inferred license change.
 **Owners (design phase):** Sage 🌿 + Echo 🪞 co-drive; Nova 👑 + Sage on lane assignments; Cody ⚡ Phase 1+ crate lane
@@ -15,7 +15,7 @@
 
 In the vocabulary of the Familiar Contract (RFC-0001) and the Ward v0.2 spec: this is the *gate-shaped receiver* on which Ward's four validation gates sit. Ward specifies **what** the gates check; `coven-threads` specifies **how** they are enforced, by an authority outside familiar cooperation.
 
-![Where coven-threads sits: familiar-controlled processes reach the daemon over a unix socket; the daemon trust boundary contains coven-threads-core as an imported validator crate and is the sole write authority over protected surfaces; RFC-0001 §5.1 forbids any familiar write path](docs/diagrams/stack.png)
+![Where coven-threads sits: clients reach the daemon over same-user local IPC; the daemon trust boundary contains coven-threads-core as an imported validator crate and is the sole write authority over protected surfaces; RFC-0001 §5.1 forbids any familiar write path](docs/diagrams/stack.png)
 
 It defines validator contracts for RFC-0001 §5. **RFC wins on any conflict**
 with this repository. Full daemon conformance remains subject to the unresolved
@@ -47,17 +47,11 @@ conformance manifest under
 Threads defines the authority decision; Coven still owns scheduling,
 persistence, final dispatch, and effects.
 
-## Why this is not just "OpenTrust"
+## How enforcement works
 
-The `coven` daemon already ships an authority boundary — untrusted clients speak over a unix socket to a trusted Rust daemon that revalidates every sensitive request. That boundary is real, documented in `coven/docs/SAFETY-MODEL.md`, and works.
+Coven accepts requests over same-user local IPC. Its Rust daemon resolves live authorization, the Ward and materialized targets, then calls Threads for typed validation where the route requires it. The daemon owns writes, staging and audit. [Coven safety model](https://docs.opencoven.ai/docs/reference/safety) · [Threads architecture](docs/architecture.md)
 
-Threads supplies the typed protected-surface question alongside **who** may act and **what action** exists. The daemon imports this validator; Threads does not replace its trust boundary or own filesystem and persistence effects. The accepted September roots cover their enumerated route, predicate and replay obligations. Current work is the source-scoped evidence review and Val’s separate coherence/freeze decisions described in the [October 28 packet](docs/reviews/2026-10-28-current-coherence.md).
-
-![Historical Phase-2 enforcement flow, not current protected-proposal acceptance](docs/diagrams/enforcement.png)
-
-This historical diagram includes a staging branch that must not be read as
-protected-write authority. The current contract rejects proposals touching
-protected surfaces; see the [authority model](docs/authority-model.md).
+![Coven separates direct principal-authorized protected edits from proposal intake. Protected proposals are refused. Eligible proposals proceed through classification and approval.](docs/diagrams/enforcement.png)
 
 ## The weaving metaphor
 
@@ -96,7 +90,7 @@ Honest labels; the detailed ledger is [docs/phases.md](docs/phases.md).
 - **Phase 2: daemon integration.** `[FROZEN; IN RELEASE TAG]`. Contracts in `audit.rs` and `staging.rs` are consumed by the integration from OpenCoven/coven#382. Beads `.14`, `.20`, and `.19` are closed; later Phase-5 acceptance is tracked separately.
 - **Phase 3 — portability contract.** C7 round-trip semantics implemented and tested (`portability` module + 17-test round-trip suite); the interchange envelope is **decided** (`threads-986.16` closed): **Shape B (`.weave`) canonical, plus a lossy one-way `.af` exporter** — see the §6 decision record in `specs/PHASE-3-PORTABILITY.md`.
 - **Phase 4: cockpit integration.** `[COMPLETE; FROZEN 2026-07-17]`. The weave rail, thread pane, strand inspector, and proposal flow landed in OpenCoven/coven-cave#3223 with the recorded human gates. The daemon-adapter follow-up (`threads-v3g`) and degraded-familiar follow-up (`threads-k9s`) are also closed. New Phase-5 live-daemon acceptance remains separate.
-- **Phase 5: approval semantics.** `[ACTIVE]`, not frozen. `ApprovalPath` and `Channel` remain independent; delayed apply requires live evidence replay and exactly one typed terminal close. The finite identity, protected-route, and retired-corpus obligations (`threads-okc`, `threads-dgg`, and `threads-zav`) are closed. `threads-980` closed on 2026-09-17 with OpenCoven/coven#886 (Val's disposition on the 2026-09-15 census of the maintainer workstation profile, the only inspected deployed profile, which found no opened windows). The [engineering handoff](docs/reviews/2026-09-13-engineering-acceptance.md) records exact acceptance and remaining work. The native follow-ups OpenCoven/coven#1047, #1050, and #1051 closed by 2026-09-20: #1051 after a measured bounded repair (#1132) and three green `main` runs, while #1047 closed on no-recurrence evidence with no measured repair ([status reconciliation](docs/reviews/2026-10-01-status-reconciliation.md)). Cave completed the #5256 visibility window at its reviewed producer. The November decisions and remaining work are linked above.
+- **Phase 5: approval semantics.** `[ACTIVE]`, not frozen. `ApprovalPath` and `Channel` remain independent; delayed apply requires live evidence replay and exactly one typed terminal close. The finite identity, protected-route, and retired-corpus obligations (`threads-okc`, `threads-dgg`, and `threads-zav`) are closed. `threads-980` closed on 2026-09-17 with OpenCoven/coven#886 (Val's disposition on the 2026-09-15 census of the maintainer workstation profile, the only inspected deployed profile, which found no opened windows). The [engineering handoff](docs/reviews/2026-09-13-engineering-acceptance.md) records exact acceptance and remaining work. The native follow-ups OpenCoven/coven#1047, #1050, and #1051 closed by 2026-09-20: #1051 after a measured bounded repair (#1132) and three green `main` runs, while #1047 closed on no-recurrence evidence with no measured repair ([status reconciliation](docs/reviews/2026-10-01-status-reconciliation.md)). Cave completed the #5256 visibility window at its reviewed producer. The [current decision and source evidence](docs/phases.md#current-decision) are in the delivery ledger.
 
 ## Anti-goals
 
@@ -106,9 +100,9 @@ Honest labels; the detailed ledger is [docs/phases.md](docs/phases.md).
 
 ## Related
 
-- `coven/docs/SAFETY-MODEL.md` — authority boundary this layer sits on
-- `familiar-contract/rfcs/RFC-0001-familiar-contract.md` — the contract this layer enforces (RFC wins on conflict)
-- `coven-grimoire` Ward Layer Spec Brief §9 — canonical home of WARD-C1–C7
+- [Coven safety model](https://docs.opencoven.ai/docs/reference/safety) — daemon authority and operations
+- [Familiar Contract RFC-0001 §5](https://github.com/OpenCoven/familiar-contract/blob/bcaa5df8636d25ea334bf0c376ca890194c3cb2f/rfcs/RFC-0001-familiar-contract.md#5-the-ward) — normative Ward requirements
+- [Ward Layer Spec Brief §9](https://github.com/OpenCoven/coven-grimoire/blob/98dce364aff520a7eec62426d9b3a1503f882898/articles/drafts/2026-06-24-ward-layer-spec-brief.md#9-the-compaction-interlock--protecting-identity-across-a-lossy-editable-surface-rewrite) — WARD-C1–C7 and the compaction interlock
 - `research/synthesis/memory-layer-comparison-opencoven-openclaw-hermes-2026-07-13.md` — comparative context
 
 ---

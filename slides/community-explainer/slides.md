@@ -1,9 +1,10 @@
 ---
 theme: default
-title: Weekly Open Coven — Show'n Spells + coven-threads launch
+title: Coven Threads — Community explainer
+layout: default
 info: |
-  Weekly Open Coven. Impromptu launch night.
-  coven-threads v0.2 Phase 0 — design frozen 2026-07-14.
+  Community explainer adapted from the July 2026 Open Coven launch.
+  Architecture, approval, portability, and delivery evidence.
 highlighter: shiki
 colorSchema: dark
 aspectRatio: 16/9
@@ -16,28 +17,19 @@ fonts:
   mono: 'JetBrains Mono'
 ---
 
+<div class="label">OpenCoven · Community explainer</div>
 
----
-layout: default
----
+# Coven Threads
 
-<div class="label">Weekly Open Coven · 2026-07-14</div>
-
-# Show'n Spells
-
-<p class="pull mt-8">Introducing <code>coven-threads</code>: the authority contract for a familiar's protected memory.</p>
+<p class="pull mt-8">Typed validation for a familiar’s protected surfaces, inside the Coven daemon.</p>
 
 <div class="grid grid-cols-2 gap-6 mt-8">
-  <div class="card"><strong>The show</strong><p>A vocabulary you can inspect: Threads, Weaves, Strands, and Channels.</p></div>
-  <div class="card"><strong>The spell</strong><p>Enforce on authoritative predicates. Keep derived descriptions for legibility.</p></div>
+  <div class="card"><strong>Threads</strong><p>Evaluates the writer, load, strand commitments and weave predicate.</p></div>
+  <div class="card"><strong>Coven</strong><p>Authenticates requests and owns writes, audit, scheduling and recovery.</p></div>
 </div>
 
-<p class="mt-6" style="color:var(--oc-purple-light);">Historical launch: Phase-0 design frozen. Enforcement follows in Phase 1+.</p>
+<p class="mt-6" style="color:var(--oc-purple-light);">Adapted from the July 2026 design launch.</p>
 
-
-<!--
-Hey everyone — welcome in. This week's Open Coven is a little different. No slides-in-advance, no rigid agenda. We're calling it Show'n Spells: we show you the thing, then we cast it live. Tonight we launch coven-threads. Grab a drink, drop questions in chat anytime.
--->
 
 ---
 layout: center
@@ -51,47 +43,42 @@ layout: center
 Most AI today is temporary. You open a chat, explain your whole life, get an answer, and start over tomorrow. OpenCoven is built around a different future: AI that remembers what matters, knows its role, and grows with you.
 </p>
 
-<p style="margin-top: 1.6rem; font-size: 1.05rem; color: var(--oc-purple-mid);">
-But "it remembers" is only a promise until the memory is <em>enforceable.</em> That's tonight.
-</p>
+<p style="margin-top: 1.6rem; font-size: 1.05rem; color: var(--oc-purple-mid);">The Familiar Contract’s Ward defines how an external authority protects the familiar’s identity surfaces.</p>
 
-<!--
-The whole OpenCoven bet is durability. A familiar has a name, a purpose, memory, tools, a voice. But if that identity quietly gets overwritten every time the context compacts or the agent gets serialized, then "persistent" is marketing, not architecture. coven-threads is us making it real.
--->
 
 ---
 layout: default
 ---
 
-<div style="position:absolute; inset:0; width:100%; height:100%; background-image:url('/s-problem.jpg'); background-size:cover; background-position:center; background-repeat:no-repeat;"></div>
-<div style="position:absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: color-mix(in srgb, var(--oc-bg) 72%, transparent); border:1px solid color-mix(in srgb, var(--oc-purple-light) 25%, transparent); border-radius: 8px; padding: 0.5rem 1.4rem; font-size: 0.95rem; color: var(--oc-purple-light); z-index:10;">
-Four failure modes. One shared property: identity gets silently overwritten unless a gate says no.
+<div class="label">Why the Ward exists</div>
+
+# How identity commitments can fail
+
+<div class="grid grid-cols-2 gap-4 mt-6">
+  <div class="card"><strong>Forced compaction</strong><p>A lossy summary can omit protected content from the active context.</p></div>
+  <div class="card"><strong>Instruction injection</strong><p>An untrusted instruction can claim authority it cannot prove.</p></div>
+  <div class="card"><strong>Serialization loss</strong><p>A portable artifact can drop a protection it cannot represent.</p></div>
+  <div class="card"><strong>Wrong writer</strong><p>A requester can reach the daemon while lacking authority over a specific surface.</p></div>
 </div>
 
-<!--
-These aren't hypotheticals — every one of these is something we watched happen or nearly happen. Forced compaction, prompt injection, serialization drop, unauthorized writer. The theme: identity is load-bearing, and right now nothing enforces that the load-bearing parts survive.
--->
+<p class="mt-6" style="color:var(--oc-purple-light);">The Ward requires prevention or a visible refusal appropriate to each path.</p>
+
 
 ---
 layout: center
 ---
 
-<div class="big">✨</div>
+# The Ward’s four proposal gates
 
-# Launching tonight: <em>coven-threads v0.2</em>
-
-<div style="margin-top: 1.2rem; display: flex; gap: 1rem; justify-content:center; flex-wrap: wrap;">
-  <span class="chip chip-shipped">Phase 0 · Design frozen 2026-07-14</span>
-  <span class="chip chip-deferred">Enforcement · Phase 1+</span>
+<div class="grid grid-cols-2 gap-4 mt-6" style="text-align:left;">
+  <div class="card"><strong>1 · Intake</strong><p>Check the Ward and declared targets.</p></div>
+  <div class="card"><strong>2 · Materialize</strong><p>Resolve the actual diff and refuse protected targets.</p></div>
+  <div class="card"><strong>3 · Validate</strong><p>Check evidence and determine the approval path.</p></div>
+  <div class="card"><strong>4 · Apply</strong><p>Recheck live authority and the canonical diff before writing.</p></div>
 </div>
 
-<p style="font-size:1.2rem; color: var(--oc-purple-light); max-width: 860px; margin: 1.6rem auto 0;">
-An <strong style="color:var(--oc-purple-accent);">authority-boundary gate layer</strong> for agentic memory — so a familiar's identity survives compaction, injection, serialization, and any writer who shouldn't have a pen.
-</p>
+<p class="mt-6" style="color:var(--oc-purple-light);">The daemon owns Gate 4. An unknown or failed check refuses apply.</p>
 
-<!--
-This is the launch moment. What we're releasing is the frozen design — the vocabulary and the invariants. Enforcement code comes next phase. We're honest about that split up front.
--->
 
 ---
 layout: default
@@ -125,7 +112,7 @@ This is the mental model, and the words map one-to-one onto the code. Thread = a
   <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">1 · Survives compaction</span> — identity holds when context gets summarized.</div>
   <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">2 · Survives injection</span> — a stray "you are now…" doesn't get a pen.</div>
   <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">3 · Survives the wrong writer</span> — <code>Deliberate</code> vs <code>Forced</code> are distinct channels. <strong>WARD-C1–C6</strong> governs what must hold under <code>Forced</code>.</div>
-  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">4 · Survives serialization</span> <span style="font-size:0.75rem; color: var(--oc-sage);">— new, numbered C7</span> — threads carry a <code>SerializationMarker</code> so protections survive export/import.</div>
+  <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">4 · Survives serialization</span> <span style="font-size:0.75rem; color: var(--oc-sage);">· WARD-C7</span> — threads carry a <code>SerializationMarker</code> for a checked round trip or a visible failure.</div>
   <div class="card card-compact"><span style="color: var(--oc-purple-accent); font-weight:600;">5 · Fails closed</span> — when in doubt, the gate says <em>no.</em> That's not a feature; it's the point.</div>
 </div>
 
@@ -157,31 +144,27 @@ The anti-pattern we most needed to name, because you can build it without notici
 
 ---
 
-<div class="label">Honest footnote · peer respect</div>
+<div class="label">Portability</div>
 
-# Not <code>.af</code>-compatible — and we say so out loud.
+# Authority travels in the <code>.weave</code> contract.
 
-<div class="card mt-6" style="max-width: 880px;">
-<p style="margin:0;">Letta's <code>.af</code> format strips <code>read_only</code> at export <span style="font-size:0.82rem; color: var(--oc-purple-mid);">(source-verified 2026-07-14 against <code>letta-ai/letta</code> agent schema)</span>. Documented divergence, not accidental.</p>
+<div class="grid grid-cols-2 gap-5 mt-6">
+  <div class="card"><strong><code>.weave</code></strong><p>Round-trips the protected bindings and tension or fails visibly. The receiving runtime still establishes live authority.</p></div>
+  <div class="card"><strong><code>.af</code></strong><p>Transfers surface text through a lossy one-way export for Letta.</p></div>
 </div>
 
-<p style="margin-top: 1.4rem; color: var(--oc-purple-light); max-width: 860px;">
-Letta's a peer project we respect. We're not dunking — we're saying the format has a documented incompatibility with what we need to enforce, and pretending otherwise would lock us into a contract that drops protections at the boundary.
-</p>
+<p class="mt-6" style="color:var(--oc-purple-light);">The serialization marker records the contract that protects the round trip.</p>
 
-<!--
-Discord-reply ammo if a Letta contributor pushes back: in the memory-block schema most relevant to identity, yes — read_only does appear on other block types in their broader schema. Register here is "seen, not attacked."
--->
 
 ---
 layout: default
 ---
 
-<div class="label">Show'n Spells · the designed enforcement flow</div>
+<div class="label">Daemon enforcement</div>
 
 # The daemon owns the boundary.
 
-<p class="pull mt-5">Untrusted client → trusted daemon → Threads validator</p>
+<p class="pull mt-5">Clients submit requests over local IPC. The daemon calls Threads with authoritative inputs.</p>
 
 <div class="grid grid-cols-3 gap-4 mt-6">
   <div class="card"><strong><code>Permit</code></strong><p>The daemon may perform the authorized write and audit it.</p></div>
@@ -189,7 +172,7 @@ layout: default
   <div class="card"><strong><code>Reject</code></strong><p>No write. Surface the named failure and its audit record.</p></div>
 </div>
 
-<p class="mt-6" style="color:var(--oc-purple-light);">The validator computes; the daemon acts. Protected targets cannot be promoted through the proposal pipeline.</p>
+<p class="mt-6" style="color:var(--oc-purple-light);">The daemon refuses protected targets on the ordinary edits route. Eligible staged proposals still require the applicable ceremony and final Gate-4 revalidation.</p>
 
 <!--
 This is the fun part. Live terminal, or walk the enforcement flow on this slide. Untrusted client → coven daemon → coven-threads → load weave → check strands under channel → Permit / DegradeToProposal / Reject. Try to break the familiar, show the gate holding. If demo gremlins strike, this slide IS the fallback. The daemon is the trust boundary — every client is untrusted for enforcement purposes.
@@ -199,12 +182,17 @@ This is the fun part. Live terminal, or walk the enforcement flow on this slide.
 layout: default
 ---
 
-<div style="position:absolute; inset:0; width:100%; height:100%; background-image:url('/s-whatsnext.jpg'); background-size:cover; background-position:center; background-repeat:no-repeat;"></div>
+<div class="label">Proposal lifecycle</div>
 
+# What happens after intake?
 
-<!--
-Being honest about the split. Phase 0 done: design freeze, beads scaffolded, vocabulary bound. Phase 1 is Cody's lane — the Rust crate. Then daemon, then portability, then Cave UX. We ship the thinking first, in public, so the community can poke holes before we write enforcement.
--->
+<div class="grid grid-cols-2 gap-5 mt-6">
+  <div class="card"><strong>Approval path</strong><p>Coven decides which ceremony applies. Windowed proposals wait for the deadline, minimum visibility and absence of veto.</p></div>
+  <div class="card"><strong>Final revalidation</strong><p>The daemon checks live evidence before writing. Every opened window requires exactly one typed terminal close in <code>ward_audit</code>.</p></div>
+</div>
+
+<p class="mt-6" style="color:var(--oc-purple-light);">Cave displays pending state and forwards review actions to the daemon.</p>
+
 
 ---
 layout: center
@@ -215,9 +203,9 @@ layout: center
 # Three things to walk away with.
 
 <div style="max-width: 820px; margin: 1.2rem auto 0; text-align:left;">
-  <p class="pull" style="margin-bottom:1.2rem;">1 · A familiar's identity is a <strong style="color:#fff;">weave</strong> — and it either holds or it doesn't.</p>
+  <p class="pull" style="margin-bottom:1.2rem;">1 · A familiar's identity is a <strong style="color:var(--oc-ink);">weave</strong> — and it either holds or it doesn't.</p>
   <p class="pull" style="margin-bottom:1.2rem;">2 · Enforcement lives on the <em>authoritative</em> object. Legibility lives on the derived one.</p>
-  <p class="pull">3 · When in doubt, the gate <strong style="color:#fff;">fails closed.</strong></p>
+  <p class="pull">3 · When in doubt, the gate <strong style="color:var(--oc-ink);">fails closed.</strong></p>
 </div>
 
 <!--
@@ -228,22 +216,12 @@ If people remember nothing else: predicates not descriptors, sources not indexes
 layout: center
 ---
 
-<div class="label">Weekly Open Coven · thank you</div>
+<div class="label">Delivery evidence</div>
 
-# The weave <em>holds</em> or it doesn't.
+# Phase 5 remains active.
 
-<p style="font-size:1.15rem; color: var(--oc-purple-light); max-width: 820px; margin: 1.4rem auto 0;">
-That's the launch. coven-threads v0.2 Phase 0 is live in the Grimoire. Come break it, come build with us.
-</p>
+<p style="font-size:1.15rem; color:var(--oc-purple-light); max-width:820px; margin:1.4rem auto 0;">Pinned daemon checks exercise real request journeys. Audit recovery, the writer census and live Cave evidence must still meet the current scope for Val’s coherence and freeze decisions.</p>
 
-<div style="margin-top: 2rem; font-size: 1rem; color: var(--oc-purple-mid);">
-  🌿 opencoven.ai · mind.opencoven.ai · Grimoire §9
+<div style="margin-top:2rem; color:var(--oc-purple-mid);">
+  <a href="https://github.com/OpenCoven/coven-threads/blob/main/docs/phases.md#current-decision">Delivery ledger</a> · <a href="https://github.com/OpenCoven/coven-threads/blob/main/docs/architecture.md">Architecture</a>
 </div>
-
-<div style="position:absolute; bottom: 40px; left: 60px; font-size: 0.85rem; color: var(--oc-purple-mid);">
-  🌿 Sage · 🔮 Echo · 👑 Nova · ⚡ Cody · ✨ Charm · ❖ Val
-</div>
-
-<!--
-Thanks everyone. Questions in chat, we'll hang out. This is what Show'n Spells is — we show you the real thing and cast it live. See you next week.
--->
