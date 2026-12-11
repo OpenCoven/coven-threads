@@ -109,9 +109,7 @@ Required assertions:
 - any applied-write row carries the expected previous/next hashes and byte count;
 - no pending proposal remains.
 
-Until the signed principal-authorization profile lands, the fixture must use the
-strongest current daemon-owned authorization path and state that limitation in
-its evidence. A client-supplied identity string is never sufficient proof.
+The pinned harness exercises an eligible editable target. Its smoke test checks applied bytes, pending-state absence, one `apply_audit` row, the response’s next hash and byte count. A `validation_verdict` row is separate evidence when a route actually evaluates a gated target. The current receipt records the signed-principal-proof limitation. A client-supplied identity string cannot establish authority for a protected write.
 
 ### J2 — unsigned or unbound protected write
 
@@ -350,13 +348,7 @@ advisory workflow remains visible but is not a protected-branch requirement.
 Its run-scoped evidence is uncached; retries cannot reuse an existing artifact
 directory or replace first-attempt history.
 
-The downstream observation compiler is pinned separately to Rust `1.99.1`:
-Coven pins channel `1.99.1` in its `rust-toolchain.toml` (since
-OpenCoven/coven#1367), and the pinned daemon is built with the same version so
-a later compatibility repin changes only the daemon source. Threads'
-own toolchain, MSRV, and required compatibility baseline remain `1.88.0`.
-Observation records the actual Cargo and rustc versions; a newer daemon
-requirement must fail visibly until this separate pin is deliberately updated.
+The daemon workflows record their selected Rust/Cargo `1.99.1` compiler. Threads' own toolchain and crate MSRV are `1.88.0`. A newer daemon toolchain requirement fails visibly until this separate pin is deliberately updated. See the [delivery ledger](../phases.md#current-decision) for the exact source pair used by the required gate.
 
 ### Enforcement
 
