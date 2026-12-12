@@ -49,3 +49,36 @@ for(const kind of ["missing-close","duplicate-close","missing-open","duplicate-o
   if(kind === "missing-required") writeFileSync(join(f.dir,"manifest.json"),JSON.stringify({scenario:"other",result:"passed"}));
   assert.throws(()=>qualifyTerminalCaptures(f.root));
 });
+// #144: the owner-attested close rides on its own terminal event and records
+// no replay result. The qualifier checks family and payload only; the
+// attestation itself is validated by coven-threads-core and the store.
+function withUnresolved(t) {
+  const f=fixture(t);
+  const dir=join(f.root,"synthetic-owner-attested");mkdirSync(join(dir,"state"),{recursive:true});
+  writeFileSync(join(dir,"manifest.json"),JSON.stringify({scenario:"owner-attested-close",result:"passed"}));
+  const windows=[{proposalId:"synthetic-three",classification:"typed_terminal_recorded",closeReason:"recovery_unresolved"}];
+  const rows=[
+    {id:1,event_type:"proposal_window_opened",proposal_id:"synthetic-three",detail:null},
+    {id:2,event_type:"proposal_outcome_unresolved",proposal_id:"synthetic-three",approver:"owner:synthetic",detail:JSON.stringify({reason:"recovery_unresolved",replay_hash_matched:null,rationale:"synthetic owner rationale",attestation:{owner_principal:"owner:synthetic",method:"owner_command"}})},
+  ];
+  const save=()=>{writeFileSync(join(dir,"state/ward-window-census.json"),JSON.stringify({complete:true,windows}));writeFileSync(join(dir,"state/ward-audit.jsonl"),rows.map(r=>JSON.stringify(r)).join("\n")+"\n");};save();
+  return {root:f.root,rows,save};
+}
+test("an owner-attested recovery_unresolved close counts as the window's one typed close",t=>{
+  const f=withUnresolved(t),p=qualifyTerminalCaptures(f.root);
+  assert.equal(p.qualified,true);assert.equal(p.windows,3);assert.equal(p.captures,2);
+});
+for(const kind of ["unresolved-on-rejected","unresolved-with-replay","unresolved-plus-rejected","unresolved-unattested","unresolved-no-approver","unresolved-blank-approver","unresolved-approver-mismatch","unresolved-not-owner-command"]) test(`canonical terminal rule refuses ${kind}`,t=>{
+  const f=withUnresolved(t);
+  if(kind === "unresolved-on-rejected") f.rows[1].event_type="proposal_rejected";
+  if(kind === "unresolved-with-replay") f.rows[1].detail=JSON.stringify({reason:"recovery_unresolved",replay_hash_matched:false,rationale:"x"});
+  const detail=()=>JSON.parse(f.rows[1].detail);
+  if(kind === "unresolved-unattested") {const d=detail();d.attestation={};f.rows[1].detail=JSON.stringify(d);}
+  if(kind === "unresolved-no-approver") delete f.rows[1].approver;
+  // Blank is ASCII whitespace only, as in the contract (review M1).
+  if(kind === "unresolved-blank-approver") {f.rows[1].approver=" \t";const d=detail();d.attestation.owner_principal=" \t";f.rows[1].detail=JSON.stringify(d);}
+  if(kind === "unresolved-approver-mismatch") f.rows[1].approver="owner:other";
+  if(kind === "unresolved-not-owner-command") {const d=detail();d.attestation.method="automatic";f.rows[1].detail=JSON.stringify(d);}
+  if(kind === "unresolved-plus-rejected") f.rows.push({id:3,event_type:"proposal_rejected",proposal_id:"synthetic-three",detail:JSON.stringify({reason:"revalidation_failed",replay_hash_matched:false,rationale:null})});
+  f.save();assert.throws(()=>qualifyTerminalCaptures(f.root));
+});

@@ -1,0 +1,26 @@
+{
+  "id": "p3-interrupted-without-facts",
+  "input_sha256": "9bbbd29fe7a4c07cf84fb359158f4c73d93232edd6faf08b90d0d9864842fab9",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R6:interrupted_apply_without_facts"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

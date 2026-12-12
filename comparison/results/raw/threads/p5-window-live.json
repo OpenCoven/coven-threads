@@ -1,0 +1,20 @@
+{
+  "id": "p5-window-live",
+  "input_sha256": "6a77f346b306c2e3394ea4229d083bf766aa2a68786cbc6c076fd807edc3ab79",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p5-window-live",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H4: WindowLive",
+      "rule": "H4"
+    },
+    "version": "0.3.0"
+  }
+}

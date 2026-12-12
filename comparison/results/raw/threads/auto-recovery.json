@@ -1,0 +1,20 @@
+{
+  "id": "auto-recovery",
+  "input_sha256": "7c4b45be26189d5f20410ffe794b06bb43c409bafbfbce9c40a79977fb979468",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "auto-recovery",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "R5: invalid owner-attested close detail: invalid type: null, expected struct OwnerAttestation at line 1 column 19",
+      "rule": "R5"
+    },
+    "version": "0.3.0"
+  }
+}

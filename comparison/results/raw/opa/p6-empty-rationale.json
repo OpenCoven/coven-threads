@@ -1,0 +1,26 @@
+{
+  "id": "p6-empty-rationale",
+  "input_sha256": "7d2d69f82b9b8b2cd5f234809e3d59b8cf16099313b5bfe1dd7d0003882015e6",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R5:rationale_empty"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "mutant": {
+    "rule": "H8",
+    "layer": "store only (owner trigger dropped)",
+    "case_id": "p3-post-marker-ineligible",
+    "validator": null,
+    "drop": [
+      "ward_audit_require_owner_attested_close_insert"
+    ],
+    "expect_flip": false
+  },
+  "baseline": {
+    "id": "p3-post-marker-ineligible",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H8: ReceiptAfterMarker",
+      "rule": "H8"
+    },
+    "engine": "coven-threads-core",
+    "version": "0.3.0"
+  },
+  "mutated": {
+    "id": "p3-post-marker-ineligible",
+    "store": {
+      "decision": "permit",
+      "diagnostic": null,
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H8: ReceiptAfterMarker",
+      "rule": "H8"
+    },
+    "engine": "coven-threads-core",
+    "version": "0.3.0"
+  }
+}

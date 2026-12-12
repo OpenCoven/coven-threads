@@ -1,0 +1,39 @@
+{
+  "principal": "Principal::\"owner:val\"",
+  "action": "Action::\"close_unresolved\"",
+  "resource": "Window::\"00000000-0000-4000-8000-000000000001\"",
+  "context": {
+    "trusted_now": {
+      "__extn": {
+        "fn": "datetime",
+        "arg": "2026-11-01T03:00:00Z"
+      }
+    },
+    "rationale_nonblank": true,
+    "close_window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]",
+    "close_ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "attestation_present": true,
+    "attestation": {
+      "proposal_id": "00000000-0000-4000-8000-000000000001",
+      "owner_principal": {
+        "__entity": {
+          "type": "Principal",
+          "id": "owner:val"
+        }
+      },
+      "method": "owner_command",
+      "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+      "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "eligibility": "interrupted_apply",
+      "apply_intent_present": true,
+      "applying_sidecar_retained": false,
+      "staged_at": {
+        "__extn": {
+          "fn": "datetime",
+          "arg": "2026-11-01T00:00:00Z"
+        }
+      },
+      "evidence_sha256_lower_hex64": true
+    }
+  }
+}

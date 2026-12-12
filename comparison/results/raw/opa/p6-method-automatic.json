@@ -1,0 +1,26 @@
+{
+  "id": "p6-method-automatic",
+  "input_sha256": "35296f94deb425449114d1cd4919a344510a24f9a53953613c3d1ea6558020d8",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R5:method_not_owner_command"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

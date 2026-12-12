@@ -1,0 +1,26 @@
+{
+  "id": "p6-evidence-short",
+  "input_sha256": "4a179db0d3fee886def3280221ae53c3598fd3fbbe4d6d493553b7aebf201bc0",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R5:evidence_invalid"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

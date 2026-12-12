@@ -1,0 +1,42 @@
+{
+  "mutant": {
+    "rule": "H2",
+    "layer": "validator only",
+    "case_id": "p4-existing-revalidation-failed",
+    "validator": "H2",
+    "drop": [],
+    "expect_flip": false
+  },
+  "baseline": {
+    "id": "p4-existing-revalidation-failed",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "proposal requires exactly one terminal event",
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H2: ExistingTerminal",
+      "rule": "H2"
+    },
+    "engine": "coven-threads-core",
+    "version": "0.3.0"
+  },
+  "mutated": {
+    "id": "p4-existing-revalidation-failed",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "proposal requires exactly one terminal event",
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "permit",
+      "diagnostic": null,
+      "rule": null
+    },
+    "engine": "coven-threads-core",
+    "version": "0.3.0"
+  }
+}

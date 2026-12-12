@@ -1,0 +1,26 @@
+{
+  "id": "p4-legacy-untyped-terminal",
+  "input_sha256": "05a117ae5552bcf6cf76228ba291ad26eed511cd70b02476ebd1caa07beece14",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H2:existing_terminal"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

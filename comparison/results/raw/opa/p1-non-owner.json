@@ -1,0 +1,26 @@
+{
+  "id": "p1-non-owner",
+  "input_sha256": "2a342b1f288f79fdd60f3c889cc5fee55ccfb98869265fb0ba0ab54ca29c0e54",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H7:not_owner"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

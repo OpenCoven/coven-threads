@@ -1,0 +1,20 @@
+{
+  "id": "p4-duplicate-submission",
+  "input_sha256": "65e73080e0e1db1e7d425959284fe6c142493d88e9bc05444eef706d88e42ee6",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p4-duplicate-submission",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H5: SubmissionMismatch",
+      "rule": "H5"
+    },
+    "version": "0.3.0"
+  }
+}

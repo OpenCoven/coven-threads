@@ -1,0 +1,102 @@
+{
+  "id": "p4-no-opening",
+  "input_sha256": "738a417553cec55b373e67ac95216e5467dab6f9103e0a6c2aed0ac45f6a4ad8",
+  "native": {
+    "adapter_output": {
+      "entities": [
+        {
+          "attrs": {},
+          "parents": [],
+          "uid": {
+            "id": "owner:val",
+            "type": "Principal"
+          }
+        },
+        {
+          "attrs": {
+            "apply_audit_count": 0,
+            "intent": {
+              "detail_is_object": true,
+              "event_type": "validation_verdict",
+              "row": {
+                "id": 2,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
+              }
+            },
+            "intent_count": 1,
+            "opening_count": 0,
+            "owner": {
+              "__entity": {
+                "id": "owner:val",
+                "type": "Principal"
+              }
+            },
+            "proposal_id": "00000000-0000-4000-8000-000000000001",
+            "submission": {
+              "row": {
+                "id": 1,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
+              },
+              "submitted_at": {
+                "__extn": {
+                  "arg": "2026-11-01T00:00:00Z",
+                  "fn": "datetime"
+                }
+              }
+            },
+            "submission_count": 1,
+            "terminal_count": 0
+          },
+          "parents": [],
+          "uid": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "type": "Window"
+          }
+        }
+      ],
+      "request": {
+        "action": "Action::\"close_unresolved\"",
+        "context": {
+          "attestation": {
+            "apply_intent_present": true,
+            "applying_sidecar_retained": false,
+            "eligibility": "interrupted_apply",
+            "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+            "evidence_sha256_lower_hex64": true,
+            "method": "owner_command",
+            "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "owner_principal": {
+              "__entity": {
+                "id": "owner:val",
+                "type": "Principal"
+              }
+            },
+            "proposal_id": "00000000-0000-4000-8000-000000000001",
+            "staged_at": {
+              "__extn": {
+                "arg": "2026-11-01T00:00:00Z",
+                "fn": "datetime"
+              }
+            }
+          },
+          "attestation_present": true,
+          "close_ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "close_window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]",
+          "rationale_nonblank": true,
+          "trusted_now": {
+            "__extn": {
+              "arg": "2026-11-01T03:00:00Z",
+              "fn": "datetime"
+            }
+          }
+        },
+        "principal": "Principal::\"owner:val\"",
+        "resource": "Window::\"00000000-0000-4000-8000-000000000001\""
+      }
+    },
+    "exit": 2,
+    "output": "DENY\n\nnote: this decision was due to the following policies:\n  forbid-opening-count"
+  }
+}

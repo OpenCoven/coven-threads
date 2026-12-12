@@ -1,0 +1,20 @@
+{
+  "id": "p4-staged-at-mismatch",
+  "input_sha256": "39380173f3e611f323bc76523eabbf44339a89badc6b51cd16a1158405245846",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p4-staged-at-mismatch",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H5: SubmissionMismatch",
+      "rule": "H5"
+    },
+    "version": "0.3.0"
+  }
+}

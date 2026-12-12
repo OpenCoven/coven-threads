@@ -37,7 +37,7 @@ RFC-0001 §5.6 names the conceptual Ward audit log. Coven implements it in one a
 
 The daemon records apply-audit rows and baseline advancement in one SQLite transaction on the direct eligible-edit path. The file write uses a separate commit path. When audit persistence fails after a file write, the API reports the applied state so a caller can avoid a blind retry. [Coven direct-write persistence](https://github.com/OpenCoven/coven/blob/a88b603d94439877b3c6df14ac46b17c2a6ac90e/crates/coven-cli/src/api.rs#L6782)
 
-The 0.2.0 contract classifies the exact current schema as `current_v020`; it distinguishes missing, known legacy, and unknown shapes. The legacy migration verifies its precondition and resulting fingerprint within a SQLite transaction. Runtime startup and write paths must refuse unrecognized shapes. The [delivery ledger](phases.md#current-decision) tracks the separately versioned 0.3.0 source and consumer.
+The 0.3.0 contract classifies the exact current schema as `current_v030`; it distinguishes missing, prior (`current_v020`), known legacy, and unknown shapes. Each forward migration (legacy to `current_v020`, `current_v020` to `current_v030`) verifies its precondition and resulting fingerprint within a SQLite transaction. The rollback to `current_v020` is defined only while no `proposal_outcome_unresolved` row exists. Runtime startup and write paths must refuse unrecognized shapes. The [delivery ledger](phases.md#current-decision) tracks the Coven consumer that pins 0.3.0.
 
 ## Phase 5: approval semantics and delayed apply
 
@@ -62,7 +62,7 @@ The [Phase 5 decision record](../specs/PHASE-5-APPROVAL-SEMANTICS.md) defines pr
 
 ### The audit lifecycle
 
-For an opened window, the contract requires an ordered `proposal_submitted`, `proposal_window_opened`, and exactly one typed terminal close. The table describes the 0.2.0 close vocabulary.
+For an opened window, the contract requires an ordered `proposal_submitted`, `proposal_window_opened`, and exactly one typed terminal close. The table lists the 0.2.0 close vocabulary and the owner-attested reason that 0.3.0 adds.
 
 | Terminal event | Close reason | Meaning |
 | --- | --- | --- |
@@ -71,6 +71,7 @@ For an opened window, the contract requires an ordered `proposal_submitted`, `pr
 | `proposal_rejected` | `evidence_diverged` | Live evidence disagrees with the committed evidence. |
 | `proposal_rejected` | `revalidation_failed` | Final validation could not establish authority. |
 | `proposal_rejected` | `superseded` | A newer proposal replaced the pending one. |
+| `proposal_outcome_unresolved` | `recovery_unresolved` | The owner closed a window whose outcome cannot be determined; the target **may have been written**. Added in 0.3.0; see the [owner-attested close](reviews/2026-12-06-owner-attested-close.md). |
 
 The daemon's durable apply intent and recovery logic bind audit outcomes to the filesystem effects across restart. A census can identify a quarantined, orphaned, unprovable, or inconsistent history. The census is read-only. Integrity incidents remain evidence of inconsistent history, and the [Phase 5 ledger](phases.md#current-decision) tracks the remaining close and recovery obligations. [Coven's apply-intent code](https://github.com/OpenCoven/coven/blob/a88b603d94439877b3c6df14ac46b17c2a6ac90e/crates/coven-cli/src/api/proposal_apply_intent.rs) and [window recovery code](https://github.com/OpenCoven/coven/blob/a88b603d94439877b3c6df14ac46b17c2a6ac90e/crates/coven-cli/src/api.rs#L12175) implement the runtime responsibilities.
 

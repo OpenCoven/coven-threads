@@ -1,0 +1,26 @@
+{
+  "id": "p6-evidence-missing",
+  "input_sha256": "fa5f702bbbe998132cddb481dec333df13d93148ec2c8de6b4a3147839e4c76d",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R5:evidence_invalid"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

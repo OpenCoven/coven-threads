@@ -1,0 +1,26 @@
+{
+  "id": "p6-evidence-uppercase",
+  "input_sha256": "f6f31cefafad7b720447735824bca502ea445160d7b163fd5aaa86d300ec9047",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "R5:evidence_invalid"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

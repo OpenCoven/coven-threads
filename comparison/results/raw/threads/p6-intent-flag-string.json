@@ -1,0 +1,20 @@
+{
+  "id": "p6-intent-flag-string",
+  "input_sha256": "baeb62e676b80173e673a0039767988b1b44c880f51178df6c7dec36a22166ec",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p6-intent-flag-string",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "R5: invalid owner-attested close detail: invalid type: string \"yes\", expected a boolean at line 1 column 44",
+      "rule": "R5"
+    },
+    "version": "0.3.0"
+  }
+}

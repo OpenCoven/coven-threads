@@ -1,0 +1,114 @@
+{
+  "id": "p6-marker-as-text",
+  "input_sha256": "e3ac7512744921702ef355784f2a848c3c8e014610f33c7e03c45516f1e9d5e9",
+  "native": {
+    "adapter_output": {
+      "entities": [
+        {
+          "attrs": {},
+          "parents": [],
+          "uid": {
+            "id": "owner:val",
+            "type": "Principal"
+          }
+        },
+        {
+          "attrs": {
+            "apply_audit_count": 0,
+            "intent_count": 0,
+            "opening": {
+              "deadline": {
+                "__extn": {
+                  "arg": "2026-11-01T01:00:00Z",
+                  "fn": "datetime"
+                }
+              },
+              "evidence_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "row": {
+                "id": 2,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
+              },
+              "submitted_at": {
+                "__extn": {
+                  "arg": "2026-11-01T00:00:00Z",
+                  "fn": "datetime"
+                }
+              }
+            },
+            "opening_count": 1,
+            "owner": {
+              "__entity": {
+                "id": "owner:val",
+                "type": "Principal"
+              }
+            },
+            "proposal_id": "00000000-0000-4000-8000-000000000001",
+            "submission": {
+              "row": {
+                "id": 1,
+                "ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]"
+              },
+              "submitted_at": {
+                "__extn": {
+                  "arg": "2026-11-01T00:00:00Z",
+                  "fn": "datetime"
+                }
+              }
+            },
+            "submission_count": 1,
+            "terminal_count": 0
+          },
+          "parents": [],
+          "uid": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "type": "Window"
+          }
+        }
+      ],
+      "request": {
+        "action": "Action::\"close_unresolved\"",
+        "context": {
+          "attestation": {
+            "apply_intent_present": false,
+            "applying_sidecar_retained": false,
+            "eligibility": "pre_marker_history",
+            "evidence_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+            "evidence_sha256_lower_hex64": true,
+            "method": "owner_command",
+            "opening_evidence_replay_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "owner_principal": {
+              "__entity": {
+                "id": "owner:val",
+                "type": "Principal"
+              }
+            },
+            "proposal_id": "00000000-0000-4000-8000-000000000001",
+            "staged_at": {
+              "__extn": {
+                "arg": "2026-11-01T00:00:00Z",
+                "fn": "datetime"
+              }
+            },
+            "store_marker_audit_id": "1"
+          },
+          "attestation_present": true,
+          "close_ward_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "close_window": "[\"00000000-0000-4000-8000-0000000000f1\",[\"TOOLS.md\"],\"mutation\"]",
+          "rationale_nonblank": true,
+          "trusted_now": {
+            "__extn": {
+              "arg": "2026-11-01T03:00:00Z",
+              "fn": "datetime"
+            }
+          }
+        },
+        "principal": "Principal::\"owner:val\"",
+        "resource": "Window::\"00000000-0000-4000-8000-000000000001\""
+      }
+    },
+    "exit": 1,
+    "output": "× failed to parse request\n  ╰─▶ context `{attestation: {apply_intent_present: false,\n      applying_sidecar_retained: false, eligibility: \"pre_marker_history\",\n      evidence_sha256:\n      \"5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e\",\n      evidence_sha256_lower_hex64: true, .. }, attestation_present: true,\n      close_ward_hash:\n      \"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\n      close_window: \"[\\\"00000000-0000-4000-8000-0000000000f1\\\",[\\\"TOOLS.md\\\"],\n      \\\"mutation\\\"]\", rationale_nonblank: true, .. }` is not valid for\n      `Action::\"close_unresolved\"`"
+  }
+}

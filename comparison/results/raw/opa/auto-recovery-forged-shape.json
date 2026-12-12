@@ -1,0 +1,26 @@
+{
+  "id": "auto-recovery-forged-shape",
+  "input_sha256": "f11a8b1326f7f21940da7d4322d1ad4e8a7c32bd1e887398e98152dfb90839c6",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H7:not_owner"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

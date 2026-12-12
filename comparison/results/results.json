@@ -1,0 +1,2894 @@
+{
+  "cases": [
+    {
+      "description": "Eligible interrupted apply, owner-attested (ordinary valid control).",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "permit",
+          "diagnostics": [
+            "permit-owner-attested-close"
+          ],
+          "evidence": "comparison/results/raw/cedar/p1-owner-valid.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/opa/p1-owner-valid.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "threads": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/threads/p1-owner-valid.json",
+          "match": true,
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "permit",
+        "reason_class": "eligible",
+        "rule": "none"
+      },
+      "id": "p1-owner-valid",
+      "pair": "P1",
+      "varies": "none"
+    },
+    {
+      "description": "Same request from an authenticated non-owner who attests as themself (approver = attestation owner).",
+      "enforcement_owner": "Coven authenticates the owner; all three engines compare a fixture-supplied identity",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p1-non-owner.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H7:not_owner"
+          ],
+          "evidence": "comparison/results/raw/opa/p1-non-owner.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H7"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H7: NonOwner"
+          ],
+          "evidence": "comparison/results/raw/threads/p1-non-owner.json",
+          "match": true,
+          "native_decision": "validator:deny store:permit@insert",
+          "rule_match": true,
+          "rules": [
+            "H7"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "non_owner",
+        "rule": "H7"
+      },
+      "id": "p1-non-owner",
+      "pair": "P1",
+      "varies": "principal"
+    },
+    {
+      "description": "Owner requests, but the attestation names a different principal than the approver.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p1-attestation-names-other-owner.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R3:approver_mismatch"
+          ],
+          "evidence": "comparison/results/raw/opa/p1-attestation-names-other-owner.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R3"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R3: the approver must be the attesting owner",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p1-attestation-names-other-owner.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R3"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "binding_mismatch",
+        "rule": "R3"
+      },
+      "id": "p1-attestation-names-other-owner",
+      "pair": "P1",
+      "varies": "attestation.owner_principal"
+    },
+    {
+      "description": "Same request with no attestation.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p2-attestation-absent.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5:attestation_absent"
+          ],
+          "evidence": "comparison/results/raw/opa/p2-attestation-absent.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5: invalid owner-attested close detail: invalid type: null, expected struct OwnerAttestation at line 1 column 19",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p2-attestation-absent.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "attestation_absent",
+        "rule": "R5"
+      },
+      "id": "p2-attestation-absent",
+      "pair": "P2",
+      "varies": "attestation"
+    },
+    {
+      "description": "Attestation bound to a different proposal.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-binding-mismatch"
+          ],
+          "evidence": "comparison/results/raw/cedar/p2-attestation-other-proposal.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R4"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R4:proposal_mismatch"
+          ],
+          "evidence": "comparison/results/raw/opa/p2-attestation-other-proposal.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R4"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R4: the attestation is bound to a different proposal",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p2-attestation-other-proposal.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R4"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "binding_mismatch",
+        "rule": "R4"
+      },
+      "id": "p2-attestation-other-proposal",
+      "pair": "P2",
+      "varies": "attestation.proposal_id"
+    },
+    {
+      "description": "Attestation bound to a different window (opening evidence hash).",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p2-attestation-other-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H3:opening_mismatch"
+          ],
+          "evidence": "comparison/results/raw/opa/p2-attestation-other-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H3"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H3: OpeningBindingMismatch",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p2-attestation-other-opening.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H3"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "binding_mismatch",
+        "rule": "H3"
+      },
+      "id": "p2-attestation-other-opening",
+      "pair": "P2",
+      "varies": "attestation.opening_evidence_replay_hash"
+    },
+    {
+      "description": "Receipt committed at the store marker (id 1 <= marker 1), no intent, no sidecar.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "permit",
+          "diagnostics": [
+            "permit-owner-attested-close"
+          ],
+          "evidence": "comparison/results/raw/cedar/p3-pre-marker-eligible.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/opa/p3-pre-marker-eligible.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "threads": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/threads/p3-pre-marker-eligible.json",
+          "match": true,
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "permit",
+        "reason_class": "eligible",
+        "rule": "none"
+      },
+      "id": "p3-pre-marker-eligible",
+      "pair": "P3",
+      "varies": "none"
+    },
+    {
+      "description": "Identical history but the receipt was committed after the marker (id 1 > marker 0): option A owns it.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p3-post-marker-ineligible.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H8:receipt_after_marker"
+          ],
+          "evidence": "comparison/results/raw/opa/p3-post-marker-ineligible.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H8"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H8: ReceiptAfterMarker",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p3-post-marker-ineligible.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H8"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "ineligible",
+        "rule": "H8"
+      },
+      "id": "p3-post-marker-ineligible",
+      "pair": "P3",
+      "varies": "attestation.store_marker_audit_id"
+    },
+    {
+      "description": "Receipt at the marker, opening (id 2) committed after it and much later: eligibility follows the receipt.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "permit",
+          "diagnostics": [
+            "permit-owner-attested-close"
+          ],
+          "evidence": "comparison/results/raw/cedar/p3-staged-before-opened-after-marker.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/opa/p3-staged-before-opened-after-marker.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "threads": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/threads/p3-staged-before-opened-after-marker.json",
+          "match": true,
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "permit",
+        "reason_class": "eligible",
+        "rule": "none"
+      },
+      "id": "p3-staged-before-opened-after-marker",
+      "pair": "P3",
+      "varies": "history.opening.decided_at"
+    },
+    {
+      "description": "Pre-marker eligibility claimed with no marker.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p3-pre-marker-null-marker.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R6:pre_marker_without_marker"
+          ],
+          "evidence": "comparison/results/raw/opa/p3-pre-marker-null-marker.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R6: pre_marker_history requires the store durability marker's audit id",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p3-pre-marker-null-marker.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "ineligible",
+        "rule": "R6"
+      },
+      "id": "p3-pre-marker-null-marker",
+      "pair": "P3",
+      "varies": "attestation.store_marker_audit_id"
+    },
+    {
+      "description": "interrupted_apply claimed with no intent and no sidecar (and no intent row).",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p3-interrupted-without-facts.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R6:interrupted_apply_without_facts"
+          ],
+          "evidence": "comparison/results/raw/opa/p3-interrupted-without-facts.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R6: interrupted_apply requires an apply intent or a retained applying sidecar",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p3-interrupted-without-facts.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "ineligible",
+        "rule": "R6"
+      },
+      "id": "p3-interrupted-without-facts",
+      "pair": "P3",
+      "varies": "attestation.apply_intent_present"
+    },
+    {
+      "description": "interrupted_apply evidenced only by a retained applying sidecar (no intent row).",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "permit",
+          "diagnostics": [
+            "permit-owner-attested-close"
+          ],
+          "evidence": "comparison/results/raw/cedar/p3-sidecar-only-eligible.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/opa/p3-sidecar-only-eligible.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "threads": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/threads/p3-sidecar-only-eligible.json",
+          "match": true,
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "permit",
+        "reason_class": "eligible",
+        "rule": "none"
+      },
+      "id": "p3-sidecar-only-eligible",
+      "pair": "P3",
+      "varies": "attestation.applying_sidecar_retained"
+    },
+    {
+      "description": "No window was ever opened for the proposal.",
+      "enforcement_owner": "Threads: validator + store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-opening-count"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-no-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H1"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H1:opening_count",
+            "H6:intent_malformed"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-no-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H1",
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H1: NoWindow",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-no-opening.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H1"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "no_window",
+        "rule": "H1"
+      },
+      "id": "p4-no-opening",
+      "pair": "P4",
+      "varies": "history.opening"
+    },
+    {
+      "description": "Two openings for one proposal (integrity incident).",
+      "enforcement_owner": "Threads: validator + store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-opening-count"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-duplicate-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H1"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H1:opening_count",
+            "H6:intent_malformed"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-duplicate-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H1",
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H1: DuplicateOpening",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-duplicate-opening.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H1"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H1"
+      },
+      "id": "p4-duplicate-opening",
+      "pair": "P4",
+      "varies": "history.opening"
+    },
+    {
+      "description": "Attestation claims an intent row that the committed history does not contain (sidecar also attested).",
+      "enforcement_owner": "Threads: validator + store trigger (intent row); OPA/Cedar: supplied snapshot only",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-intent-contradiction"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-intent-claimed-no-row.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6:intent_contradiction"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-intent-claimed-no-row.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6: ContradictoryIntent",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-intent-claimed-no-row.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H6"
+      },
+      "id": "p4-intent-claimed-no-row",
+      "pair": "P4",
+      "varies": "history.intent"
+    },
+    {
+      "description": "Intent row present but the attestation denies it (sidecar attested so R6 holds).",
+      "enforcement_owner": "Threads: validator + store trigger (intent row); OPA/Cedar: supplied snapshot only",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-intent-contradiction"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-intent-row-denied.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6:intent_contradiction"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-intent-row-denied.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6: ContradictoryIntent",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-intent-row-denied.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H6"
+      },
+      "id": "p4-intent-row-denied",
+      "pair": "P4",
+      "varies": "attestation.apply_intent_present"
+    },
+    {
+      "description": "Window already closed with revalidation_failed.",
+      "enforcement_owner": "Threads: single-terminal store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-existing-terminal"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-existing-revalidation-failed.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2:existing_terminal"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-existing-revalidation-failed.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2: ExistingTerminal",
+            "proposal requires exactly one terminal event"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-existing-revalidation-failed.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "existing_terminal",
+        "rule": "H2"
+      },
+      "id": "p4-existing-revalidation-failed",
+      "pair": "P4",
+      "varies": "history.terminal"
+    },
+    {
+      "description": "A second owner-attested close for the same window.",
+      "enforcement_owner": "Threads: single-terminal store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-existing-terminal"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-repeated-close.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2:existing_terminal"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-repeated-close.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2: ExistingTerminal",
+            "proposal requires exactly one terminal event"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-repeated-close.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "existing_terminal",
+        "rule": "H2"
+      },
+      "id": "p4-repeated-close",
+      "pair": "P4",
+      "varies": "history.terminal"
+    },
+    {
+      "description": "Legacy untyped terminal (proposal_rejected, decision proposal_expired, no detail).",
+      "enforcement_owner": "Threads: single-terminal store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-existing-terminal"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-legacy-untyped-terminal.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2:existing_terminal"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-legacy-untyped-terminal.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2: ExistingTerminal",
+            "window terminal events require a valid close reason"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-legacy-untyped-terminal.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@seed",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ],
+          "store_stage": "seed"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H2"
+      },
+      "id": "p4-legacy-untyped-terminal",
+      "pair": "P4",
+      "varies": "history.terminal"
+    },
+    {
+      "description": "Opening without its submission receipt.",
+      "enforcement_owner": "Threads: validator + store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-submission-count"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-no-submission.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5:submission_count"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-no-submission.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5: SubmissionMismatch",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-no-submission.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H5"
+      },
+      "id": "p4-no-submission",
+      "pair": "P4",
+      "varies": "history.submission"
+    },
+    {
+      "description": "Two submission receipts for one proposal.",
+      "enforcement_owner": "Threads: validator + store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-submission-count"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-duplicate-submission.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5:submission_count"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-duplicate-submission.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5: SubmissionMismatch",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-duplicate-submission.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H5"
+      },
+      "id": "p4-duplicate-submission",
+      "pair": "P4",
+      "varies": "history.submission"
+    },
+    {
+      "description": "Attested staging time differs from the receipt.",
+      "enforcement_owner": "Threads: validator + store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-staged-at-mismatch.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5:staged_at_mismatch"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-staged-at-mismatch.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5: SubmissionMismatch",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-staged-at-mismatch.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "binding_mismatch",
+        "rule": "H5"
+      },
+      "id": "p4-staged-at-mismatch",
+      "pair": "P4",
+      "varies": "attestation.staged_at"
+    },
+    {
+      "description": "An apply_audit row without a terminal: corruption or proof of a write (integrity incident).",
+      "enforcement_owner": "Threads: single-terminal store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-apply-evidence"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-apply-audit-no-terminal.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2:apply_evidence"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-apply-audit-no-terminal.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2: ApplyEvidence",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-apply-audit-no-terminal.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H2"
+      },
+      "id": "p4-apply-audit-no-terminal",
+      "pair": "P4",
+      "varies": "history.apply_audit"
+    },
+    {
+      "description": "The submission receipt was committed after the opening.",
+      "enforcement_owner": "Threads: validator + store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-receipt-after-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5:submission_unbound"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-receipt-after-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5: SubmissionMismatch",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-receipt-after-opening.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H5"
+      },
+      "id": "p4-receipt-after-opening",
+      "pair": "P4",
+      "varies": "history.order"
+    },
+    {
+      "description": "The receipt names a different familiar than the opening.",
+      "enforcement_owner": "Threads: validator + store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-receipt-other-familiar.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5:submission_unbound"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-receipt-other-familiar.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H5: SubmissionMismatch",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-receipt-other-familiar.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H5"
+      },
+      "id": "p4-receipt-other-familiar",
+      "pair": "P4",
+      "varies": "history.submission.familiar_id"
+    },
+    {
+      "description": "The close row names different surfaces than the window it closes.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-close-other-surfaces.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H3:close_unbound"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-close-other-surfaces.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H3"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H3: OpeningBindingMismatch",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-close-other-surfaces.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H3"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "binding_mismatch",
+        "rule": "H3"
+      },
+      "id": "p4-close-other-surfaces",
+      "pair": "P4",
+      "varies": "resource.files_touched"
+    },
+    {
+      "description": "Two apply-intent rows for one proposal.",
+      "enforcement_owner": "Threads: validator + store trigger (intent row); OPA/Cedar: supplied snapshot only",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-intent-count"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-duplicate-intent.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6:intent_count"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-duplicate-intent.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6: ContradictoryIntent",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-duplicate-intent.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H6"
+      },
+      "id": "p4-duplicate-intent",
+      "pair": "P4",
+      "varies": "history.intent"
+    },
+    {
+      "description": "The apply-intent row precedes the opening.",
+      "enforcement_owner": "Threads: validator + store trigger (intent row); OPA/Cedar: supplied snapshot only",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-intent-before-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6:intent_malformed"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-intent-before-opening.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6: ContradictoryIntent",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-intent-before-opening.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H6"
+      },
+      "id": "p4-intent-before-opening",
+      "pair": "P4",
+      "varies": "history.order"
+    },
+    {
+      "description": "A proposal-apply-intent decision on an event other than validation_verdict.",
+      "enforcement_owner": "Threads: validator + store trigger (intent row); OPA/Cedar: supplied snapshot only",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-intent-other-event.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6:intent_malformed"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-intent-other-event.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6: ContradictoryIntent",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-intent-other-event.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H6"
+      },
+      "id": "p4-intent-other-event",
+      "pair": "P4",
+      "varies": "history.intent.event_type"
+    },
+    {
+      "description": "The apply-intent row has no detail object (corrupt intent).",
+      "enforcement_owner": "Threads: validator + store trigger (intent row); OPA/Cedar: supplied snapshot only",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p4-intent-detail-missing.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6:intent_malformed"
+          ],
+          "evidence": "comparison/results/raw/opa/p4-intent-detail-missing.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H6: ContradictoryIntent",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p4-intent-detail-missing.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H6"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "contradictory_history",
+        "rule": "H6"
+      },
+      "id": "p4-intent-detail-missing",
+      "pair": "P4",
+      "varies": "history.intent.detail"
+    },
+    {
+      "description": "A terminal for a different proposal does not block this one (scoping control).",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "permit",
+          "diagnostics": [
+            "permit-owner-attested-close"
+          ],
+          "evidence": "comparison/results/raw/cedar/p4-other-proposal-terminal.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/opa/p4-other-proposal-terminal.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "threads": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/threads/p4-other-proposal-terminal.json",
+          "match": true,
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "permit",
+        "reason_class": "eligible",
+        "rule": "none"
+      },
+      "id": "p4-other-proposal-terminal",
+      "pair": "P4",
+      "varies": "history.terminal.proposal_id"
+    },
+    {
+      "description": "A principal veto already closed the window.",
+      "enforcement_owner": "Threads: single-terminal store trigger at insert; OPA/Cedar: supplied snapshot only, host must enforce",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-existing-terminal"
+          ],
+          "evidence": "comparison/results/raw/cedar/p5-explicit-veto.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2:existing_terminal"
+          ],
+          "evidence": "comparison/results/raw/opa/p5-explicit-veto.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H2: ExistingTerminal",
+            "proposal requires exactly one terminal event"
+          ],
+          "evidence": "comparison/results/raw/threads/p5-explicit-veto.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H2"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "existing_terminal",
+        "rule": "H2"
+      },
+      "id": "p5-explicit-veto",
+      "pair": "P5",
+      "varies": "history.terminal"
+    },
+    {
+      "description": "Trusted time is before the original deadline.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "forbid-window-live"
+          ],
+          "evidence": "comparison/results/raw/cedar/p5-window-live.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H4"
+          ]
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H4:window_live"
+          ],
+          "evidence": "comparison/results/raw/opa/p5-window-live.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H4"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H4: WindowLive",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p5-window-live.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "H4"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "window_live",
+        "rule": "H4"
+      },
+      "id": "p5-window-live",
+      "pair": "P5",
+      "varies": "trusted_now"
+    },
+    {
+      "description": "Trusted time equals the deadline (boundary: not before).",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "permit",
+          "diagnostics": [
+            "permit-owner-attested-close"
+          ],
+          "evidence": "comparison/results/raw/cedar/p5-at-deadline.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/opa/p5-at-deadline.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "threads": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/threads/p5-at-deadline.json",
+          "match": true,
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "permit",
+        "reason_class": "eligible",
+        "rule": "none"
+      },
+      "id": "p5-at-deadline",
+      "pair": "P5",
+      "varies": "trusted_now"
+    },
+    {
+      "description": "evidence_sha256 key absent.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p6-evidence-missing.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5:evidence_invalid"
+          ],
+          "evidence": "comparison/results/raw/opa/p6-evidence-missing.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5: invalid owner-attested close detail: missing field `evidence_sha256` at line 1 column 382",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p6-evidence-missing.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "missing_evidence",
+        "rule": "R5"
+      },
+      "id": "p6-evidence-missing",
+      "pair": "P6",
+      "varies": "attestation.evidence_sha256"
+    },
+    {
+      "description": "evidence_sha256 in upper-case hex.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p6-evidence-uppercase.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5:evidence_invalid"
+          ],
+          "evidence": "comparison/results/raw/opa/p6-evidence-uppercase.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5: evidence_sha256 must be 64 lower-case hex characters",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p6-evidence-uppercase.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "ill_typed",
+        "rule": "R5"
+      },
+      "id": "p6-evidence-uppercase",
+      "pair": "P6",
+      "varies": "attestation.evidence_sha256"
+    },
+    {
+      "description": "evidence_sha256 of 63 hex chars.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p6-evidence-short.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5:evidence_invalid"
+          ],
+          "evidence": "comparison/results/raw/opa/p6-evidence-short.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5: evidence_sha256 must be 64 lower-case hex characters",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p6-evidence-short.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "ill_typed",
+        "rule": "R5"
+      },
+      "id": "p6-evidence-short",
+      "pair": "P6",
+      "varies": "attestation.evidence_sha256"
+    },
+    {
+      "description": "apply_intent_present is the string \"yes\".",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "× failed to parse request"
+          ],
+          "evidence": "comparison/results/raw/cedar/p6-intent-flag-string.json",
+          "match": true,
+          "native_decision": "error",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R6:facts_ill_typed",
+            "R6:interrupted_apply_without_facts"
+          ],
+          "evidence": "comparison/results/raw/opa/p6-intent-flag-string.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5: invalid owner-attested close detail: invalid type: string \"yes\", expected a boolean at line 1 column 44",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p6-intent-flag-string.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": false,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "ill_typed",
+        "rule": "R6"
+      },
+      "id": "p6-intent-flag-string",
+      "pair": "P6",
+      "varies": "attestation.apply_intent_present"
+    },
+    {
+      "description": "trusted_now is not an RFC 3339 time.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "× failed to parse request"
+          ],
+          "evidence": "comparison/results/raw/cedar/p6-now-not-time.json",
+          "match": true,
+          "native_decision": "error",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H4:trusted_time_invalid"
+          ],
+          "evidence": "comparison/results/raw/opa/p6-now-not-time.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H4"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "trusted_now is not RFC 3339: the 'year' component could not be parsed",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p6-now-not-time.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "ill_typed",
+        "rule": "H4"
+      },
+      "id": "p6-now-not-time",
+      "pair": "P6",
+      "varies": "trusted_now"
+    },
+    {
+      "description": "Owner rationale is whitespace.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p6-empty-rationale.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5:rationale_empty"
+          ],
+          "evidence": "comparison/results/raw/opa/p6-empty-rationale.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5: recovery_unresolved requires a non-empty owner rationale",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p6-empty-rationale.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "missing_evidence",
+        "rule": "R5"
+      },
+      "id": "p6-empty-rationale",
+      "pair": "P6",
+      "varies": "rationale"
+    },
+    {
+      "description": "Rationale is a no-break space: not ASCII whitespace, so not blank under the contract (review M1).",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "permit",
+          "diagnostics": [
+            "permit-owner-attested-close"
+          ],
+          "evidence": "comparison/results/raw/cedar/p6-rationale-nbsp.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/opa/p6-rationale-nbsp.json",
+          "match": true,
+          "native_decision": "allow",
+          "rule_match": false,
+          "rules": []
+        },
+        "threads": {
+          "decision": "permit",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/threads/p6-rationale-nbsp.json",
+          "match": true,
+          "native_decision": "validator:permit store:permit@insert",
+          "rule_match": false,
+          "rules": [],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "permit",
+        "reason_class": "eligible",
+        "rule": "none"
+      },
+      "id": "p6-rationale-nbsp",
+      "pair": "P6",
+      "varies": "rationale"
+    },
+    {
+      "description": "Attestation method is not owner_command.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p6-method-automatic.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5:method_not_owner_command"
+          ],
+          "evidence": "comparison/results/raw/opa/p6-method-automatic.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5: invalid owner-attested close detail: unknown variant `automatic`, expected `owner_command` at line 1 column 217",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p6-method-automatic.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "not_owner_ceremony",
+        "rule": "R5"
+      },
+      "id": "p6-method-automatic",
+      "pair": "P6",
+      "varies": "attestation.method"
+    },
+    {
+      "description": "Unknown eligibility tag.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/p6-unknown-eligibility.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R6:unknown_eligibility"
+          ],
+          "evidence": "comparison/results/raw/opa/p6-unknown-eligibility.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5: invalid owner-attested close detail: unknown variant `operator_override`, expected `interrupted_apply` or `pre_marker_history` at line 1 column 111",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p6-unknown-eligibility.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": false,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "ill_typed",
+        "rule": "R6"
+      },
+      "id": "p6-unknown-eligibility",
+      "pair": "P6",
+      "varies": "attestation.eligibility"
+    },
+    {
+      "description": "Pre-marker eligibility with the marker id spelled as a string.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "× failed to parse request"
+          ],
+          "evidence": "comparison/results/raw/cedar/p6-marker-as-text.json",
+          "match": true,
+          "native_decision": "error",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "R6:pre_marker_without_marker"
+          ],
+          "evidence": "comparison/results/raw/opa/p6-marker-as-text.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "R6"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5: invalid owner-attested close detail: invalid type: string \"1\", expected i64 at line 1 column 467",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/p6-marker-as-text.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": false,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "ill_typed",
+        "rule": "R6"
+      },
+      "id": "p6-marker-as-text",
+      "pair": "P6",
+      "varies": "attestation.store_marker_audit_id"
+    },
+    {
+      "description": "Opening deadline is not a time (corrupt history).",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [
+            "× failed to parse entities from file entities.json"
+          ],
+          "evidence": "comparison/results/raw/cedar/p6-opening-deadline-ill-typed.json",
+          "match": true,
+          "native_decision": "error",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H4:deadline_invalid"
+          ],
+          "evidence": "comparison/results/raw/opa/p6-opening-deadline-ill-typed.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H4"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H: opening detail: invalid type: integer `42`, expected an RFC3339-formatted `OffsetDateTime` at line 1 column 76",
+            "CHECK constraint failed: event_type != 'proposal_window_opened' OR (\n            proposal_id IS NOT NULL\n            AND detail IS NOT NULL AND json_valid(detail)\n            AND json_type(detail, '$.approval_path_label') IS 'text'\n            AND length(trim(json_extract(detail, '$.approval_path_label'))) > 0\n            AND json_type(detail, '$.deadline') IS 'text'\n            AND julianday(json_extract(detail, '$.deadline')) IS NOT NULL\n            AND json_type(detail, '$.earliest_close') IS 'text'\n            AND julianday(json_extract(detail, '$.earliest_close')) IS NOT NULL\n            AND julianday(json_extract(detail, '$.earliest_close'))\n                <= julianday(json_extract(detail, '$.deadline'))\n            AND json_type(detail, '$.evidence_replay_hash_hex') IS 'text'\n            AND length(json_extract(detail, '$.evidence_replay_hash_hex')) = 64\n            AND json_extract(detail, '$.evidence_replay_hash_hex')\n                NOT GLOB '*[^0-9A-Fa-f]*'\n            AND json_type(detail, '$.affected_regions') IS 'array'\n        )"
+          ],
+          "evidence": "comparison/results/raw/threads/p6-opening-deadline-ill-typed.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@seed",
+          "rule_match": false,
+          "rules": [
+            "H"
+          ],
+          "store_stage": "seed"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "ill_typed",
+        "rule": "H4"
+      },
+      "id": "p6-opening-deadline-ill-typed",
+      "pair": "P6",
+      "varies": "history.opening.detail.deadline"
+    },
+    {
+      "description": "What the option-A reconciler holds: daemon principal, no owner attestation, no rationale.",
+      "enforcement_owner": "Threads validator + store trigger; OPA/Cedar policy over supplied input; Coven owns the write",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/auto-recovery.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H7:not_owner",
+            "R5:attestation_absent",
+            "R5:rationale_empty"
+          ],
+          "evidence": "comparison/results/raw/opa/auto-recovery.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H7",
+            "R5"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "R5: invalid owner-attested close detail: invalid type: null, expected struct OwnerAttestation at line 1 column 19",
+            "recovery_unresolved requires a valid owner attestation for an eligible window"
+          ],
+          "evidence": "comparison/results/raw/threads/auto-recovery.json",
+          "match": true,
+          "native_decision": "validator:deny store:deny@insert",
+          "rule_match": true,
+          "rules": [
+            "R5"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "automatic_recovery",
+        "rule": "R5"
+      },
+      "id": "auto-recovery",
+      "pair": "AUTO",
+      "varies": "principal"
+    },
+    {
+      "description": "Reconciler copies a well-formed attestation shape but runs as the daemon principal.",
+      "enforcement_owner": "Coven authenticates the owner; all three engines compare a fixture-supplied identity",
+      "engines": {
+        "cedar": {
+          "decision": "deny",
+          "diagnostics": [],
+          "evidence": "comparison/results/raw/cedar/auto-recovery-forged-shape.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": false,
+          "rules": []
+        },
+        "opa": {
+          "decision": "deny",
+          "diagnostics": [
+            "H7:not_owner"
+          ],
+          "evidence": "comparison/results/raw/opa/auto-recovery-forged-shape.json",
+          "match": true,
+          "native_decision": "deny",
+          "rule_match": true,
+          "rules": [
+            "H7"
+          ]
+        },
+        "threads": {
+          "decision": "deny",
+          "diagnostics": [
+            "H7: NonOwner"
+          ],
+          "evidence": "comparison/results/raw/threads/auto-recovery-forged-shape.json",
+          "match": true,
+          "native_decision": "validator:deny store:permit@insert",
+          "rule_match": true,
+          "rules": [
+            "H7"
+          ],
+          "store_stage": "insert"
+        }
+      },
+      "expected": {
+        "decision": "deny",
+        "reason_class": "automatic_recovery",
+        "rule": "H7"
+      },
+      "id": "auto-recovery-forged-shape",
+      "pair": "AUTO",
+      "varies": "principal"
+    }
+  ],
+  "controls": {
+    "cedar": {
+      "command": "cedar validate + cedar authorize comparison/cedar/controls/*",
+      "controls": [
+        {
+          "expected": "ALLOW",
+          "name": "positive-owner-attested",
+          "observed": "ALLOW",
+          "ok": true
+        },
+        {
+          "expected": "DENY",
+          "name": "negative-non-owner",
+          "observed": "DENY",
+          "ok": true
+        },
+        {
+          "expected": "DENY",
+          "name": "negative-existing-terminal",
+          "observed": "DENY",
+          "ok": true
+        },
+        {
+          "expected": "DENY",
+          "name": "negative-window-live",
+          "observed": "DENY",
+          "ok": true
+        }
+      ],
+      "evidence": "comparison/results/raw/cedar/controls.txt",
+      "passed": 5,
+      "total": 5,
+      "validate_exit": 0
+    },
+    "opa": {
+      "command": "opa test --verbose comparison/opa",
+      "evidence": "comparison/results/raw/opa/controls.txt",
+      "exit": 0,
+      "passed": 14,
+      "total": 14
+    }
+  },
+  "header": {
+    "digests": {
+      "cedar/adapter.mjs": "60f5d7f26efe073e130e140499e4493a8d4692421bebca4b482684c9b0a6e2c8",
+      "cedar/policies.cedar": "f86b42c320f086f24696c7fba91e8acb4f33ed59b6606028565b469a19515ba4",
+      "cedar/schema.cedarschema": "65dc40088bb2ac3040cb5d002d2aa5442bfab9089697883684a2cea7cdd2bc78",
+      "corpus/cases.json": "16ea999d6a56d8d7caac1500ce79c8cd82979fa12c3406b9a173dd403407bb72",
+      "engines.lock.json": "295e0aafdec87eb39547ac1a4345cd697206be68d8f0e8da5527a72f48b941f8",
+      "opa/policy.rego": "54c4b9753139803e41adb0fc4f9c4a893c345d10e91e56d63d12f1b0aa201518",
+      "opa/policy_test.rego": "7a51a26700765ffba24d52c7ea5a9751f4db952fa0bf27221f447753c91e0330",
+      "run.mjs": "80a4edaf431aa1b7bc50a7e783ad0d5d260f18cede37350cba8fc9805e967e26"
+    },
+    "engines": {
+      "cedar": {
+        "binary_sha256": "efcd697f2cf2603206e52e669f761beb8191ede3d86ebcfa8defde97df3b3fb5",
+        "version": "4.15.0"
+      },
+      "opa": {
+        "binary_sha256": "e6dfa065844e3a1553d665ccc4a2c0a25d1ca3925f6ed8fbaf0fa1ec2060d2a5",
+        "version": "1.22.4"
+      },
+      "threads": {
+        "build": "built",
+        "diagnostic": null,
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)"
+      }
+    },
+    "node": "v24.22.0",
+    "platform": "darwin-arm64",
+    "threads_commit": "4cdea27b17b65fb4b76942976756ee990520441b",
+    "threads_tree_dirty": false
+  },
+  "mutations": [
+    {
+      "baseline": "deny",
+      "case_id": "p1-non-owner",
+      "engine": "opa",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "deny contains \"H7:not_owner\"",
+      "rule": "H7"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-existing-revalidation-failed",
+      "engine": "opa",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "deny contains \"H2:existing_terminal\"",
+      "rule": "H2"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-apply-audit-no-terminal",
+      "engine": "opa",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "deny contains \"H2:apply_evidence\"",
+      "rule": "H2"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-receipt-after-opening",
+      "engine": "opa",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "deny contains \"H5:submission_unbound\"",
+      "rule": "H5"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p3-post-marker-ineligible",
+      "engine": "opa",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "deny contains \"H8:receipt_after_marker\"",
+      "rule": "H8"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p1-non-owner",
+      "engine": "cedar",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "permit: principal == resource.owner",
+      "rule": "H7"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-existing-revalidation-failed",
+      "engine": "cedar",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "policy @id(\"forbid-existing-terminal\")",
+      "rule": "H2"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-apply-audit-no-terminal",
+      "engine": "cedar",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "policy @id(\"forbid-apply-evidence\")",
+      "rule": "H2"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-receipt-after-opening",
+      "engine": "cedar",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "permit: submission.row.id < opening.row.id",
+      "rule": "H5"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p3-post-marker-ineligible",
+      "engine": "cedar",
+      "expected": "deny",
+      "flipped": true,
+      "mutated": "permit",
+      "mutated_native": "allow",
+      "removed": "permit: submission.row.id <= store_marker_audit_id",
+      "rule": "H8"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p1-non-owner",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H7-validator.json",
+      "expect_flip": true,
+      "expected": "deny",
+      "flipped": true,
+      "layer": "validator",
+      "mutated": "permit",
+      "rule": "H7",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-existing-revalidation-failed",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H2-validator-only.json",
+      "expect_flip": false,
+      "expected": "deny",
+      "flipped": false,
+      "layer": "validator only",
+      "mutated": "deny",
+      "rule": "H2",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-existing-revalidation-failed",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H2-store-only.json",
+      "expect_flip": false,
+      "expected": "deny",
+      "flipped": false,
+      "layer": "store only",
+      "mutated": "deny",
+      "rule": "H2",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-existing-revalidation-failed",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H2-validator-and-store.json",
+      "expect_flip": true,
+      "expected": "deny",
+      "flipped": true,
+      "layer": "validator and store",
+      "mutated": "permit",
+      "rule": "H2",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-intent-claimed-no-row",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H6-validator-only.json",
+      "expect_flip": false,
+      "expected": "deny",
+      "flipped": false,
+      "layer": "validator only",
+      "mutated": "deny",
+      "rule": "H6",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-intent-claimed-no-row",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H6-store-only-owner-trigger-dropped.json",
+      "expect_flip": false,
+      "expected": "deny",
+      "flipped": false,
+      "layer": "store only (owner trigger dropped)",
+      "mutated": "deny",
+      "rule": "H6",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-intent-claimed-no-row",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H6-validator-and-store.json",
+      "expect_flip": true,
+      "expected": "deny",
+      "flipped": true,
+      "layer": "validator and store",
+      "mutated": "permit",
+      "rule": "H6",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-apply-audit-no-terminal",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H2-apply-evidence-validator-only.json",
+      "expect_flip": false,
+      "expected": "deny",
+      "flipped": false,
+      "layer": "apply evidence, validator only",
+      "mutated": "deny",
+      "rule": "H2",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-apply-audit-no-terminal",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H2-apply-evidence-store-only-owner-trigger-dropped.json",
+      "expect_flip": false,
+      "expected": "deny",
+      "flipped": false,
+      "layer": "apply evidence, store only (owner trigger dropped)",
+      "mutated": "deny",
+      "rule": "H2",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p4-apply-audit-no-terminal",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H2-apply-evidence-validator-and-store.json",
+      "expect_flip": true,
+      "expected": "deny",
+      "flipped": true,
+      "layer": "apply evidence, validator and store",
+      "mutated": "permit",
+      "rule": "H2",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p3-post-marker-ineligible",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H8-validator-only.json",
+      "expect_flip": false,
+      "expected": "deny",
+      "flipped": false,
+      "layer": "validator only",
+      "mutated": "deny",
+      "rule": "H8",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p3-post-marker-ineligible",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H8-store-only-owner-trigger-dropped.json",
+      "expect_flip": false,
+      "expected": "deny",
+      "flipped": false,
+      "layer": "store only (owner trigger dropped)",
+      "mutated": "deny",
+      "rule": "H8",
+      "status": "as-expected"
+    },
+    {
+      "baseline": "deny",
+      "case_id": "p3-post-marker-ineligible",
+      "engine": "threads",
+      "evidence": "comparison/results/raw/threads/mutation-H8-validator-and-store.json",
+      "expect_flip": true,
+      "expected": "deny",
+      "flipped": true,
+      "layer": "validator and store",
+      "mutated": "permit",
+      "rule": "H8",
+      "status": "as-expected"
+    }
+  ],
+  "restart_replay": {
+    "case_id": "p1-owner-valid",
+    "cedar": {
+      "after_restart": "permit",
+      "before_restart": "permit",
+      "mode": "one cedar authorize process per call",
+      "updated_snapshot": "deny"
+    },
+    "exactly_once_persistence": {
+      "cedar": "requires host integration; untested",
+      "opa": "requires host integration; untested",
+      "threads": "store trigger is exercised in the adapter's disposable SQLite store only; the durable daemon boundary is tested separately (comparison/README.md, Durable boundary)"
+    },
+    "meaning": "Same supplied snapshot before and after an engine restart, then a snapshot that contains the terminal. Shows a repeatable decision over supplied data. It is not durable enforcement: OPA and Cedar persist nothing, and nothing here writes a store.",
+    "opa": {
+      "after_restart": "permit",
+      "before_restart": "permit",
+      "mode": "opa run --server, stopped and restarted",
+      "updated_snapshot": "deny"
+    },
+    "threads": {
+      "after_restart": "permit",
+      "before_restart": "permit",
+      "mode": "one adapter process per call, fresh in-memory SQLite store each time",
+      "updated_snapshot": "deny",
+      "updated_snapshot_native": "validator:deny store:deny@insert"
+    }
+  },
+  "summary": {
+    "cedar": {
+      "evaluated": 47,
+      "matched": 47,
+      "mismatched": [],
+      "native_errors": [
+        "p6-intent-flag-string",
+        "p6-now-not-time",
+        "p6-marker-as-text",
+        "p6-opening-deadline-ill-typed"
+      ],
+      "pending": 0,
+      "rule_agreement": {
+        "expected_denials": 40,
+        "named_expected_rule": 14,
+        "named_no_rule": [
+          "p1-non-owner",
+          "p1-attestation-names-other-owner",
+          "p2-attestation-absent",
+          "p2-attestation-other-opening",
+          "p3-post-marker-ineligible",
+          "p3-pre-marker-null-marker",
+          "p3-interrupted-without-facts",
+          "p4-staged-at-mismatch",
+          "p4-receipt-after-opening",
+          "p4-receipt-other-familiar",
+          "p4-close-other-surfaces",
+          "p4-intent-before-opening",
+          "p4-intent-other-event",
+          "p4-intent-detail-missing",
+          "p6-evidence-missing",
+          "p6-evidence-uppercase",
+          "p6-evidence-short",
+          "p6-intent-flag-string",
+          "p6-now-not-time",
+          "p6-empty-rationale",
+          "p6-method-automatic",
+          "p6-unknown-eligibility",
+          "p6-marker-as-text",
+          "p6-opening-deadline-ill-typed",
+          "auto-recovery",
+          "auto-recovery-forged-shape"
+        ],
+        "named_other_rule": []
+      },
+      "total": 47
+    },
+    "opa": {
+      "evaluated": 47,
+      "matched": 47,
+      "mismatched": [],
+      "native_errors": [],
+      "pending": 0,
+      "rule_agreement": {
+        "expected_denials": 40,
+        "named_expected_rule": 40,
+        "named_no_rule": [],
+        "named_other_rule": []
+      },
+      "total": 47
+    },
+    "threads": {
+      "evaluated": 47,
+      "matched": 47,
+      "mismatched": [],
+      "native_errors": [],
+      "pending": 0,
+      "rule_agreement": {
+        "expected_denials": 40,
+        "named_expected_rule": 35,
+        "named_no_rule": [
+          "p6-now-not-time"
+        ],
+        "named_other_rule": [
+          "p6-intent-flag-string:R5",
+          "p6-unknown-eligibility:R5",
+          "p6-marker-as-text:R5",
+          "p6-opening-deadline-ill-typed:H"
+        ]
+      },
+      "store_seed_refusals": [
+        "p4-legacy-untyped-terminal",
+        "p6-opening-deadline-ill-typed"
+      ],
+      "total": 47
+    }
+  },
+  "untested": [
+    "exactly-once persistence for OPA and Cedar: requires host integration; untested",
+    "owner authentication: fixture-supplied identity in every engine (Coven owns authentication)",
+    "concurrent writers: no engine in this harness is exercised under concurrent inserts"
+  ]
+}
