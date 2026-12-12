@@ -166,13 +166,15 @@ This journey is the closure evidence for `threads-dgg`.
 
 ### J6 — complete veto-window terminal matrix
 
-Open a real delayed-apply window and force every terminal family:
+Use a separate real delayed-apply window for each terminal family. Exercise the five ordinary reasons through the daemon.
 
 - applied;
 - vetoed;
 - evidence diverged;
 - revalidation failed;
 - superseded.
+
+For the sixth reason, exercise the [owner-only route](../architecture.md#the-audit-lifecycle) on an eligible interrupted apply. Retain the held snapshot with no terminal, the authenticated owner request and the closed snapshot with one `proposal_outcome_unresolved` event and reason `recovery_unresolved`. Verify that recovery alone cannot issue the event, an unauthorized or repeated request cannot append another row, and closing leaves the target and apply intent untouched. Include the upgrade from a v0.2.0 store. Preserve contradictory histories as integrity incidents.
 
 Required assertions:
 
@@ -183,8 +185,7 @@ Required assertions:
 - an inconsistent human-path plus opened-window history is rejected, not
   normalized by dropping close detail.
 
-This journey is the closure evidence for `threads-980` and the review gate for
-PR #27.
+The [September engineering checkpoint](../phases.md) closed `threads-980` for the five original reasons. The [0.3.0 readiness assessment](../phase-5-readiness.md) records the later recovery cases and the limits of that evidence.
 
 ### J7 — retired-Ward schedulability
 
