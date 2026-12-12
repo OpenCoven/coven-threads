@@ -10,7 +10,7 @@ If you are new here, read [concepts.md](concepts.md) first. Everything else assu
 
 ## Current status
 
-**Phase 5 remains active.** The four September engineering dossiers have revision-specific acceptances. The open coherence and freeze decisions, audit recovery work, and current compatibility sources are tracked in the [delivery ledger](phases.md#current-decision).
+**December 12, 2026 · Threads 0.3.0.** [PR #148](https://github.com/OpenCoven/coven-threads/pull/148) landed as [`5a4f2321`](https://github.com/OpenCoven/coven-threads/commit/5a4f2321419b079ce97f822b7ed3bf97d7b25017), tagged `v0.3.0`. The pinned daemon at Coven `f2cba788` uses the same core via `9484d5b6`. An authenticated owner can now close an eligible window with an unknown outcome when the target may have been written. **Phase 5 remains active.** The [eight-criterion assessment](phase-5-readiness.md) separates release evidence from the [earlier pin replay](reviews/2026-12-11-t-main-pin-addendum.md) and [candidate rehearsal](reviews/2026-12-10-requalification-rehearsal.md). Writer coverage, recovery and live Cave evidence remain open before Val’s coherence and freeze decisions. See the [delivery ledger](phases.md#current-decision).
 
 Earlier checkpoints are under [History](#history).
 
