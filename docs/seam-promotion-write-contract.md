@@ -302,9 +302,7 @@ Human approval paths do not emit `proposal_window_opened` and have no
 `window_close` payload. They must not be substituted for an already-open
 window to evade its terminal-close obligation.
 
-> **Cross-bead dependency:** `threads-980` is open precisely because rejection
-> branches currently emit `window_close=None`. Promotion writes inherit that
-> defect. This contract cannot be verified end-to-end until `threads-980` closes.
+> **Verification scope.** Val closed `threads-980` on September 17, 2026 at the [recorded daemon revision](phases.md). A promotion producer still needs its own end-to-end proof of the typed lifecycle, including the [remaining recovery cases](phase-5-readiness.md).
 
 ### 5.3 Defect found while drafting — `channel` was dropped
 

@@ -1,6 +1,6 @@
 # Delivery strategy
 
-**Phase 5 remains active.** The four September engineering dossiers have revision-specific acceptances. The open coherence and freeze decisions, audit recovery work, and current compatibility sources are tracked in the [delivery ledger](phases.md#current-decision).
+**December 12, 2026 · Threads 0.3.0.** [PR #148](https://github.com/OpenCoven/coven-threads/pull/148) landed as [`5a4f2321`](https://github.com/OpenCoven/coven-threads/commit/5a4f2321419b079ce97f822b7ed3bf97d7b25017), tagged `v0.3.0`. The pinned daemon at Coven `f2cba788` uses the same core via `9484d5b6`. An authenticated owner can now close an eligible window with an unknown outcome when the target may have been written. **Phase 5 remains active.** The [eight-criterion assessment](phase-5-readiness.md) separates release evidence from the [earlier pin replay](reviews/2026-12-11-t-main-pin-addendum.md) and [candidate rehearsal](reviews/2026-12-10-requalification-rehearsal.md). Writer coverage, recovery and live Cave evidence remain open before Val’s coherence and freeze decisions. See the [delivery ledger](phases.md#current-decision).
 
 ## Work remaining for Phase 5
 
@@ -258,11 +258,7 @@ self-review without inventing a second human reviewer. This adoption changes
 review ownership only; it does not accept the implementation, reaffirm the
 historical #14 freeze for new revisions, or close an engineering gate.
 
-Before publishing a Threads release, reconcile the license texts and package
-metadata through an explicit maintainer decision, and distinguish the
-`0.2.0` unreleased changelog from downstream release ancestry. Do not rewrite
-frozen decisions or promise Cargo `0.1.x` compatibility for exhaustive public
-changes.
+Before publishing a crate, reconcile the license texts and package metadata through an explicit maintainer decision. The `0.2.0` changelog describes untagged work. The `v0.3.0` tag identifies a source revision. It establishes neither crate publication nor installation. Preserve frozen decisions and account for exhaustive API changes when assessing compatibility.
 
 ## Keep adjacent work separate
 
