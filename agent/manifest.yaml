@@ -63,8 +63,8 @@ contracts:
   consumes:
     - familiar-contract/RFC-0001
   produces:
-    - coven-threads-core/0.2
-    - ward-audit/current_v020
+    - coven-threads-core/0.3
+    - ward-audit/current_v030
     - weave-portability/v1
     - automation-authority-profile/v1
   runtime_authority:

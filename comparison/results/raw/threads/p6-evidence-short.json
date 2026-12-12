@@ -1,0 +1,20 @@
+{
+  "id": "p6-evidence-short",
+  "input_sha256": "4a179db0d3fee886def3280221ae53c3598fd3fbbe4d6d493553b7aebf201bc0",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p6-evidence-short",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "R5: evidence_sha256 must be 64 lower-case hex characters",
+      "rule": "R5"
+    },
+    "version": "0.3.0"
+  }
+}

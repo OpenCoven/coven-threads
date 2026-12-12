@@ -1,0 +1,20 @@
+{
+  "id": "p5-at-deadline",
+  "input_sha256": "8022f307420693870486b5201e4e12a8a183426ae3c6fcf9ebd495f6a098362c",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p5-at-deadline",
+    "store": {
+      "decision": "permit",
+      "diagnostic": null,
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "permit",
+      "diagnostic": null,
+      "rule": null
+    },
+    "version": "0.3.0"
+  }
+}

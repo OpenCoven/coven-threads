@@ -1,0 +1,20 @@
+{
+  "id": "p3-interrupted-without-facts",
+  "input_sha256": "9bbbd29fe7a4c07cf84fb359158f4c73d93232edd6faf08b90d0d9864842fab9",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p3-interrupted-without-facts",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "R6: interrupted_apply requires an apply intent or a retained applying sidecar",
+      "rule": "R6"
+    },
+    "version": "0.3.0"
+  }
+}

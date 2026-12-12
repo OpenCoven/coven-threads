@@ -5,7 +5,7 @@ import { join } from "node:path";
 const refuse=message=>{throw new Error(`terminal capture refused: ${message}`);};
 const regular=path=>{if(!lstatSync(path).isFile()) refuse("non-regular evidence");return readFileSync(path);};
 const hash=bytes=>createHash("sha256").update(bytes).digest("hex");
-const terminals=new Set(["proposal_approved","proposal_vetoed","proposal_rejected"]);
+const terminals=new Set(["proposal_approved","proposal_vetoed","proposal_rejected","proposal_outcome_unresolved"]);
 // Read-only evidence checks mirror approval.rs's typed detail and
 // audit.rs::validate_window_close_detail; they grant no runtime authority.
 const closeRules=new Map([
@@ -14,6 +14,7 @@ const closeRules=new Map([
   ["evidence_diverged",["proposal_rejected",false]],
   ["revalidation_failed",["proposal_rejected",false]],
   ["superseded",["proposal_rejected",null]],
+  ["recovery_unresolved",["proposal_outcome_unresolved",null]],
 ]);
 
 export function qualifyTerminalCaptures(root) {
@@ -44,6 +45,14 @@ export function qualifyTerminalCaptures(root) {
       const close=closes[0].event_type === "proposal_approved" ? detail.window_close : detail;
       const rule=closeRules.get(close?.reason);
       if(!close || typeof close !== "object" || Array.isArray(close) || !rule || closes[0].event_type !== rule[0] || (close.replay_hash_matched ?? null) !== rule[1] || (close.rationale !== null && close.rationale !== undefined && typeof close.rationale !== "string") || close.reason !== window.closeReason) refuse("typed close family/payload/replay contradicts canonical contract or census");
+      // #144: an owner-attested close names its owner as approver and was made
+      // by an owner command. The full attestation is validated by
+      // coven-threads-core and the store; this only refuses evidence that
+      // cannot be an owner-attested close at all.
+      if(close.reason === "recovery_unresolved") {
+        const attestation=close.attestation, approver=closes[0].approver;
+        if(!attestation || typeof attestation !== "object" || Array.isArray(attestation) || attestation.method !== "owner_command" || typeof approver !== "string" || /^[ \t\n\f\r]*$/.test(approver) || attestation.owner_principal !== approver) refuse("recovery_unresolved close without an owner attestation");
+      }
     }
     if(rows.some(row=>row.event_type === "proposal_window_opened" && !ids.has(row.proposal_id))) refuse("census omits an opened window");
     if(manifest.scenario === "explicit-supersession") {

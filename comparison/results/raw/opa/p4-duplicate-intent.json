@@ -1,0 +1,26 @@
+{
+  "id": "p4-duplicate-intent",
+  "input_sha256": "ca2da244ed5ac262f2b2ae35b5b695b1dc9aeb10076921db9acb281add8bd003",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H6:intent_count"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

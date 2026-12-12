@@ -106,7 +106,7 @@ test("passing report bindings require all four actual nonzero target results", a
   const { qualifyReport, classifyMetadata } = await implementation();
   const row = classifyMetadata(fixture()).rows[0];
   const observation = { status: "passed", suite: "compatibility", run_id: "42", run_attempt: "1", test_targets: targets,
-    coven_sha: "a88b603d94439877b3c6df14ac46b17c2a6ac90e",
+    coven_sha: "f2cba7883c60269a986da37e01cbe8a2b6dda577",
     threads_sha: "a".repeat(40), local_threads_override_active: true, coven_lock_overlay_sha256: "c".repeat(64) };
   const report = { schema_version: "opencoven.threads-native-reliability/v1", status: "passed", run_id: "42", run_attempt: "1",
     event: "schedule", platform: "linux", runner_os: "Linux", arch: "x64", kernel: "synthetic", node: "v24.22.0", rustc: "rustc 1.99.1 (synthetic)",

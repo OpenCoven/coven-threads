@@ -87,7 +87,7 @@ Deriving one from the other would collapse *where a write lands* with *which cer
 
 An opened window requires elapsed deadline and minimum visibility, absence of veto or supersession, and matching live evidence before apply. Gate 4 rechecks current authority and the canonical diff immediately before the conditional write. The replay hash covers the materialized diff and region evidence, with identity and writer evidence checked separately. UI visibility and veto reachability are verified at the selected Cave producer.
 
-An opened window requires exactly one typed terminal close. Deadline expiry triggers replay, and mismatch or unavailable authoritative evidence refuses apply. The [architecture](architecture.md#the-audit-lifecycle) lists the 0.2.0 close reasons. The [delivery ledger](phases.md#current-decision) tracks recovery evidence and the separate 0.3.0 owner-attested reason.
+An opened window requires exactly one typed terminal close. Deadline expiry triggers replay, and mismatch or unavailable authoritative evidence refuses apply. The [architecture](architecture.md#the-audit-lifecycle) lists the close reasons: the 0.2.0 vocabulary and the owner-attested `recovery_unresolved` that 0.3.0 adds for an outcome that cannot be determined. The [delivery ledger](phases.md#current-decision) tracks recovery evidence.
 
 ## Why are surface regions not threads?
 

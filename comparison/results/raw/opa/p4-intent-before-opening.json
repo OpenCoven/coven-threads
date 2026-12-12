@@ -1,0 +1,26 @@
+{
+  "id": "p4-intent-before-opening",
+  "input_sha256": "5cd5715d5edf023b2c3b93e6f35edf0d80cf649e3fa031bc5960b62e5c28f4ef",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H6:intent_malformed"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "p4-duplicate-opening",
+  "input_sha256": "bfe5ebfe47332b0d9c4d052df30d577673a26225ebbc93637208f56e06f47e5b",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p4-duplicate-opening",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H1: DuplicateOpening",
+      "rule": "H1"
+    },
+    "version": "0.3.0"
+  }
+}

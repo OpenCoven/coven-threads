@@ -1,0 +1,26 @@
+{
+  "id": "p4-apply-audit-no-terminal",
+  "input_sha256": "dfe7e921e11ea7e2acc10ff91c97253d3b62e5df58cc16c0e6b9e6251f3f77e3",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H2:apply_evidence"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

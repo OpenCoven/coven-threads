@@ -1,0 +1,20 @@
+{
+  "id": "p6-rationale-nbsp",
+  "input_sha256": "81d646ec11b194d1817ce3ed8f3ba74f3e07c38a820562e48266bde7bd583b53",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p6-rationale-nbsp",
+    "store": {
+      "decision": "permit",
+      "diagnostic": null,
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "permit",
+      "diagnostic": null,
+      "rule": null
+    },
+    "version": "0.3.0"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "p6-marker-as-text",
+  "input_sha256": "e3ac7512744921702ef355784f2a848c3c8e014610f33c7e03c45516f1e9d5e9",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p6-marker-as-text",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "R5: invalid owner-attested close detail: invalid type: string \"1\", expected i64 at line 1 column 467",
+      "rule": "R5"
+    },
+    "version": "0.3.0"
+  }
+}

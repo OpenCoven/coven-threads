@@ -1,0 +1,20 @@
+{
+  "id": "p6-evidence-uppercase",
+  "input_sha256": "f6f31cefafad7b720447735824bca502ea445160d7b163fd5aaa86d300ec9047",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p6-evidence-uppercase",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "R5: evidence_sha256 must be 64 lower-case hex characters",
+      "rule": "R5"
+    },
+    "version": "0.3.0"
+  }
+}
