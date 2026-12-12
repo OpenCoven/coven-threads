@@ -166,13 +166,15 @@ This journey is the closure evidence for `threads-dgg`.
 
 ### J6 — complete veto-window terminal matrix
 
-Open a real delayed-apply window and force every terminal family:
+Use a separate real delayed-apply window for each terminal family. Exercise the five ordinary reasons through the daemon.
 
 - applied;
 - vetoed;
 - evidence diverged;
 - revalidation failed;
 - superseded.
+
+For the sixth reason, exercise the [owner-only route](../architecture.md#the-audit-lifecycle) on an eligible interrupted apply. Retain the held snapshot with no terminal, the authenticated owner request and the closed snapshot with one `proposal_outcome_unresolved` event and reason `recovery_unresolved`. Verify that recovery alone cannot issue the event, an unauthorized or repeated request cannot append another row, and closing leaves the target and apply intent untouched. Include the upgrade from a v0.2.0 store. Preserve contradictory histories as integrity incidents.
 
 Required assertions:
 
@@ -183,8 +185,7 @@ Required assertions:
 - an inconsistent human-path plus opened-window history is rejected, not
   normalized by dropping close detail.
 
-This journey is the closure evidence for `threads-980` and the review gate for
-PR #27.
+The [September engineering checkpoint](../phases.md) closed `threads-980` for the five original reasons. The [0.3.0 readiness assessment](../phase-5-readiness.md) records the later recovery cases and the limits of that evidence.
 
 ### J7 — retired-Ward schedulability
 
@@ -352,9 +353,7 @@ The daemon workflows record their selected Rust/Cargo `1.99.1` compiler. Threads
 
 ### Enforcement
 
-- require the pinned Linux daemon suite after all eight journeys are stable;
-- protect `main` with quality, Cargo compatibility, and daemon E2E checks;
-- fail if the Cargo override is inactive.
+Protected `main` requires the pinned Linux daemon suite alongside the [other required checks](../../CONTRIBUTING.md#solo-maintainer-merge-policy). The suite fails if the Cargo override is inactive. The eight journey families above define the evidence obligations. Individual cases and platform counts are tracked in the [native inventory](../../e2e/native-daemon-scenarios.json).
 
 `.github/workflows/daemon-compatibility.yml` supplies the separate
 `Pinned daemon compatibility` job for every pull request and `main` push.
@@ -387,20 +386,11 @@ drift fail the receipt. The receipt records the suite, all selected targets,
 and exact command; default advisory observations still select `threads_e2e`
 only. Artifacts remain unique to each run and attempt.
 
-The manifest's `ready` state records pin eligibility, not a GitHub ruleset
-mutation or Phase-5 acceptance. Select a reviewed protected-main revision
-after normal downstream landing and exact-source revalidation. Only then add
-the new required context while preserving the existing strict checks.
-The old `harness-required` state must fail this job; it is not silently promoted
-and cannot fall back to `main`. Global deployed-history resolution, live Cave
-acceptance, and long-run reliability remain distinct obligations.
+The manifest’s `ready` state records pin eligibility. GitHub enforces the required context separately. When changing the pin, select a reviewed protected-main revision after downstream landing, prove the override and revalidate the exact sources. The old `harness-required` state must fail this job without falling back to `main`.
 
 ### Expansion
 
-- run Linux/macOS/Windows on schedule;
-- run a three-journey live-daemon Cave project nightly;
-- promote one Chromium acceptance journey only after the flake budget is met;
-- set a coverage regression floor from measured baseline, not an invented target.
+The [scheduled matrix](native-daemon-reliability.md) covers Linux, macOS and Windows. Track long-run reliability independently from one passing run. Earlier Cave visibility evidence stays bound to its tested producer. The [readiness assessment](../phase-5-readiness.md) identifies the live Cave work still needed. Use the [measured coverage baseline](rust-coverage-baseline.md) when proposing a regression floor.
 
 ## 11. Workstream assignment
 

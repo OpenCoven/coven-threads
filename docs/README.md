@@ -10,7 +10,7 @@ If you are new here, read [concepts.md](concepts.md) first. Everything else assu
 
 ## Current status
 
-**Phase 5 remains active.** The four September engineering dossiers have revision-specific acceptances. The open coherence and freeze decisions, audit recovery work, and current compatibility sources are tracked in the [delivery ledger](phases.md#current-decision).
+**December 12, 2026 · Threads 0.3.0.** [PR #148](https://github.com/OpenCoven/coven-threads/pull/148) landed as [`5a4f2321`](https://github.com/OpenCoven/coven-threads/commit/5a4f2321419b079ce97f822b7ed3bf97d7b25017), tagged `v0.3.0`. The pinned daemon at Coven `f2cba788` uses the same core via `9484d5b6`. An authenticated owner can now close an eligible window with an unknown outcome when the target may have been written. **Phase 5 remains active.** The [eight-criterion assessment](phase-5-readiness.md) separates release evidence from the [earlier pin replay](reviews/2026-12-11-t-main-pin-addendum.md) and [candidate rehearsal](reviews/2026-12-10-requalification-rehearsal.md). Writer coverage, recovery and live Cave evidence remain open before Val’s coherence and freeze decisions. See the [delivery ledger](phases.md#current-decision).
 
 Earlier checkpoints are under [History](#history).
 
@@ -19,7 +19,7 @@ Earlier checkpoints are under [History](#history).
 | Doc | What it covers |
 |---|---|
 | [concepts.md](concepts.md) | The vocabulary (Thread, Weave, Strand, Channel), the two-compaction contract, the five channel-survival invariants, the descriptor-vs-predicate anti-pattern. **Read this first.** |
-| [architecture.md](architecture.md) | Where coven-threads sits in the stack, the end-to-end enforcement flow, the `ward.audit` store, relationship to RFC-0001 and the [Coven safety model](https://docs.opencoven.ai/docs/reference/safety). |
+| [architecture.md](architecture.md) | Where coven-threads sits in the stack, the end-to-end enforcement flow, the `ward_audit` table, relationship to RFC-0001 and the [Coven safety model](https://docs.opencoven.ai/docs/reference/safety). |
 | [authority-model.md](authority-model.md) | Gate 4 fail-closed as a conformance requirement, the three verdicts (Permit / DegradeToProposal / Reject), the thread tension state machine and repair path. |
 | [automation-authority-profile.md](automation-authority-profile.md) | Operation-specific automation authority, approvals, proposal-only downgrade, replay/TOCTOU, privacy, and portable vectors. |
 | [channels-and-strands.md](channels-and-strands.md) | The four channels of load, the five strand types, which strands each channel structurally requires, WARD-C1–C7. |
@@ -32,6 +32,7 @@ Earlier checkpoints are under [History](#history).
 | Doc | What it covers |
 |---|---|
 | [phases.md](phases.md) | Phase 0 → 5 with honest status labels: what is frozen, what is implemented, what is active, what is blocked. |
+| [Phase 5 readiness](phase-5-readiness.md) | Eight coherence criteria, the 0.3.0 Linux audit replay, and the remaining daemon and Cave evidence. |
 | [strategy.md](strategy.md) | Workstream order, canonical owners, closure evidence, and release prerequisites. GitHub issues and Beads retain task status. |
 | [E2E contract](testing/e2e-contract.md) | Real-daemon topology, eight required journeys, deterministic time, and blocker-closure evidence. |
 | [Automation-authority differential](testing/automation-authority-differential.md) | How the Rust validator and the Node reference are compared over the profile's vectors, including text-level rewrites and both `serde_json` configurations. |
