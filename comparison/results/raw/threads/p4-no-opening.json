@@ -1,0 +1,20 @@
+{
+  "id": "p4-no-opening",
+  "input_sha256": "738a417553cec55b373e67ac95216e5467dab6f9103e0a6c2aed0ac45f6a4ad8",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p4-no-opening",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H1: NoWindow",
+      "rule": "H1"
+    },
+    "version": "0.3.0"
+  }
+}

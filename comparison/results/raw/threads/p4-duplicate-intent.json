@@ -1,0 +1,20 @@
+{
+  "id": "p4-duplicate-intent",
+  "input_sha256": "ca2da244ed5ac262f2b2ae35b5b695b1dc9aeb10076921db9acb281add8bd003",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p4-duplicate-intent",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H6: ContradictoryIntent",
+      "rule": "H6"
+    },
+    "version": "0.3.0"
+  }
+}

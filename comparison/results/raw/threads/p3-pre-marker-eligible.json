@@ -1,0 +1,20 @@
+{
+  "id": "p3-pre-marker-eligible",
+  "input_sha256": "aadf2dc4adc16d8410c778deaa939433f098427cdace23d159f5a8a28060ac25",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p3-pre-marker-eligible",
+    "store": {
+      "decision": "permit",
+      "diagnostic": null,
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "permit",
+      "diagnostic": null,
+      "rule": null
+    },
+    "version": "0.3.0"
+  }
+}

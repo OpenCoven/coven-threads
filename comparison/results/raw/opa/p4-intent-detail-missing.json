@@ -1,0 +1,26 @@
+{
+  "id": "p4-intent-detail-missing",
+  "input_sha256": "5c3bbb7cfe447d46b3f2e9c4b7c6f6df86728228673ffab587cbb46a70a96c88",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H6:intent_malformed"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

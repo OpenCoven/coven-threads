@@ -1,6 +1,6 @@
 # Native daemon 30-day ledger
 
-This is the engineering evidence consumer for [#111](https://github.com/OpenCoven/coven-threads/issues/111), stacked after [#108](https://github.com/OpenCoven/coven-threads/pull/108)'s matrix and [#112](https://github.com/OpenCoven/coven-threads/pull/112)'s immutable archive. Tooling and synthetic controls cannot supply native execution or elapsed days. This change selects no operational window and posts no declaration. The required Coven pin and separate latest-main canary stay unchanged.
+The ledger evaluates prospective native reliability windows under [#111](https://github.com/OpenCoven/coven-threads/issues/111) using [the scheduled matrix](native-daemon-reliability.md) and [the immutable archive](daemon-evidence-retention.md). The designated collector retains each declaration and its accepted source profiles. See the [delivery ledger](../phases.md#current-decision) for the reviewed compatibility pin and source-scoped native observations.
 
 ## Declare the window before it begins
 

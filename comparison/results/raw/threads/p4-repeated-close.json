@@ -1,0 +1,20 @@
+{
+  "id": "p4-repeated-close",
+  "input_sha256": "6c1ec5d8fe4b4e490f29aa0c01e9a3d10933d920ff712272b4d9bde5ac250a8f",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p4-repeated-close",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "proposal requires exactly one terminal event",
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H2: ExistingTerminal",
+      "rule": "H2"
+    },
+    "version": "0.3.0"
+  }
+}

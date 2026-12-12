@@ -1,0 +1,20 @@
+{
+  "id": "p3-staged-before-opened-after-marker",
+  "input_sha256": "dcbb9f0d2dd525cacaa794afb9dbbee2da146387376588bc713fbcc96472bb23",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p3-staged-before-opened-after-marker",
+    "store": {
+      "decision": "permit",
+      "diagnostic": null,
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "permit",
+      "diagnostic": null,
+      "rule": null
+    },
+    "version": "0.3.0"
+  }
+}

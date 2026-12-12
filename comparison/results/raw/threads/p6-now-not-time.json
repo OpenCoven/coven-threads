@@ -1,0 +1,20 @@
+{
+  "id": "p6-now-not-time",
+  "input_sha256": "d53a7ba9684331299f27383e4dc2194de1b8b0b1b7307a43d691e90c8d89d937",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p6-now-not-time",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "trusted_now is not RFC 3339: the 'year' component could not be parsed",
+      "rule": "adapter"
+    },
+    "version": "0.3.0"
+  }
+}

@@ -14,11 +14,9 @@ semantically widened or forged decision authoritative.
 The profile deliberately does not schedule or run anything. Coven owns durable
 scheduler state, final revalidation, consumption, launch, and effects.
 
-**Delivery:** #35 ships profile version `1.0.0` as a portable reference bundle,
-separately from Rust package version `0.2.0`. Its four automation outcomes are
-not additions to the Rust gate's three verdicts. Local CI exercises the bundle;
-it does not establish daemon or consumer adoption. See the
-[delivery strategy](strategy.md) for those separate obligations.
+The portable profile is version `1.0.0`, with equivalent reference operations in Node and the Rust port. Its four automation outcomes serve signed operation decisions. The protected-mutation gate has its own three verdicts. The [reference manifest](../profiles/automation-authority/v1/manifest.json) and [differential guide](testing/automation-authority-differential.md) define the local parity evidence.
+
+Coven's [decision producer](https://github.com/OpenCoven/coven/blob/dd644030eb428f1664b9bf1dd8715d6a36667fb0/crates/coven-cli/src/automations/threads_decisions.rs) in v0.5.2 uses the pinned Rust evaluator and signs the request and decision from daemon-owned records. The [trusted adapter](https://github.com/OpenCoven/coven/blob/a88b603d94439877b3c6df14ac46b17c2a6ac90e/crates/coven-cli/src/automations/trusted_authority.rs) verifies dispatch and consumes the decision in its launch transaction for the supported scheduled permit path. This adapter refuses a required approval when it lacks that ceremony. These links establish source adoption for that path. Deployment and consumer execution require their own evidence.
 
 Final revalidation consumes the raw signed approval-event chain plus a
 Threads-signed, revision-bound consumption snapshot. A client-authored
@@ -58,4 +56,4 @@ node --test profiles/automation-authority/v1/tests/*.test.mjs
 node profiles/automation-authority/v1/run-vectors.mjs
 ```
 
-The [differential evidence guide](testing/automation-authority-differential.md) describes pinned tools, seeded multifaults, ordered keyring comparisons, exact replay/output checks, retained failures, error-code reachability, and the required debug/release feature matrix.
+The [bounded authority model measurement](reviews/2026-11-28-kani-measurement.md) records four verified safety harnesses and the deliberate fault control within the model bounds. The [differential evidence guide](testing/automation-authority-differential.md) describes pinned tools, seeded multifaults, ordered keyring comparisons, exact replay/output checks, retained failures, error-code reachability, and the required debug/release feature matrix.

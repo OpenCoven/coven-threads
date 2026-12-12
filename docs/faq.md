@@ -13,19 +13,7 @@ Walk through what read-only-on-disk actually fails to cover:
 - **Serialization leaves the filesystem entirely.** Export/import (`Channel::Serialization`) round-trips the identity through an artifact where no permission bit follows it. C7 exists because the protection must be a property of the *authority contract*, carried in the artifact and verified on import — not a property of one filesystem's metadata.
 - **No typed repair workflow.** A blocked write under `chmod` is an `EACCES`, not an authority decision with a named reason. The gate contract adds typed verdicts and daemon-owned `ward.audit` records. `DegradeToProposal` permits no direct write; staging and subsequent approval apply only to proposal-eligible targets.
 
-**Historical integration checkpoint (2026-07-15).** [OpenCoven/coven#382](https://github.com/OpenCoven/coven/pull/382) wired the gate into the daemon's protected-edit path (`crates/coven-cli/src/api.rs`) in three steps:
-
-1. `Ward::evaluate` — pure adjudication of targets against tiers, no side effects.
-2. If any target is `Blocked`, `Ward::apply` refuses the whole proposal as a unit (403). A blocked target never rides into a staged write.
-3. For Tier-0 (Protected) targets that survived, `threads_gate::gate_protected_edits` (`crates/coven-cli/src/threads_gate.rs`) runs — this is where `coven-threads-core` is called. It returns a `GateOutcome` of `Permitted`, `Rejected`, `Staged`, or `Errored`.
-
-Only on `Permitted` does `Ward::apply` then run the actual write. `Staged` proposals land in `~/.coven/pending/`, and every outcome appends to the `ward_audit` sqlite table (schema from `coven_threads_core::WARD_AUDIT_SCHEMA_SQL`, RFC-0001 §5.6 field set plus coven-threads extensions).
-
-That checkpoint is implementation history, not the current normative authority rule. Proposals touching protected surfaces MUST be rejected, not staged or approved. The [delivery ledger](phases.md) tracks the protected-route remediation separately from the earlier integration.
-
-None of that is expressible with a filesystem permission bit alone: `chmod` has no verdict, no channel, no writer identity, no staged-repair path, and no audit row. The gate answers a question `chmod` cannot state.
-
-Filesystem permissions are still fine as *defense-in-depth*. They are just not an authority model. RFC-0001 §5.1 is explicit that what's normative is a structurally separate authority layer, and "the OS says no unless somebody flips a bit" doesn't express `(surface, writer, channel)`-level authority at all.
+The pinned daemon refuses protected targets on the ordinary edits route before staging. A body-supplied key fingerprint carries no principal authority. The [enforcement flow](architecture.md#the-end-to-end-enforcement-flow) explains the typed check and the resulting daemon actions. OS permissions and process isolation enforce the separate path boundary required by RFC-0001 §5.1.
 
 ## How is this different from Ward?
 
@@ -39,23 +27,15 @@ So the honest relationship: Ward specifies, the daemon hosts, coven-threads enfo
 
 ## Why isn't it `.af`-compatible?
 
-Because `.af`, as it exists, cannot carry the one thing this layer is for.
+The [Phase 3 decision](../specs/PHASE-3-PORTABILITY.md#6-decision-record) selects the `.weave` envelope for authority round trips. The exporter checks required serialization markers and records the contract hash. The surface-payload exporter also checks the supplied bytes against the recorded content hashes. Import checks the artifact and returns portable data for a runtime adapter to bind to live authority. C7 requires equivalent protected bindings and tension or a visible failure. [Portability implementation](../crates/coven-threads-core/src/portability.rs) · [C7 regression suite](../crates/coven-threads-core/tests/c7_roundtrip.rs)
 
-The claim is source-verified, not vibes (design doc §12, checked 2026-07-14 against `letta-ai/letta/main/letta/serialize_schemas/pydantic_agent_schema.py`): Letta's `CoreMemoryBlockSchema` has **no protection field**, and the runtime `read_only` flag is **stripped at export**. So an agent whose persona block is read-only at runtime exports to an artifact in which that fact does not exist. The importing runtime cannot restore what it cannot see — and cannot even *ask* what was lost.
-
-That is, precisely, the failure mode WARD-C7 exists to refuse: **silent downgrade on import**. C7 requires that export followed by import produce a weave with equivalent tension state *or fail visibly* ([channels-and-strands.md](channels-and-strands.md#serialization)). A format that structurally cannot represent the protection contract cannot satisfy that, and adopting it anyway would falsify the external-authority thesis at the format layer.
-
-To be fair to `.af`: it serializes what Letta's model is — an editable persona-as-memory-block — and it does that fine. The divergence is a mismatch of models, not a defect claim: a Coven familiar has a *typed protected surface*, and the format must carry the type. The decision landed 2026-07-15 (`specs/PHASE-3-PORTABILITY.md` §6, bead `threads-986.16`): **Shape B — a net-new `.weave` envelope — is canonical**, with a clearly-marked lossy one-way `.af` exporter for Letta handoff. `.af` is never a round-trip surface, and silent-downgrade-on-import remains non-conformant.
+Threads also provides a lossy, one-way `.af` export for handoff. The Phase 3 decision records the Letta format limitations observed in July 2026. Treat the `.af` output as a data export and use `.weave` when authority must survive serialization.
 
 ## What happens if the daemon crashes mid-check?
 
-Short answer: nothing was written, so nothing needs unwinding.
+A crash during pure Threads validation leaves the target bytes untouched. The wrapper `validate_fail_closed` converts a panicking predicate into a typed rejection. A retry uses current daemon state.
 
-The order of operations makes this work (design doc §5; [architecture.md](architecture.md)): the validator is a pure computation — `coven-threads-core` has no filesystem side effects, no audit writes, no staging I/O — and the daemon applies the mutation only *after* a `Permit` verdict returns. A crash before the verdict means the protected surface was never touched. The client's request dies with the connection; on retry, the entire check runs again from scratch. There is no partially-applied state to recover, because there is no state to partially apply.
-
-Within the check itself, the same posture holds for softer failures: a validator **panic** is caught by the daemon and treated as `Reject` with a diagnostic (Gate 4 fail-closed, RFC-0001 §5.4 — an error is an unknown, and unknowns reject). Defense in depth runs both directions: the crate provides a panic-catching wrapper, and the daemon must also catch at its boundary.
-
-One honest caveat: the crash-atomicity of the *post-verdict* steps — applying the write and appending to `ward.audit` as an effectively-atomic pair — is Phase 2 daemon territory (merged to coven `main` via PR #382; see [phases.md](phases.md)). The crate defines the contracts; the transactional discipline around them lives, and deserves scrutiny, in the daemon integration.
+An interruption during the later filesystem or audit operation is a separate recovery case. The daemon reconciles durable apply intent, observed bytes and audit rows after restart. Some histories require quarantine or owner action. A read-only census result records what was observed. See the [audit lifecycle](architecture.md#the-audit-lifecycle) and the [current Phase 5 evidence](phases.md#current-decision).
 
 ## Is this a policy engine?
 
@@ -71,9 +51,7 @@ This is *the* right question, and the answer has two honest halves.
 
 **Within a conforming deployment:** RFC-0001 §5.1 requires that familiar-controlled processes have no write path to the authority surface, cannot restart the authority process, and cannot bypass the gates. The daemon must enforce those requirements with authentication, live validation, and process/filesystem isolation. Calling the public Threads library from familiar-controlled code grants no daemon authority. Library placement alone does not establish isolation, and the [Phase-5 findings](phases.md) remain relevant to runtime conformance.
 
-**Outside that boundary:** physics still applies. If a familiar-controlled process runs with raw OS write access to the protected files — same user, no sandbox — then yes, it can write the bytes, and no userspace gate can stop it. RFC-0001 is explicit that convention-based protection *is not* a protected surface (§5.1); the flip side is that the enforcement claim is only as strong as the actual process isolation underneath it. What the thread layer guarantees in that case is **detection, not prevention**: the out-of-band write breaks the `ContentHash` strand's commitment, the thread frays or snaps on next verification, the surface degrades to read-only through the gate, and the event is legible in `ward.audit` — tampering is caught by re-derivation from source, not silently absorbed (§3.3.1).
-
-So the honest one-liner: the gate cannot be *cooperated* past, and out-of-band writes are *detected and quarantined* rather than prevented. Deployments that want prevention must supply real OS-level isolation between familiar processes and the protected paths — which the daemon's safety model assumes, and which is a deployment property, not a crate property.
+**Where a process has independent filesystem access**, it can bypass the daemon's request path. For surfaces covered by baseline verification, a later gated request can detect changed bytes and refuse or report the drift. This evidence is scoped to the verified surface and route. Preventing out-of-band writes requires deployment isolation. The [real-daemon drift journey](testing/e2e-contract.md#j3--out-of-band-drift) describes what the test must observe.
 
 ## What's the difference between a Thread and a mutation request?
 
@@ -107,22 +85,9 @@ Deriving one from the other would collapse *where a write lands* with *which cer
 
 ## How do veto windows preserve Gate-4 fail-closed?
 
-The contract permits **delayed apply** only: a windowed proposal cannot write
-before its deadline and minimum-visible floor. The daemon must keep it
-pending-visible long enough for a human to act, then require no veto, matching
-live evidence, and final Gate-4 revalidation before committing.
+An opened window requires elapsed deadline and minimum visibility, absence of veto or supersession, and matching live evidence before apply. Gate 4 rechecks current authority and the canonical diff immediately before the conditional write. The replay hash covers the materialized diff and region evidence, with identity and writer evidence checked separately. UI visibility and veto reachability are verified at the selected Cave producer.
 
-`VetoWindow` represents the timing constraints; its presence alone does not
-prove UI reachability. Likewise, `evidence_replay_hash` commits materialized
-diff and region evidence, not every identity or runtime binding. The inspected
-draft reconstructs that hash at scheduled-envelope load and performs live
-checks at apply. Classification-time identity binding remains an explicit
-[acceptance gap](reviews/2026-09-11-landscape-and-readiness.md#phase-5-engineering-review).
-These implementation details do not narrow the required live-evidence
-contract. Divergence requires `evidence_diverged`; unavailable authoritative
-evidence requires `revalidation_failed`.
-
-Provisional apply — write now, roll back on veto — is explicitly forbidden until Val/Nova accept rollback semantics as a distinct threat model. And the window is a first-class audit interval, not a gap: every close event carries a typed `WindowCloseReason` (`applied | vetoed | evidence_diverged | revalidation_failed | superseded`). Deadline expiry is a trigger for revalidation, not a terminal state — there is no `proposal_expired`.
+An opened window requires exactly one typed terminal close. Deadline expiry triggers replay, and mismatch or unavailable authoritative evidence refuses apply. The [architecture](architecture.md#the-audit-lifecycle) lists the close reasons: the 0.2.0 vocabulary and the owner-attested `recovery_unresolved` that 0.3.0 adds for an outcome that cannot be determined. The [delivery ledger](phases.md#current-decision) tracks recovery evidence.
 
 ## Why are surface regions not threads?
 

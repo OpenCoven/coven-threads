@@ -1,0 +1,20 @@
+{
+  "id": "p5-explicit-veto",
+  "input_sha256": "728fbccbba4e566327e235fdc28b512243d1c2d203f2b4265680cd5257cddd7f",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p5-explicit-veto",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "proposal requires exactly one terminal event",
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H2: ExistingTerminal",
+      "rule": "H2"
+    },
+    "version": "0.3.0"
+  }
+}

@@ -1,6 +1,6 @@
 # Authority model
 
-> Status: the Phase-0 verdict and tension contracts are frozen in `specs/PHASE-0-DESIGN.md` §1, §5 (v0.2, 2026-07-14) and implemented in `coven-threads-core`. Coven `v0.4.3` includes the earlier daemon integration. Release inclusion does not establish complete runtime conformance; see [the delivery ledger](phases.md) for unresolved Phase-5 findings.
+The frozen [Phase 0 design](../specs/PHASE-0-DESIGN.md) defines three typed verdicts and the thread tension state machine. Coven applies those contracts inside its own request and commit paths. The [delivery ledger](phases.md#current-decision) records the scope of daemon evidence.
 
 Vocabulary (bound in [concepts.md](concepts.md)): a **Thread** is an authority relationship *surface → writer*; a **Weave** is the enforced pattern of threads; a **Strand** is a fiber inside a thread; a **Channel** is the axis of load a thread must hold under.
 
@@ -19,7 +19,7 @@ Concretely, fail-closed means every *unknown* resolves to rejection (design doc 
 - Unknown surface path → **Reject**.
 - A protected surface with no thread bound to it → **Reject**. (All protected surfaces MUST have threads; a missing thread is a configuration failure, not permission.)
 - Unknown channel → **Reject**.
-- Validator panic → the daemon catches it and treats it as **Reject** with a diagnostic.
+- A panicking predicate becomes **Reject** with a diagnostic through [`validate_fail_closed`](../crates/coven-threads-core/src/validate.rs).
 - Any path that would bypass a gate → non-conformant, and rejected at compile time via the type system where possible.
 
 There is no code path from "the validator doesn't know what this is" to "the write happens."
@@ -34,7 +34,7 @@ The writer is bound to the surface, the thread holds under the request's channel
 
 ### DegradeToProposal
 
-The thread reports a **fray**, either from its stored tension or from a missing structural strand requirement. No write occurs on this verdict. For proposal-eligible targets, the daemon may stage a proposal in `~/.coven/pending/` and surface the required ceremony. Proposals touching protected surfaces MUST instead be rejected; principal-authorized protected updates use a separate audited authority path.
+The thread reports a **fray**, either from its stored tension or from a missing structural strand requirement. No write occurs on this verdict. For proposal-eligible targets, the daemon may stage a proposal in the selected daemon home’s pending state and surface the required ceremony. Proposals touching protected surfaces MUST instead be rejected; principal-authorized protected updates use a separate audited authority path.
 
 Two properties worth stating plainly:
 
@@ -45,7 +45,7 @@ Two properties worth stating plainly:
 
 ### Reject
 
-The mutation must not happen: the thread snapped, no thread exists, the surface or channel is unknown, or the validator itself failed. A rejection always carries a named reason, because every rejection is appended to `ward.audit` and an audit entry that says "no, for reasons" is useless. The reject reasons are typed (unknown surface, snapped thread, degraded weave, channel not covered, validator failure), so the audit trail stays machine-legible.
+The validator returns a typed reason, such as an unknown surface, uncovered channel, unbound writer, snapped thread, failed weave predicate, or validator panic. The daemon refuses the write and owns appending the applicable audit record. The [audit lifecycle](architecture.md#the-audit-lifecycle) describes the separate evidence required for exactly one typed close of an opened window.
 
 ## The thread tension state machine
 

@@ -1,0 +1,26 @@
+{
+  "id": "p4-intent-other-event",
+  "input_sha256": "5a402287646da3de4e009d6074e404131aec98865d5e3e87533fad59f28e3549",
+  "native": {
+    "exit": 0,
+    "result": [
+      {
+        "expressions": [
+          {
+            "location": {
+              "col": 1,
+              "row": 1
+            },
+            "text": "data.threads.owner_attested_close.decision",
+            "value": {
+              "allow": false,
+              "deny": [
+                "H6:intent_malformed"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

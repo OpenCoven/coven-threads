@@ -1,0 +1,22 @@
+$ cedar validate (exit 0)
+☞ policy set validation passed
+  ╰─▶ no errors or warnings
+$ cedar authorize positive-owner-attested: expected ALLOW, exit 0
+ALLOW
+
+note: this decision was due to the following policies:
+  permit-owner-attested-close
+$ cedar authorize negative-non-owner: expected DENY, exit 2
+DENY
+
+note: no policies applied to this request
+$ cedar authorize negative-existing-terminal: expected DENY, exit 2
+DENY
+
+note: this decision was due to the following policies:
+  forbid-existing-terminal
+$ cedar authorize negative-window-live: expected DENY, exit 2
+DENY
+
+note: this decision was due to the following policies:
+  forbid-window-live

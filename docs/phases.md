@@ -1,6 +1,10 @@
 # Phases
 
+**December 11, 2026.** Phases 0–4 remain frozen. Phase 5 remains active, with Val's coherence and freeze decisions deferred. The [current decision](#current-decision) records the outstanding evidence, and [the delivery strategy](strategy.md#work-remaining-for-phase-5) lists the work needed to return it to Val.
+
 **November 28, 2026.** Phases 0–4 remain frozen. Val deferred Phase 5 on November 26–27. Seven coherence criteria have acceptances limited to specific revisions. Audit completeness remains unresolved, and all eight criteria need evidence on one common set of revisions before Val can reconsider coherence and then freeze. [Coherence decision](https://github.com/OpenCoven/coven-threads/issues/13#issuecomment-7207324591) · [Freeze decision](https://github.com/OpenCoven/coven-threads/issues/14#issuecomment-7214040820) · [Delivery plan](strategy.md#work-remaining-for-phase-5)
+
+**Additive observation, 2026-12-11, 0.3.0 repin:** step A2 of the #144 decision moves the required `Pinned daemon compatibility` gate from Coven `a88b603d` (core `7b5a9e68`) to protected-main Coven `f2cba788` (OpenCoven/coven#1951, core `9484d5b6`), and the native journey inventory grows to 132 / 158 / 159 for Windows / macOS / Linux (sixteen new common audit-lifecycle and restored-window journeys and one Unix-only transient-read journey). This is evidence plumbing, not a decision: no criterion, acceptance or freeze changes, and the #111 collector must declare a fresh window at the new source.
 
 **Additive observation, 2026-12-10, repin:** the required `Pinned daemon compatibility` gate moves from Coven `226bfcc8` (core `0021fd26`) to protected-main Coven `a88b603d` (core `7b5a9e68`), after the Rust 1.99.1 consumer-toolchain move, and the native journey inventory grows to 116 / 141 / 142 for Windows / macOS / Linux. This is evidence plumbing, not a decision: no criterion, acceptance or freeze changes, criterion 4 remains unmet at this tuple, and the #111 collector must declare a fresh window at the new source. Historical statements at `226bfcc8` below are unchanged.
 
@@ -12,7 +16,7 @@
 
 **Additive observation, 2026-11-06:** the [coherence evidence addendum](reviews/2026-11-06-coherence-addendum.md) records the later Coven #1643/#1622 durability repairs, current source/release limits, older-pin native pilot and prospective reliability window. It preserves the immutable October handoff and all eight unselected human criterion dispositions. Val's coherence and subsequent freeze/reaffirmation decisions remain outstanding.
 
-**October 28 checkpoint.** Phases 0–4 remain frozen and Phase 5 remains active. The four accepted September root dossiers retain their recorded scope. Coven #1305 repaired the Set B durability defect on main; the latest published Coven v0.4.10 predates that repair. Cave #5256/#6187 delivered the qualified 30-day window at its older producer pin. Current-head execution, inspected deployment and Val’s #13 → #14 decisions remain separate. The [current eight-item packet](reviews/2026-10-28-current-coherence.md) records full source tuples, receipts, unknowns and residuals. Earlier dated checkpoints below are historical evidence.
+**October 28 checkpoint.** Phases 0–4 remain frozen and Phase 5 remains active. The four accepted September root dossiers retain their recorded scope. Coven #1305 repaired the Set B durability defect on main; the latest published Coven v0.4.10 predates that repair. Cave #5256/#6187 delivered the qualified 30-day window at its older producer pin. Current-head execution, inspected deployment and Val’s #13 → #14 decisions remain separate. The [October eight-item packet](reviews/2026-10-28-current-coherence.md) records full source tuples, receipts, unknowns and residuals. Earlier dated checkpoints below are historical evidence.
 
 > This page separates design approval, merged implementation, release provenance, and end-to-end proof. `[FROZEN]` means design complete and change-controlled; `[MERGED]` means present on downstream `main`; `[IN RELEASE TAG]` means included in a published release's source revision, not a claim about any running installation; `[ENGINEERING FROZEN]` means implementation complete at the recorded checkpoint. `[ACTIVE]`, `[BLOCKED]`, and `[NOT STARTED]` describe remaining work.
 >
@@ -30,7 +34,18 @@ original dates; a later observation does not transfer acceptance between heads.
 
 ## Current decision
 
-Resume the Coven audit-lifecycle qualification, then collect evidence for all eight criteria at one common set of revisions. Val’s November deferrals govern the next review. [Delivery plan](strategy.md#work-remaining-for-phase-5)
+Prepare evidence for all eight coherence criteria at one reviewed Coven, Threads, and Cave tuple. Val's November 30 design decision scopes criterion 3 to include Castle sync, retains exactly one typed close for every opened veto window under criterion 4, and calls for a Cave dispatch at the chosen producer for criterion 6. Prior acceptances remain bound to the revisions recorded on #13. The four September engineering dossiers retain their original scope. [Coherence decisions](https://github.com/OpenCoven/coven-threads/issues/13#issuecomment-7276211955) · [Freeze deferral](https://github.com/OpenCoven/coven-threads/issues/14#issuecomment-7214040820) · [Evidence work](https://github.com/OpenCoven/coven-threads/issues/91)
+
+| Evidence surface | December 11 source and scope |
+| --- | --- |
+| Required pinned compatibility | [Manifest](../e2e/compatibility.toml) selects Coven `f2cba7883c60269a986da37e01cbe8a2b6dda577`, whose committed Threads dependency is `9484d5b65e1fbac695c293858e10635521fe819f` (0.3.0). The required check builds the tested Threads checkout through a Cargo override. It passed on Linux for #148 at `3a41351c` ([run 48801731720](https://github.com/OpenCoven/coven-threads/actions/runs/48801731720)). The previous pin, Coven `a88b603d94439877b3c6df14ac46b17c2a6ac90e` with core `7b5a9e688bff46bf9093e6065820921d119c4747`, passed its first push run on Threads `256fa62f786b95001f6fbfa3fa6bd5ebb5191063` ([run 48534360162](https://github.com/OpenCoven/coven-threads/actions/runs/48534360162)). |
+| Advisory latest-main canary | [Run 48669273919](https://github.com/OpenCoven/coven-threads/actions/runs/48669273919) selected Coven `f2cba788` with Threads `256fa62f`. Cargo failed to activate the current-checkout override against the consumer’s 0.3.0 dependency, so the run stopped before launching daemon tests. The required pin has its own result above. |
+| Scheduled native run | [Run 48684225707](https://github.com/OpenCoven/coven-threads/actions/runs/48684225707) passed on Linux, macOS and Windows on its first attempt at the previous pinned pair, Coven `a88b603d` with Threads `256fa62f`; no native run at `f2cba788` exists yet. It is one scheduled opportunity per OS. [Draft #154](https://github.com/OpenCoven/coven-threads/pull/154) records replay of the run. The designated [#111 collector](https://github.com/OpenCoven/coven-threads/issues/111) owns the separate prospective reliability ledger. |
+| Coven main and Threads 0.3.0 | [Coven #1951](https://github.com/OpenCoven/coven/pull/1951) merged as `f2cba7883c60269a986da37e01cbe8a2b6dda577`, pinning Threads `9484d5b65e1fbac695c293858e10635521fe819f`. This adds an owner-only outcome-unknown close using `current_v030` with a `current_v020` migration contract. [Threads #148](https://github.com/OpenCoven/coven-threads/pull/148) carries the same core as 0.3.0, and the required pin above now exercises `current_v030` and the migration from `current_v020`. [Draft #153](https://github.com/OpenCoven/coven-threads/pull/153) records a rehearsal at the earlier Coven candidate head. |
+| Published release source | [Coven v0.5.2](https://github.com/OpenCoven/coven/releases/tag/v0.5.2) resolves to `dd644030eb428f1664b9bf1dd8715d6a36667fb0` and pins `7b5a9e68` at 0.2.0. [Cave v0.5.24](https://github.com/OpenCoven/coven-cave/releases/tag/v0.5.24) resolves to `a8d97c27e4874ed4fa33c1d426add9f7c67a88e2`. These tags establish release source. Any claim about installed behavior needs its own receipt. |
+| Live Cave and human acceptance | The earlier [Cave #5256 window](https://github.com/OpenCoven/coven-cave/issues/5256) applies to its reviewed producer. The selected current producer still needs a qualified Cave dispatch. Val owns coherence on #13 and, after coherence acceptance, scoped freeze or reaffirmation on #14. |
+
+Criterion 4 remains unmet. [Coven #1894](https://github.com/OpenCoven/coven/pull/1894) delivered one bounded orphan-recovery path. The remaining [option A recovery](https://github.com/OpenCoven/coven/issues/1899), [owner restore](https://github.com/OpenCoven/coven/issues/1900), and [Castle sync boundary work](https://github.com/OpenCoven/coven/issues/1901) still need their own daemon-boundary evidence and common-tuple replay. The owner-attested outcome-unknown close records uncertainty without an apply claim. Integrity incidents remain diagnosed as such. The [delivery strategy](strategy.md#work-remaining-for-phase-5) owns the sequence.
 
 The [September 14 reliability handoff](reviews/2026-09-14-native-reliability.md)
 records subsequent fixture corrections and accepted Unix/Windows diagnostics.
@@ -204,6 +219,25 @@ establish that every proposal, replay, or recovery route satisfies Phase 5.
 
 - **Closed:** `.3` core approval types — `ApprovalPath`, `ApprovalPathKind`, `VetoWindow`, `ProposalClassification` (`approval.rs`); `.4` identity invariant predicates + advisory probes (`identity_invariants.rs`); `.5` `SurfaceRegionPredicate` + Gate-4 replay (`surface_regions.rs`); `.6` delayed-apply scheduler + audit — implemented **daemon-side in OpenCoven/coven#430** (daemon-owned classification and scheduler, deadline/minimum-visible revalidation, fail-closed committed-evidence replay, cross-platform conditional atomic writes, startup recovery); `.11` authority review findings resolved; `.2` RFC closure/provenance amendments; `.7` Cave veto-window contract; `.8` implementation and migration fidelity; `.12` RFC-0001 approval-tier alignment; `.13` authorized retired-Ward migration fixture. The proposal/decision-record PR #6 merged 2026-07-27 as `091607f`.
 - **Open human gates:** `.9` Val's coherence acceptance and `.10` subsequent scoped freeze/reaffirmation, under the adopted solo-maintainer policy. They are not the whole remaining scope: `threads-980` and the broader acceptance obligations remain unresolved. Agents must never simulate either decision.
+- **Owner-attested close, 0.3.0 (#144, draft, unmerged).** This implements Val's 2026-11-30 decision 4.2, option B, on the Threads side: `recovery_unresolved` on its own `proposal_outcome_unresolved` terminal, and `ward_audit` `current_v030` with migration and rollback. It also adds an executable comparison with OPA and Cedar in `comparison/`. Remaining before it counts:
+  - the merge and the `v0.3.0` tag. Val decided the rest on 2026-12-10
+    ([#144 decision](https://github.com/OpenCoven/coven-threads/issues/144#issuecomment-7587663667)):
+    the names are kept, the residual that "never automatic" is Coven's
+    guarantee, not one Threads can enforce, is accepted, #148 lands as a merge
+    commit, and `v0.3.0` is tagged on the commit that merge produces;
+  - native macOS and Windows runs at the reviewed pin. The Coven consumer and
+    owner command landed in OpenCoven/coven#1951 as `f2cba788`, and the two
+    owner-close journeys (`audit_lifecycle_owner_closes_held_interrupted_apply_exactly_once`
+    and `audit_lifecycle_owner_closes_a_held_window_after_a_v020_store_upgrade`)
+    passed through the daemon in the Linux required gate
+    ([run 48801731720](https://github.com/OpenCoven/coven-threads/actions/runs/48801731720));
+  - the Cave display.
+
+  Two independent reviews (design record §11): the first found three
+  important and eight minor issues; the second, of the fixes, found no
+  important issue. Every finding is fixed or recorded as a residual.
+
+  [Design record](reviews/2026-12-06-owner-attested-close.md).
 
 **Historical coherence refusal (2026-07-29).** Nova ran independent core and integration reviews against coven `f3cd322`, coven-threads `091607f`, merged OpenCoven/coven#430 and OpenCoven/coven#464, merged OpenCoven/coven-cave#3581 and OpenCoven/coven-cave#3628, and OpenCoven/familiar-contract#3 and OpenCoven/familiar-contract#4, and **refused sign-off**. The design choices were explicitly affirmed as coherent — Channel and `ApprovalPath` remain separate axes, delayed apply is correct, Cave stays thin and fail-closed. The September 13 reviewer-ownership amendment does not erase those findings or supply their engineering closure. The original review identified five beads:
 
@@ -532,7 +566,7 @@ checks and failure evidence; reverting documentation cannot change enforcement.
 ### Automation Authority Profile v1
 
 The profile merged in #35 (`c3bd46b`). Profile version `1.0.0` is separate
-from the Rust package's `0.2.0` version. Its schemas, Node-core reference
+from the Rust package's `0.3.0` version. Its schemas, Node-core reference
 validator, exact conformance manifest, and vectors live under
 `profiles/automation-authority/v1/`. It answers operation-specific automation
 authority questions with four outcomes, separately from the Rust gate's three

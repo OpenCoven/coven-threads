@@ -1,0 +1,20 @@
+{
+  "id": "p1-non-owner",
+  "input_sha256": "2a342b1f288f79fdd60f3c889cc5fee55ccfb98869265fb0ba0ab54ca29c0e54",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p1-non-owner",
+    "store": {
+      "decision": "permit",
+      "diagnostic": null,
+      "stage": "insert",
+      "terminals": 1
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H7: NonOwner",
+      "rule": "H7"
+    },
+    "version": "0.3.0"
+  }
+}

@@ -26,14 +26,7 @@ bash scripts/agent-check.sh full
 
 Follow `AGENTS.md` for authority-impact evidence, downstream acceptance, and the applicable contribution workflow.
 
-These commands validate local repository contracts and the portable automation
-profile; they do not launch a Coven daemon. Required current-checkout
-compatibility remains work under #31. The separate advisory daemon workflow
-supports scheduled latest-main and full-SHA manual observations as described in
-the [E2E contract](docs/testing/e2e-contract.md#10-ci-rollout); it is not a
-required compatibility gate. Use the
-[delivery strategy](docs/strategy.md) for sequencing and owner-specific
-acceptance rather than repeating a completed historical plan.
+These commands validate local repository contracts and the portable automation profile. The required `Pinned daemon compatibility` workflow separately builds the tested Threads checkout through a Cargo override and runs the four real-daemon targets against the [reviewed Coven pin](e2e/compatibility.toml). The advisory workflow observes scheduled Coven main and supports full-SHA observations, as described in the [E2E contract](docs/testing/e2e-contract.md#10-ci-rollout). The [delivery ledger](docs/phases.md#current-decision) records the current sources and evidence.
 
 ## Solo-maintainer merge policy
 

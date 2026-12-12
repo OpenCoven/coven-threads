@@ -1,0 +1,20 @@
+{
+  "id": "p2-attestation-other-opening",
+  "input_sha256": "0fc55a4b8bd7e0a1f2fb774e11a219fddaa528db60131ff49143ed55d516b2a3",
+  "native": {
+    "engine": "coven-threads-core",
+    "id": "p2-attestation-other-opening",
+    "store": {
+      "decision": "deny",
+      "diagnostic": "recovery_unresolved requires a valid owner attestation for an eligible window",
+      "stage": "insert",
+      "terminals": 0
+    },
+    "validator": {
+      "decision": "deny",
+      "diagnostic": "H3: OpeningBindingMismatch",
+      "rule": "H3"
+    },
+    "version": "0.3.0"
+  }
+}

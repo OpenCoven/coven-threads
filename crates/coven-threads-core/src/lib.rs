@@ -71,16 +71,20 @@ pub mod validate;
 pub mod weave;
 
 pub use approval::{
-    ApprovalPath, ApprovalPathKind, ApprovalPathWireEnvelope, ProposalApprovalAuditDetail,
+    ApprovalPath, ApprovalPathKind, ApprovalPathWireEnvelope, AttestationMethod, CloseWriteOutcome,
+    OwnerAttestation, OwnerAttestedCloseAuditDetail, ProposalApprovalAuditDetail,
     ProposalClassification, ProposalWindowAuditDetail, ProposalWindowCloseAuditDetail,
-    SurfaceRegionId, VetoWindow, WindowCloseReason,
+    SurfaceRegionId, UnresolvedEligibility, VetoWindow, WindowCloseReason,
 };
 pub use audit::{
-    AuditEventType, MemoryEntryAdmissionAuditDetail, PrincipalAuthorizedWriteAuditDetail,
-    WardAuditRecord, APPLY_AUDIT_DETAIL_KEY_BYTES, APPLY_AUDIT_DETAIL_KEY_PREV,
-    WARD_AUDIT_MIGRATION_V020_SQL, WARD_AUDIT_SCHEMA_SQL, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020,
-    WARD_AUDIT_SCHEMA_STATE_LEGACY_V013, WARD_AUDIT_SCHEMA_STATE_MISSING,
-    WARD_AUDIT_SCHEMA_STATE_SQL, WARD_AUDIT_SCHEMA_STATE_UNKNOWN,
+    check_owner_attested_close, AuditEventType, CommittedAuditRow, MemoryEntryAdmissionAuditDetail,
+    OwnerAttestedCloseRefusal, PrincipalAuthorizedWriteAuditDetail, WardAuditRecord,
+    APPLY_AUDIT_DETAIL_KEY_BYTES, APPLY_AUDIT_DETAIL_KEY_PREV, APPLY_INTENT_DECISION_TAG,
+    WARD_AUDIT_MIGRATION_V020_SQL, WARD_AUDIT_MIGRATION_V030_SQL, WARD_AUDIT_ROLLBACK_V030_SQL,
+    WARD_AUDIT_SCHEMA_SQL, WARD_AUDIT_SCHEMA_STATE_CURRENT_V020,
+    WARD_AUDIT_SCHEMA_STATE_CURRENT_V030, WARD_AUDIT_SCHEMA_STATE_LEGACY_V013,
+    WARD_AUDIT_SCHEMA_STATE_MISSING, WARD_AUDIT_SCHEMA_STATE_SQL, WARD_AUDIT_SCHEMA_STATE_UNKNOWN,
+    WARD_AUDIT_SCHEMA_V020_SQL,
 };
 pub use channel::Channel;
 pub use fray::{FrayOrSnap, FrayReason, SnapReason};
