@@ -1,6 +1,6 @@
 # Replaying retained daemon evidence
 
-`scripts/replay-daemon-evidence.mjs` reads the journeys a daemon run retained and counts what their audit rows show: which veto windows opened, how each one closed, and which didn't close. It runs offline and changes nothing. It prints counts, scenario names, proposal ids and close reasons; `--json` adds approvers. It never prints file contents or row detail. It is the repeatable form of the count behind criterion 4 (one typed close per window) and criterion 5 (tier-load refusals) in the [Phase 5 readiness table](../phase-5-readiness.md).
+`scripts/replay-daemon-evidence.mjs` reads the journeys a daemon run retained and counts what their audit rows show: which veto windows opened, how each one closed, and which didn't close. It runs offline and changes nothing. It prints counts, scenario names, proposal ids and close reasons; `--json` adds approvers. It never prints file contents or row detail. It is the repeatable form of the count behind criterion 4 (one typed close per window), criterion 5 (replay-hash binding) and criterion 7 (tier-load results) in the [Phase 5 readiness table](../phase-5-readiness.md).
 
 ## Run it
 
