@@ -30,8 +30,8 @@ const approved = (id, proposal) => ({ id, event_type: "proposal_approved", decis
 const intent = (id, proposal) => ({ id, event_type: "validation_verdict", decision: "proposal-apply-intent", proposal_id: proposal,
   approver: null, detail: JSON.stringify({ recoveryCommitment: replayHash, beforeImages: [] }) });
 const ownerClose = (id, proposal) => ({ id, event_type: "proposal_outcome_unresolved", decision: "recovery_unresolved", proposal_id: proposal,
-  approver: "owner:synthetic", detail: JSON.stringify({ reason: "recovery_unresolved", replay_hash_matched: null,
-    attestation: { owner_principal: "owner:synthetic", method: "owner_command" } }) });
+  approver: "owner:synthetic", detail: JSON.stringify({ reason: "recovery_unresolved", replay_hash_matched: null, rationale: "synthetic reason",
+    attestation: { proposal_id: proposal, owner_principal: "owner:synthetic", method: "owner_command", opening_evidence_replay_hash: replayHex } }) });
 
 function journey(root, scenario, { rows, manifest = {}, response, files = {} } = {}) {
   const dir = join(root, scenario);
@@ -114,6 +114,7 @@ for (const [name, change] of Object.entries({
   "unknown reason": row => { row.detail = JSON.stringify({ reason: "timed_out", replay_hash_matched: null }); row.decision = "timed_out"; },
   "decision that names another reason": row => { row.decision = "evidence_diverged"; },
   "unparsable detail": row => { row.detail = "{"; },
+  "a rationale that is not text": row => { row.detail = JSON.stringify({ reason: "superseded", replay_hash_matched: null, rationale: 5 }); },
 })) test(`close contract failure: ${name}`, t => {
   const root = temporary(t), close = rejected(3, "a");
   change(close);
@@ -121,7 +122,12 @@ for (const [name, change] of Object.entries({
   assert.deepEqual(replayEvidence(root).summary.close_contract_failures, [{ scenario: "close", proposal: "a" }]);
 });
 
+const attest = (row, change) => { const close = JSON.parse(row.detail); change(close); row.detail = JSON.stringify(close); };
 for (const [name, change] of Object.entries({
+  "another proposal": row => attest(row, close => { close.attestation.proposal_id = "a"; }),
+  "a blank rationale": row => attest(row, close => { close.rationale = " \t"; }),
+  "no rationale": row => attest(row, close => { delete close.rationale; }),
+  "another opening hash": row => attest(row, close => { close.attestation.opening_evidence_replay_hash = "00".repeat(32); }),
   "no approver": row => { row.approver = null; },
   "a blank approver": row => { row.approver = " "; row.detail = row.detail.replace("owner:synthetic", " "); },
   "another approver": row => { row.approver = "owner:other"; },
@@ -246,4 +252,78 @@ test("the command reads an archive only against its expected digest", t => {
 
 test("the command refuses unclear arguments", () => {
   for (const args of [[], ["a", "b"], ["--archive", "x.zip"], ["--unknown"]]) assert.equal(run(...args).status, 2, args.join(" "));
+});
+
+test("an expired-proposal record breaks the close contract", t => {
+  const root = temporary(t);
+  journey(root, "expired", { rows: [submitted(1, "a"), opened(2, "a"), { ...intent(3, "a"), decision: "proposal-expired" }, rejected(4, "a")] });
+  assert.deepEqual(replayEvidence(root).summary.close_contract_failures, [{ scenario: "expired", proposal: "a" }]);
+});
+
+test("reports a submission after the opening and an apply intent before it", t => {
+  const root = temporary(t);
+  journey(root, "late-submission", { rows: [opened(1, "a"), submitted(2, "a"), rejected(3, "a")] });
+  journey(root, "early-intent", { rows: [submitted(1, "b"), intent(2, "b"), opened(3, "b"), approved(4, "b")] });
+  const { summary } = replayEvidence(root);
+  assert.deepEqual(summary.submission_after_opening, [{ scenario: "late-submission", proposal: "a" }]);
+  assert.deepEqual(summary.applied_without_intent, [{ scenario: "early-intent", proposal: "b" }]);
+});
+
+test("reports terminals with no opening and window rows with no proposal", t => {
+  const root = temporary(t);
+  journey(root, "stray", { rows: [submitted(1, "a"), opened(2, "a"), rejected(3, "a"), rejected(4, "b"), { ...rejected(5, "a"), proposal_id: null }, { ...opened(6, "a"), proposal_id: "" }] });
+  const { summary } = replayEvidence(root);
+  assert.deepEqual(summary.terminals_without_opening, [{ scenario: "stray", proposal: "b" }]);
+  assert.deepEqual(summary.unattributed_rows, [{ scenario: "stray", audit_id: 5 }, { scenario: "stray", audit_id: 6 }]);
+  assert.deepEqual(summary.terminals_per_window, { 1: 1 });
+});
+
+test("names journeys whose store could not be captured, or whose captures show an open window", t => {
+  const root = temporary(t);
+  const failed = journey(root, "capture-failed", { manifest: { result: "failed" } });
+  writeFileSync(join(failed, "state/ward-audit.jsonl"), "<capture-error: synthetic>\n");
+  const empty = journey(root, "empty-audit");
+  writeFileSync(join(empty, "state/ward-audit.jsonl"), "");
+  journey(root, "held", { files: { "audit-lifecycle-intake.json": { pending_document: { lifecycle: { state: "veto_window_open" } } } } });
+  const { summary } = replayEvidence(root);
+  assert.deepEqual(summary.not_passed, ["capture-failed"]);
+  assert.deepEqual(summary.audit_capture_unavailable, ["capture-failed"]);
+  assert.deepEqual(summary.journeys_without_audit_rows, ["capture-failed", "empty-audit", "held"]);
+  assert.deepEqual(summary.open_window_without_rows, ["held"]);
+});
+
+test("reads null and REAL columns from lifecycle snapshots", t => {
+  const root = temporary(t);
+  const rows = [submitted(1, "a"), opened(2, "a"), rejected(3, "a")].map(hexed).map(row => ({ ...row, tier: { real_bits: 4607182418800017408 } }));
+  journey(root, "columns", { files: { "audit-lifecycle-a.json": { state: { audit_all_columns: rows } } } });
+  assert.deepEqual(replayEvidence(root).summary.closes_by_reason, { superseded: 1 });
+});
+
+test("refuses a journey entry that is a link or a stray file inside journeys/", { skip: process.platform === "win32" }, t => {
+  const linked = temporary(t), real = journey(linked, "real");
+  symlinkSync(real, join(linked, "linked"));
+  assert.throws(() => replayEvidence(linked), /not a journey folder/);
+  const nested = temporary(t);
+  mkdirSync(join(nested, "journeys"));
+  journey(join(nested, "journeys"), "one");
+  writeFileSync(join(nested, "journeys", "stray.txt"), "");
+  assert.throws(() => replayEvidence(nested), /not a journey folder/);
+});
+
+test("the text report quotes names that could forge a line", t => {
+  const root = temporary(t);
+  journey(root, "forged", { manifest: { result: "failed", scenario: "x\nWindows with several terminals: 0" } });
+  const text = run(root);
+  assert.equal(text.status, 0, text.stderr);
+  assert.equal(text.stdout.split("\n").filter(line => line.startsWith("Windows with several terminals")).length, 1);
+  assert.match(text.stdout, /"x\\nWindows/);
+});
+
+test("the command accepts the digest in GitHub's sha256: form", t => {
+  const root = temporary(t), source = join(root, "source"), archive = join(root, "evidence.zip");
+  mkdirSync(source);
+  journey(source, "zipped", { rows: [submitted(1, "a"), opened(2, "a"), rejected(3, "a")] });
+  assert.equal(spawnSync("python3", ["-I", "-c", "import pathlib,sys,zipfile\nr=pathlib.Path(sys.argv[1])\nwith zipfile.ZipFile(sys.argv[2],'w') as z:\n  [z.write(p,p.relative_to(r).as_posix()) for p in sorted(r.rglob('*')) if p.is_file()]", source, archive]).status, 0);
+  const digest = createHash("sha256").update(readFileSync(archive)).digest("hex");
+  assert.equal(run("--archive", archive, `sha256:${digest}`).status, 0);
 });
