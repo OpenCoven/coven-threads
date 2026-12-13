@@ -38,6 +38,7 @@ Earlier checkpoints are under [History](#history).
 | [Automation-authority differential](testing/automation-authority-differential.md) | How the Rust validator and the Node reference are compared over the profile's vectors, including text-level rewrites and both `serde_json` configurations. |
 | [Native daemon reliability](testing/native-daemon-reliability.md) | The scheduled three-OS real-daemon matrix (#107) and what its artifacts do and do not establish. |
 | [Native daemon evidence retention](testing/daemon-evidence-retention.md) | The read-only collector that archives exact native attempts for #110. |
+| [Daemon evidence replay](testing/daemon-evidence-replay.md) | Counts the windows and typed closes inside a retained native attempt, offline. |
 | [Native daemon 30-day ledger](testing/native-daemon-window.md) | The #111 window ledger: qualification, census replay, and declaration limits. |
 | [Core Nextest retention](testing/nextest-evidence-retention.md) | Retained core CI telemetry for #110, separate from the native window. |
 | [Rust coverage baseline](testing/rust-coverage-baseline.md) | The source-bound coverage measurement for #109 and why it sets no floor. |
