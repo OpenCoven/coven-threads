@@ -63,7 +63,7 @@ The tool refuses evidence it cannot read unambiguously, and says so. Read its su
 | 4. Exactly one terminal | the replay's `terminals_per_window`, with each zero-terminal journey classified |
 | 5. Replay hash | the replay's `hash_binding_failures` and close-contract checks, plus the divergent-evidence journeys |
 | 6. Minimum visibility | Cave's "Threads live acceptance" workflow on all three browsers at the Cave commit from step 2, with visibility and veto receipts |
-| 7. Label and variant mapping | the replay's `tier_load` results: every load case, its wire label and compiled variant |
+| 7. Label and variant mapping | the replay's `tier_load` results give each of the 17 load cases' status and error code; the wire labels are in each journey's retained `state/load-ward.toml`; the compiled variant is not in the evidence, so read it from the Threads mapping in [`approval.rs`](../../crates/coven-threads-core/src/approval.rs) and its tests |
 | 8. Advisory probes | the advisory-isolation, regression-gate and floor journeys, and their emitted evidence |
 
 ## 6. Record
