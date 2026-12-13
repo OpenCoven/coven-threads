@@ -11,7 +11,7 @@ The real requalification starts only when all four hold. Read each from GitHub a
 | Condition | Command |
 | --- | --- |
 | (a) Coven issues 1899, 1900 and 1901 delivered on Coven main | `gh issue view 1899 -R OpenCoven/coven`, then 1900 and 1901, and the pull requests they name |
-| (b) Coven pins a reviewed Threads revision that contains [#144](https://github.com/OpenCoven/coven-threads/issues/144) | `gh api repos/OpenCoven/coven/contents/Cargo.toml --jq .content \| base64 -d \| grep coven-threads` |
+| (b) Coven pins a reviewed Threads revision that contains [#144](https://github.com/OpenCoven/coven-threads/issues/144) | `gh api repos/OpenCoven/coven/contents/crates/coven-cli/Cargo.toml --jq .content \| base64 -d \| grep coven-threads` |
 | (c) The [#110](https://github.com/OpenCoven/coven-threads/issues/110) and [#111](https://github.com/OpenCoven/coven-threads/issues/111) windows ended, or Val recorded an exception | read the latest comments on both issues |
 | (d) Val chose the Coven head | a comment from Val on #91 naming a full Coven commit |
 
@@ -24,7 +24,7 @@ Record each element as a full SHA, with trees where shown, before the first comm
 | Element | Where to read it |
 | --- | --- |
 | Coven commit and tree | the commit Val named; `gh api repos/OpenCoven/coven/commits/<sha> --jq .commit.tree.sha` |
-| Threads revision Coven builds | Coven's `Cargo.toml` and `Cargo.lock` at that commit |
+| Threads revision Coven builds | Coven's `crates/coven-cli/Cargo.toml` and `Cargo.lock` at that commit |
 | `coven-host` | Coven's `Cargo.lock` at that commit |
 | Coven `Cargo.lock` SHA-256 | the committed file, LF line endings |
 | Toolchain | Coven's `rust-toolchain.toml` at that commit |
@@ -36,9 +36,9 @@ Run the four real-daemon targets, `threads_e2e`, `threads_identity_invariants`, 
 
 | Platform | Source of a run at an arbitrary Coven commit |
 | --- | --- |
-| Linux | Dispatch [Daemon observation (advisory)](../../.github/workflows/daemon-observation.yml) with `coven_ref` set to the full Coven SHA. It uploads `threads-daemon-observation-<run>-<attempt>`. A dispatch needs Val or a session Val authorized. |
-| Windows | Coven's own CI on that commit, "Threads daemon tests (Windows)". It runs in the merge queue and on pushes, not on pull requests, and uploads `threads-daemon-windows-feature-<sha>-<run>-<attempt>`. |
-| macOS | A local run on a machine whose 1-minute load is under 40. Coven's CI skips the macOS daemon job on pull requests. |
+| Linux | No hosted source runs all four targets at an arbitrary Coven commit and keeps the evidence. Coven's "Threads tests (Linux)" runs all four but uploads nothing. [Daemon observation (advisory)](../../.github/workflows/daemon-observation.yml), dispatched with `coven_ref` set to the full Coven SHA, uploads `threads-daemon-observation-<run>-<attempt>`, but it runs only `threads_e2e` without `--no-fail-fast` and builds Coven against this repository's checkout instead of the Threads revision from step 2, so record it as a partial observation. A full run needs a Linux machine. A dispatch needs Val or a session Val authorized. |
+| Windows | Coven's own CI on that commit, "Threads daemon tests (Windows)". At current Coven main it runs in the merge queue and on pushes, not on pull requests; check the job's `if:` at the chosen commit. It uploads `threads-daemon-windows-feature-<sha>-<run>-<attempt>`. |
+| macOS | A local run on a machine whose 1-minute load is under 40. Coven's "Threads daemon tests (macOS)" runs only on pushes and keeps no evidence. |
 
 The [scheduled reliability matrix](native-daemon-reliability.md) covers all three platforms but only at the reviewed compatibility pin in `e2e/compatibility.toml`. Moving that pin is a protected change.
 
