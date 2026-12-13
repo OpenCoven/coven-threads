@@ -1110,8 +1110,9 @@ export function evaluateAuthorization(request, snapshot, { keyring, unsigned = f
   const requestedRisk = RISK_NUMBER[request.action.risk_class];
   const runtimeCapabilities = new Set(request.context.runtime.capabilities);
   const approvalCandidate =
-    request.conditions.includes("automation_imported") ||
-    request.conditions.includes("automation_new") ||
+    ((request.conditions.includes("automation_imported") ||
+      request.conditions.includes("automation_new")) &&
+      requestedRisk <= 2) ||
     requestedRisk === 2 ||
     (requestedRisk === 3 && !request.action.proposal_safe) ||
     (requestedRisk === 4 && snapshot.protected_owner_approval === true);
@@ -1989,8 +1990,9 @@ const TRANSITIONS = new Map([
 
 // A recorded consumption (canonical JSON) and a candidate name the same
 // occurrence and run. Attempt, fence and request do not make a new one.
-// A recorded key that does not parse cannot prove a different occurrence, so
-// it counts as the same one and the consumption is refused.
+// A recorded key that does not parse, or lacks a string occurrence or run, cannot
+// prove a different occurrence, so it counts as the same one and the
+// consumption is refused.
 function sameOccurrenceRun(recordedKey, candidate) {
   let recorded;
   try {
@@ -1998,9 +2000,10 @@ function sameOccurrenceRun(recordedKey, candidate) {
   } catch {
     return true;
   }
-  return (
-    recorded?.occurrence_id === candidate.occurrence_id && recorded?.run_id === candidate.run_id
-  );
+  if (typeof recorded?.occurrence_id !== "string" || typeof recorded?.run_id !== "string") {
+    return true;
+  }
+  return recorded.occurrence_id === candidate.occurrence_id && recorded.run_id === candidate.run_id;
 }
 
 export function applyLifecycleEvent(state, event, { approval, keyring } = {}) {

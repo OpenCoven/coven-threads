@@ -181,11 +181,11 @@ pub fn evaluate_authorization(
         .iter()
         .filter_map(Value::as_str)
         .collect();
-    let approval_candidate = has_condition("automation_imported")
-        || has_condition("automation_new")
-        || risk == 2
-        || (risk == 3 && !proposal_safe)
-        || (risk == 4 && owner_approval);
+    let approval_candidate =
+        ((has_condition("automation_imported") || has_condition("automation_new")) && risk <= 2)
+            || risk == 2
+            || (risk == 3 && !proposal_safe)
+            || (risk == 4 && owner_approval);
     if approval_candidate
         && requested
             .iter()

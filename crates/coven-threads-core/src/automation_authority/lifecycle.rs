@@ -638,9 +638,20 @@ pub fn verify_lifecycle_chain(
 
 /// Whether a recorded consumption (canonical JSON) names this occurrence and
 /// run. Attempt, fence and request do not make a new one. A recorded key that
-/// does not parse cannot prove a different occurrence, so it counts as the same.
+/// does not parse, or lacks a string occurrence or run, cannot prove a
+/// different occurrence, so it counts as the same.
 pub(super) fn same_occurrence_run(recorded: &str, occurrence_id: &Value, run_id: &Value) -> bool {
-    serde_json::from_str::<Value>(recorded).map_or(true, |recorded| {
-        &recorded["occurrence_id"] == occurrence_id && &recorded["run_id"] == run_id
-    })
+    let Ok(recorded) = serde_json::from_str::<Value>(recorded) else {
+        return true;
+    };
+    match (
+        recorded.get("occurrence_id").and_then(Value::as_str),
+        recorded.get("run_id").and_then(Value::as_str),
+    ) {
+        (Some(recorded_occurrence), Some(recorded_run)) => {
+            occurrence_id.as_str() == Some(recorded_occurrence)
+                && run_id.as_str() == Some(recorded_run)
+        }
+        _ => true,
+    }
 }

@@ -566,13 +566,18 @@ test("network scopes refuse IP literals and loopback or link-local names", () =>
 // Review 2026-12-13 (AA-055): R4 "otherwise rejects", new or imported or not;
 // a new or imported automation still needs review where a grant would permit.
 test("new or imported automations need review without escaping the risk rules", () => {
-  const imported = (risk, proposalSafe) =>
+  const imported = (risk, proposalSafe, runtimeCapabilities = ["artifact.write"]) =>
     request({
       action: { type: "artifact.create", digest: "sha256:" + "33".repeat(32), risk_class: risk, proposal_safe: proposalSafe },
       conditions: risk === "R2" ? ["automation_imported", "deterministic_validation", "rollback_plan"] : ["automation_imported"],
+      context: {
+        project_id: "project:coven",
+        workspace_id: "workspace:main",
+        runtime: { id: "runtime:node", descriptor_digest: "sha256:" + "44".repeat(32), capabilities: runtimeCapabilities },
+      },
     });
-  const outcome = (risk, proposalSafe, overrides = {}) => {
-    const decision = evaluateAuthorization(imported(risk, proposalSafe), policy(overrides), { keyring });
+  const outcome = (risk, proposalSafe, overrides = {}, runtimeCapabilities) => {
+    const decision = evaluateAuthorization(imported(risk, proposalSafe, runtimeCapabilities), policy(overrides), { keyring });
     return [decision.outcome, decision.reason_codes[0]];
   };
   assert.deepEqual(outcome("R1", true), ["requires_approval", "new_or_imported_automation_review_required"]);
@@ -582,6 +587,12 @@ test("new or imported automations need review without escaping the risk rules", 
   assert.deepEqual(outcome("R3", false), ["requires_approval", "risk_r3_per_run_approval"]);
   assert.deepEqual(outcome("R4", false), ["reject", "risk_r4_protected_owner_missing"]);
   assert.deepEqual(outcome("R4", false, { protected_owner_approval: true }), ["requires_approval", "risk_r4_protected_owner_per_run"]);
+  // A runtime without the requested capability refuses only approval candidates;
+  // above R2 the import flag does not make one.
+  const lacking = ["network.fetch"];
+  assert.deepEqual(outcome("R3", true, {}, lacking), ["degrade_to_proposal", "risk_r3_proposal_only"]);
+  assert.deepEqual(outcome("R4", false, {}, lacking), ["reject", "risk_r4_protected_owner_missing"]);
+  assert.throws(() => outcome("R1", true, {}, lacking), (error) => error.code === "runtime_capability_missing");
 });
 
 // Review 2026-12-13 (AA-076): "The same occurrence/run consumption cannot be
@@ -646,4 +657,14 @@ test("a recurring approval is consumed at most once per occurrence and run", () 
     );
   }
   assert.equal(apply(consume({ occurrence_id: "occ:daily:0002", run_id: "run:daily:0002" })).consumption_count, 2);
+  // A recorded key that cannot name an occurrence and run refuses any consumption.
+  const consumed = state;
+  for (const recorded of ["not json", "{}", "null", '{"occurrence_id":1,"run_id":"run:daily:0002"}']) {
+    state = { ...consumed, consumed_occurrences: [recorded] };
+    assert.throws(
+      () => apply(consume({ occurrence_id: "occ:daily:0002", run_id: "run:daily:0002" })),
+      (error) => error instanceof AuthorityError && error.code === "approval_replayed",
+      recorded,
+    );
+  }
 });

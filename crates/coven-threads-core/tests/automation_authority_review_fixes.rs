@@ -214,8 +214,11 @@ fn new_or_imported_automations_need_review_without_escaping_the_risk_rules() {
     let source = vector("02-r1-narrow-recurring-permit.json");
     let base = unsigned(&source["request"]);
     let policy = &source["policy"];
-    let outcome = |risk: &str, proposal_safe: bool, snapshot: &Value| {
+    let decide = |risk: &str, proposal_safe: bool, snapshot: &Value, runtime: Option<Value>| {
         let mut request = base.clone();
+        if let Some(capabilities) = runtime {
+            request["context"]["runtime"]["capabilities"] = capabilities;
+        }
         request["action"]["risk_class"] = json!(risk);
         request["action"]["proposal_safe"] = json!(proposal_safe);
         request["conditions"] = if risk == "R2" {
@@ -228,11 +231,15 @@ fn new_or_imported_automations_need_review_without_escaping_the_risk_rules() {
             json!(["automation_imported"])
         };
         let request = sign_artifact(&request, Domain::Request, &keys.alice).unwrap();
-        let decision = evaluate_authorization(&request, snapshot, &keys.keyring, &Ring).unwrap();
-        (
-            decision["outcome"].as_str().unwrap().to_owned(),
-            decision["reason_codes"][0].as_str().unwrap().to_owned(),
-        )
+        evaluate_authorization(&request, snapshot, &keys.keyring, &Ring).map(|decision| {
+            (
+                decision["outcome"].as_str().unwrap().to_owned(),
+                decision["reason_codes"][0].as_str().unwrap().to_owned(),
+            )
+        })
+    };
+    let outcome = |risk: &str, proposal_safe: bool, snapshot: &Value| {
+        decide(risk, proposal_safe, snapshot, None).unwrap()
     };
     let with = |field: &str, value: Value| {
         let mut snapshot = policy.clone();
@@ -276,6 +283,21 @@ fn new_or_imported_automations_need_review_without_escaping_the_risk_rules() {
     assert_eq!(
         outcome("R4", false, &with("protected_owner_approval", json!(true))),
         expect(("requires_approval", "risk_r4_protected_owner_per_run"))
+    );
+    // A runtime without the requested capability refuses only approval
+    // candidates; above R2 the import flag does not make one.
+    let lacking = || Some(json!(["network.fetch"]));
+    assert_eq!(
+        decide("R3", true, policy, lacking()).ok(),
+        Some(expect(("degrade_to_proposal", "risk_r3_proposal_only")))
+    );
+    assert_eq!(
+        decide("R4", false, policy, lacking()).ok(),
+        Some(expect(("reject", "risk_r4_protected_owner_missing")))
+    );
+    assert_eq!(
+        code(decide("R1", true, policy, lacking())),
+        Some("runtime_capability_missing")
     );
 }
 
@@ -366,4 +388,23 @@ fn a_recurring_approval_is_consumed_at_most_once_per_occurrence_and_run() {
     )
     .unwrap();
     assert_eq!(next.consumption_count, 2);
+    // A recorded key that cannot name an occurrence and run refuses any
+    // consumption.
+    for recorded in [
+        "not json",
+        "{}",
+        "null",
+        r#"{"occurrence_id":1,"run_id":"run:daily:0002"}"#,
+    ] {
+        let mut state = consumed.clone();
+        state.consumed_occurrences = vec![recorded.to_owned()];
+        assert_eq!(
+            code(apply(
+                Some(&state),
+                consume(json!({"occurrence_id": "occ:daily:0002", "run_id": "run:daily:0002"}))
+            )),
+            Some("approval_replayed"),
+            "{recorded}"
+        );
+    }
 }
