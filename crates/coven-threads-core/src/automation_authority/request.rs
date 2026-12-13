@@ -128,15 +128,14 @@ pub(crate) fn validate_scope(scope: &Value, path: &str) -> AuthorityResult<()> {
                 &at("scheme"),
             )?;
             let host = shape::string(object.get("host"), &at("host"))?;
-            if host == "localhost"
-                || host == "0.0.0.0"
-                || host.contains('*')
+            if host.contains('*')
                 || !host.bytes().all(|byte| {
                     byte.is_ascii_lowercase()
                         || byte.is_ascii_digit()
                         || byte == b'.'
                         || byte == b'-'
                 })
+                || !is_non_local_dns_name(host)
             {
                 return fail(
                     ErrorCode::ScopeTooBroad,
@@ -660,6 +659,21 @@ pub fn adopt_authorization_request(
     state.adoption_keys.push(adoption_key);
     state.request_digests.push(digest);
     Ok(state)
+}
+
+/// An exact non-local DNS name: at least two non-empty labels, none starting
+/// or ending with `-`, a final label that starts with a letter (so no IPv4
+/// literal in any spelling), and not `localhost`, `*.localhost` or `*.local`.
+fn is_non_local_dns_name(host: &str) -> bool {
+    let labels: Vec<&str> = host.split('.').collect();
+    let last = labels[labels.len() - 1];
+    labels.len() >= 2
+        && labels
+            .iter()
+            .all(|label| !label.is_empty() && !label.starts_with('-') && !label.ends_with('-'))
+        && last.starts_with(|c: char| c.is_ascii_lowercase())
+        && last != "localhost"
+        && last != "local"
 }
 
 #[cfg(test)]

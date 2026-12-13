@@ -564,10 +564,9 @@ function validateScope(scope, path) {
     exact(scope.scheme, "https", "scope_insecure_network", `${path}.scheme`);
     requireString(scope.host, `${path}.host`);
     if (
-      scope.host === "localhost" ||
-      scope.host === "0.0.0.0" ||
       scope.host.includes("*") ||
-      !/^[a-z0-9.-]+$/.test(scope.host)
+      !/^[a-z0-9.-]+$/.test(scope.host) ||
+      !isNonLocalDnsName(scope.host)
     ) {
       fail("scope_too_broad", "network host must be an exact non-local DNS name", `${path}.host`);
     }
@@ -648,6 +647,21 @@ function validateRuntime(runtime, path) {
   requireString(runtime.id, `${path}.id`);
   requireDigestHex(runtime.descriptor_digest, `${path}.descriptor_digest`);
   validateCapabilities(runtime.capabilities, `${path}.capabilities`);
+}
+
+// An exact non-local DNS name: at least two non-empty labels, a final label
+// that starts with a letter (so no IPv4 literal, in any spelling), and not
+// a loopback or link-local name (`localhost`, `*.localhost`, `*.local`).
+function isNonLocalDnsName(host) {
+  const labels = host.split(".");
+  const last = labels[labels.length - 1];
+  return (
+    labels.length >= 2 &&
+    labels.every((label) => label.length > 0 && !label.startsWith("-") && !label.endsWith("-")) &&
+    /^[a-z]/.test(last) &&
+    last !== "localhost" &&
+    last !== "local"
+  );
 }
 
 export function validateAuthorizationRequest(value, { keyring } = {}) {
@@ -1128,15 +1142,18 @@ export function evaluateAuthorization(request, snapshot, { keyring, unsigned = f
   let degraded = [];
   let reasonCodes = [];
 
-  if (
+  const newOrImported =
     request.conditions.includes("automation_imported") ||
-    request.conditions.includes("automation_new")
-  ) {
+    request.conditions.includes("automation_new");
+  if (requestedRisk <= 1 && granted.length > 0 && scopes.length > 0) {
+    // A new or imported automation needs review even when a grant matches.
+    outcome = newOrImported ? "requires_approval" : "permit";
+    reasonCodes = [
+      newOrImported ? "new_or_imported_automation_review_required" : "bounded_recurring_grant",
+    ];
+  } else if (newOrImported && requestedRisk <= 2) {
     outcome = "requires_approval";
     reasonCodes = ["new_or_imported_automation_review_required"];
-  } else if (requestedRisk <= 1 && granted.length > 0 && scopes.length > 0) {
-    outcome = "permit";
-    reasonCodes = ["bounded_recurring_grant"];
   } else if (requestedRisk === 2) {
     outcome = "requires_approval";
     reasonCodes = ["risk_r2_per_run_approval"];
@@ -1970,6 +1987,22 @@ const TRANSITIONS = new Map([
   ["approved:expire", "expired"],
 ]);
 
+// A recorded consumption (canonical JSON) and a candidate name the same
+// occurrence and run. Attempt, fence and request do not make a new one.
+// A recorded key that does not parse cannot prove a different occurrence, so
+// it counts as the same one and the consumption is refused.
+function sameOccurrenceRun(recordedKey, candidate) {
+  let recorded;
+  try {
+    recorded = JSON.parse(recordedKey);
+  } catch {
+    return true;
+  }
+  return (
+    recorded?.occurrence_id === candidate.occurrence_id && recorded?.run_id === candidate.run_id
+  );
+}
+
 export function applyLifecycleEvent(state, event, { approval, keyring } = {}) {
   validateLifecycleEvent(event, { keyring });
   const needsApprovalEvidence = event.event === "approve" || event.from_state === "approved";
@@ -2031,7 +2064,7 @@ export function applyLifecycleEvent(state, event, { approval, keyring } = {}) {
   const consumedOccurrences = [...(state?.consumed_occurrences ?? [])];
   if (event.event === "consume") {
     const consumptionKey = canonicalize(event.consumption);
-    if (consumedOccurrences.includes(consumptionKey)) {
+    if (consumedOccurrences.some((key) => sameOccurrenceRun(key, event.consumption))) {
       fail("approval_replayed", "approval already consumed for this exact occurrence/run");
     }
     if (approval.use.kind === "single_use" && state?.consumption_count > 0) {
@@ -2646,16 +2679,12 @@ export function verifyDispatch(bundle, { keyring } = {}) {
     ) {
       fail("approval_usage_exhausted", "recurring approval usage bound is exhausted");
     }
-    const currentConsumption = canonicalize({
-      request_digest: requestDigest,
-      decision_digest: decisionDigest,
-      occurrence_id: request.execution.occurrence_id,
-      run_id: request.execution.run_id,
-      attempt: request.execution.attempt,
-      fence_generation: request.execution.fence_generation,
-    });
-    if (lifecycle.consumed_occurrences.includes(currentConsumption)) {
-      fail("approval_replayed", "approval already consumed for this exact dispatch");
+    if (
+      lifecycle.consumed_occurrences.some((key) =>
+        sameOccurrenceRun(key, request.execution),
+      )
+    ) {
+      fail("approval_replayed", "approval already consumed for this occurrence and run");
     }
   } else {
     if (

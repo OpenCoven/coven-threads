@@ -504,7 +504,13 @@ pub fn apply_lifecycle_event(
     if kind == "consume" {
         let consumption = &event["consumption"];
         let key = canonicalize(consumption)?;
-        if consumed_occurrences.contains(&key) {
+        if consumed_occurrences.iter().any(|recorded| {
+            same_occurrence_run(
+                recorded,
+                &consumption["occurrence_id"],
+                &consumption["run_id"],
+            )
+        }) {
             return fail(
                 ErrorCode::ApprovalReplayed,
                 "approval already consumed for this exact occurrence/run",
@@ -628,4 +634,13 @@ pub fn verify_lifecycle_chain(
         )?);
     }
     Ok(state.expect("the chain is not empty"))
+}
+
+/// Whether a recorded consumption (canonical JSON) names this occurrence and
+/// run. Attempt, fence and request do not make a new one. A recorded key that
+/// does not parse cannot prove a different occurrence, so it counts as the same.
+pub(super) fn same_occurrence_run(recorded: &str, occurrence_id: &Value, run_id: &Value) -> bool {
+    serde_json::from_str::<Value>(recorded).map_or(true, |recorded| {
+        &recorded["occurrence_id"] == occurrence_id && &recorded["run_id"] == run_id
+    })
 }

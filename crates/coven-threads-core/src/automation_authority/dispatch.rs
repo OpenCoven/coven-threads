@@ -788,18 +788,16 @@ pub fn verify_dispatch(
                 "$",
             );
         }
-        let current = canonicalize(&json!({
-            "request_digest": request_digest,
-            "decision_digest": decision_digest,
-            "occurrence_id": execution["occurrence_id"],
-            "run_id": execution["run_id"],
-            "attempt": execution["attempt"],
-            "fence_generation": execution["fence_generation"],
-        }))?;
-        if lifecycle.consumed_occurrences.contains(&current) {
+        if lifecycle.consumed_occurrences.iter().any(|recorded| {
+            super::lifecycle::same_occurrence_run(
+                recorded,
+                &execution["occurrence_id"],
+                &execution["run_id"],
+            )
+        }) {
             return fail(
                 ErrorCode::ApprovalReplayed,
-                "approval already consumed for this exact dispatch",
+                "approval already consumed for this occurrence and run",
                 "$",
             );
         }
