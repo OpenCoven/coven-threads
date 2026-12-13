@@ -25,6 +25,8 @@ Failed jobs and corrupt, missing or contradictory evidence remain unqualified ro
 
 Summary generation verifies each canonical archive's file index and metadata identity. Positive execution/qualification claims are replayed from original digest-checked ZIP bytes, rather than trusted from `record.json` alone. Unknown archive identities, duplicate attempts, duplicate OS rows, contradictory source scope or modified evidence refuse the summary. Incomplete/conflicting `.collect-*` snapshots are counted separately and cannot enter success denominators.
 
+To count the windows and closes inside a retained artifact, use the [daemon evidence replay](daemon-evidence-replay.md).
+
 ## Limits and continuation
 
 The summary reports observed records only. It does not infer missing schedule slots, silently omit an expected OS/day, calculate a qualifying 30-day rate, shorten elapsed time or select a favorable denominator. [#111](https://github.com/OpenCoven/coven-threads/issues/111) owns the declared UTC window, expected opportunities, governing denominator and at-least-99.5-percent first-attempt target. Scope changes retain explicit source/tool/platform tuples rather than transferring acceptance between heads.
