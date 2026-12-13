@@ -190,7 +190,7 @@ The frozen doc is change-controlled. These docs describe it; they do not amend i
 At the reviewed Coven pin, both proposal routes refuse a change to a
 protected surface or Ward control file before any validator call, as Phase 5
 requires. The daemon calls the validator when an authority-review proposal is
-decided, on the targets its Ward still gates (see row P2-009 of the
+approved, on the targets its Ward still gates (see row P2-009 of the
 [2026-12-13 conformance review](reviews/2026-12-13-phase-requirements-conformance.md)).
 That integration does not establish that every proposal, replay, or recovery
 route satisfies Phase 5.
