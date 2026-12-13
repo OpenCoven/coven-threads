@@ -187,8 +187,13 @@ The frozen doc is change-controlled. These docs describe it; they do not amend i
 - **Crate side — landed** (commit `5e68957`): `audit.rs` defines the `ward.audit` record shape and DDL (append-only via triggers, RFC-0001 §5.6 event vocabulary); `staging.rs` defines the pending-proposal record shape. The crate owns the *contracts*; the daemon owns the connection, the writes, and the directory.
 - **Daemon side** `[IN RELEASE TAG]`: the validator call site, staging path, and audit table landed via OpenCoven/coven#382 and are present in the release ancestry above. The Phase 2 epic `threads-986.14`, freeze `threads-986.20`, and merge gate `threads-986.19` are closed. The merge gate was resolved by making this repository public so downstream CI could fetch the pinned dependency. That release integration did not close the later protected-proposal route defect; `threads-dgg` was separately accepted at daemon `226bfcc8`.
 
-The daemon calls the validator on protected edits. That integration does not
-establish that every proposal, replay, or recovery route satisfies Phase 5.
+At the reviewed Coven pin, both proposal routes refuse a change to a
+protected surface or Ward control file before any validator call, as Phase 5
+requires. The daemon calls the validator when an authority-review proposal is
+approved, on the targets its Ward still gates (see row P2-009 of the
+[2026-12-13 conformance review](reviews/2026-12-13-phase-requirements-conformance.md)).
+That integration does not establish that every proposal, replay, or recovery
+route satisfies Phase 5.
 
 ## Phase 3 — Portability format `[ENGINEERING FROZEN; ENVELOPE DECIDED]`
 
