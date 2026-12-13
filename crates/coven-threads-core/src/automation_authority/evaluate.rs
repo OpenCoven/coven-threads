@@ -237,36 +237,44 @@ pub fn evaluate_authorization(
     }
 
     let mut degraded: Vec<&str> = Vec::new();
-    let (outcome, reason) =
-        if has_condition("automation_imported") || has_condition("automation_new") {
+    let new_or_imported = has_condition("automation_imported") || has_condition("automation_new");
+    let (outcome, reason) = if risk <= 1 && !granted.is_empty() && !scopes.is_empty() {
+        // A new or imported automation needs review even when a grant matches.
+        if new_or_imported {
             (
                 "requires_approval",
                 "new_or_imported_automation_review_required",
             )
-        } else if risk <= 1 && !granted.is_empty() && !scopes.is_empty() {
-            ("permit", "bounded_recurring_grant")
-        } else if risk == 2 {
-            ("requires_approval", "risk_r2_per_run_approval")
-        } else if risk == 3 && proposal_safe {
-            degraded = requested.clone();
-            ("degrade_to_proposal", "risk_r3_proposal_only")
-        } else if risk == 3 {
-            ("requires_approval", "risk_r3_per_run_approval")
-        } else if risk == 4 && owner_approval {
-            ("requires_approval", "risk_r4_protected_owner_per_run")
-        } else if risk == 4 {
-            ("reject", "risk_r4_protected_owner_missing")
         } else {
-            degraded = requested.clone();
-            (
-                if proposal_safe {
-                    "degrade_to_proposal"
-                } else {
-                    "reject"
-                },
-                "no_matching_authority",
-            )
-        };
+            ("permit", "bounded_recurring_grant")
+        }
+    } else if new_or_imported && risk <= 2 {
+        (
+            "requires_approval",
+            "new_or_imported_automation_review_required",
+        )
+    } else if risk == 2 {
+        ("requires_approval", "risk_r2_per_run_approval")
+    } else if risk == 3 && proposal_safe {
+        degraded = requested.clone();
+        ("degrade_to_proposal", "risk_r3_proposal_only")
+    } else if risk == 3 {
+        ("requires_approval", "risk_r3_per_run_approval")
+    } else if risk == 4 && owner_approval {
+        ("requires_approval", "risk_r4_protected_owner_per_run")
+    } else if risk == 4 {
+        ("reject", "risk_r4_protected_owner_missing")
+    } else {
+        degraded = requested.clone();
+        (
+            if proposal_safe {
+                "degrade_to_proposal"
+            } else {
+                "reject"
+            },
+            "no_matching_authority",
+        )
+    };
 
     // Default JavaScript sorts compare UTF-16 code units; the closed
     // capability vocabulary is ASCII, where that is byte order, and

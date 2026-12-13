@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
@@ -532,4 +533,117 @@ test("dispatch revalidation detects stale fence, policy, definition, runtime, an
       ),
     (error) => error instanceof AuthorityError && error.code === "dispatch_stale_fence",
   );
+});
+
+// Review 2026-12-13 (AA-047): "an exact non-local DNS host".
+test("network scopes refuse IP literals and loopback or link-local names", () => {
+  const networkRequest = (host) =>
+    request({
+      action: { type: "network.fetch", digest: "sha256:" + "33".repeat(32), risk_class: "R3", proposal_safe: true },
+      requested_capabilities: ["network.fetch"],
+      scopes: [{ kind: "network", scheme: "https", host, port: 443, path_prefix: "/v1/releases", methods: ["GET"] }],
+      context: {
+        project_id: "project:coven",
+        workspace_id: "workspace:main",
+        runtime: { id: "runtime:node", descriptor_digest: "sha256:" + "44".repeat(32), capabilities: ["network.fetch"] },
+      },
+    });
+  for (const host of ["api.example.com", "xn--bcher-kva.example"]) {
+    assert.doesNotThrow(() => validateAuthorizationRequest(networkRequest(host), { keyring }), host);
+  }
+  for (const host of [
+    "localhost", "0.0.0.0", "127.0.0.1", "10.0.0.1", "192.168.1.1", "169.254.169.254",
+    "2130706433", "0x7f000001", "x.localhost", "printer.local", "intranet", ".example.com", "example.com.", "a..example.com", "-a.example.com",
+  ]) {
+    assert.throws(
+      () => validateAuthorizationRequest(networkRequest(host), { keyring }),
+      (error) => error instanceof AuthorityError && error.code === "scope_too_broad",
+      host,
+    );
+  }
+});
+
+// Review 2026-12-13 (AA-055): R4 "otherwise rejects", new or imported or not;
+// a new or imported automation still needs review where a grant would permit.
+test("new or imported automations need review without escaping the risk rules", () => {
+  const imported = (risk, proposalSafe) =>
+    request({
+      action: { type: "artifact.create", digest: "sha256:" + "33".repeat(32), risk_class: risk, proposal_safe: proposalSafe },
+      conditions: risk === "R2" ? ["automation_imported", "deterministic_validation", "rollback_plan"] : ["automation_imported"],
+    });
+  const outcome = (risk, proposalSafe, overrides = {}) => {
+    const decision = evaluateAuthorization(imported(risk, proposalSafe), policy(overrides), { keyring });
+    return [decision.outcome, decision.reason_codes[0]];
+  };
+  assert.deepEqual(outcome("R1", true), ["requires_approval", "new_or_imported_automation_review_required"]);
+  assert.deepEqual(outcome("R1", true, { recurring_grants: [] }), ["requires_approval", "new_or_imported_automation_review_required"]);
+  assert.deepEqual(outcome("R2", false), ["requires_approval", "new_or_imported_automation_review_required"]);
+  assert.deepEqual(outcome("R3", true), ["degrade_to_proposal", "risk_r3_proposal_only"]);
+  assert.deepEqual(outcome("R3", false), ["requires_approval", "risk_r3_per_run_approval"]);
+  assert.deepEqual(outcome("R4", false), ["reject", "risk_r4_protected_owner_missing"]);
+  assert.deepEqual(outcome("R4", false, { protected_owner_approval: true }), ["requires_approval", "risk_r4_protected_owner_per_run"]);
+});
+
+// Review 2026-12-13 (AA-076): "The same occurrence/run consumption cannot be
+// appended twice", whatever its attempt, fence or request.
+test("a recurring approval is consumed at most once per occurrence and run", () => {
+  const vector = strictParseJson(
+    readFileSync(new URL("../vectors/10-recurring-approval-refuses-same-occurrence-replay.json", import.meta.url), "utf8"),
+  );
+  const { integrity: _approvalIntegrity, ...approvalBody } = vector.approval;
+  const approval = signed(approvalBody, "opencoven:automation-approval:v1");
+  const approvalDigest = "sha256:" + canonicalDigest(approval, "opencoven:automation-approval:v1");
+  let state = null;
+  const apply = (fields) => {
+    const sequence = (state?.sequence ?? 0) + 1;
+    const event = signed(
+      {
+        schema_version: "opencoven.automation-approval-event/v1",
+        event_id: `approval-event:${sequence}`,
+        approval_id: approval.approval_id,
+        request_digest: approval.request_digest,
+        decision_digest: approval.decision_digest,
+        approval_digest: sequence === 1 ? null : approvalDigest,
+        sequence,
+        previous_event_digest: state?.last_event_digest ?? null,
+        occurred_at: `2026-09-03T13:0${sequence}:00Z`,
+        actor: "threads_authority",
+        execution_phase: "not_applicable",
+        dispatch_disposition: "not_applicable",
+        consumption: null,
+        occurrence_disposition: null,
+        ...fields,
+      },
+      "opencoven:automation-approval-event:v1",
+      true,
+    );
+    return applyLifecycleEvent(state, event, { approval, keyring });
+  };
+  state = apply({ from_state: "required", to_state: "requested", event: "request" });
+  state = apply({ from_state: "requested", to_state: "approved", event: "approve" });
+  const consume = (consumption) => ({
+    from_state: "approved",
+    to_state: "approved",
+    event: "consume",
+    execution_phase: "dispatching",
+    dispatch_disposition: "launch_authorized",
+    consumption: {
+      request_digest: approval.request_digest,
+      decision_digest: approval.decision_digest,
+      occurrence_id: "occ:daily:0001",
+      run_id: "run:daily:0001",
+      attempt: 1,
+      fence_generation: 4,
+      ...consumption,
+    },
+  });
+  state = apply(consume({}));
+  for (const retry of [{ attempt: 2 }, { fence_generation: 5 }, { request_digest: "sha256:" + "99".repeat(32) }]) {
+    assert.throws(
+      () => apply(consume(retry)),
+      (error) => error instanceof AuthorityError && error.code === "approval_replayed",
+      JSON.stringify(retry),
+    );
+  }
+  assert.equal(apply(consume({ occurrence_id: "occ:daily:0002", run_id: "run:daily:0002" })).consumption_count, 2);
 });
