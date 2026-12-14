@@ -88,6 +88,7 @@ or to a vector updates the port in the same pull request.
 | `crates/coven-threads-core/tests/phase5_retired_ward_corpus.rs` | The public synthetic retired-Ward corpus generator. |
 | `crates/coven-threads-core/tests/support/phase5_retired_ward_corpus.rs` | Shared corpus support for the test above and its generator. |
 | `crates/coven-threads-core/tests/automation_authority_vectors.rs` | All 133 profile vectors against the Rust port. |
+| `crates/coven-threads-core/tests/automation_authority_signer_checks.rs` | Request signer role and canonical signature encoding refusals, each failing if its check is removed. |
 | `crates/coven-threads-core/tests/promotion_seam_conformance.rs` | [The promotion seam contract](../seam-promotion-write-contract.md) §§2–5 mapped to public contracts. |
 | `crates/coven-threads-core/tests/output_format_region.rs` | Closed output-format regions never confer authority over other content. |
 | `crates/coven-threads-core/tests/owner_attested_close.rs` | The owner-attested `recovery_unresolved` close and the `current_v030` schema: rules R1–R6 and H1–H8 of the [design record](../reviews/2026-12-06-owner-attested-close.md), migration, re-run and refusing rollback. |
@@ -144,6 +145,7 @@ explained in [automation-authority-profile.md](../automation-authority-profile.m
 | `scripts/run-daemon-canary.mjs` | Proves the local Cargo override is active, then runs Coven's Threads E2E targets against this checkout. | CI `daemon-compatibility.yml`, `daemon-observation.yml` |
 | `scripts/run-daemon-reliability.mjs` | The native three-OS reliability matrix runner. | CI `daemon-reliability.yml` |
 | `scripts/retain-daemon-evidence.mjs` | Archives exact native attempts (#110). | maintainer; see [daemon evidence retention](../testing/daemon-evidence-retention.md) |
+| `scripts/replay-daemon-evidence.mjs` | Counts opened windows and their closes in retained journeys, offline. | anyone; see [daemon evidence replay](../testing/daemon-evidence-replay.md) |
 | `scripts/qualify-daemon-window.mjs` | Qualifies the #111 window from retained evidence. | the designated collector; see [the 30-day ledger](../testing/native-daemon-window.md) |
 | `scripts/retain-nextest-evidence.mjs` | Retains core Nextest telemetry (#110). | maintainer; see [Nextest retention](../testing/nextest-evidence-retention.md) |
 | `scripts/nextest_census.py` | Discovers and verifies retained CI runs for the Nextest retention census. | maintainer; see [Nextest retention](../testing/nextest-evidence-retention.md) |
