@@ -17,6 +17,27 @@ test("dispatch exposes authenticated lifecycle-chain and consumption-snapshot va
   assert.equal(typeof profile.validateConsumptionSnapshot, "function");
 });
 
+test("dispatch rejects action drift and a revoked head despite valid signed approval", () => {
+  const { events, ...approved } = read("vectors/03-human-per-run-principal-dispatch.json");
+  const bundle = { ...approved, lifecycle_events: events };
+  assert.equal(profile.verifyDispatch(bundle, { keyring }).ok, true);
+
+  // The definition stays current but cannot stand in for the approved action.
+  const snapshot = { ...bundle.snapshot, action_digest: bundle.snapshot.definition_digest };
+  assert.throws(
+    () => profile.verifyDispatch({ ...bundle, snapshot }, { keyring }),
+    (error) => error instanceof profile.AuthorityError && error.code === "dispatch_action_changed",
+  );
+
+  // Replay the original approved chain against the signed head after revocation.
+  const revoked = read("vectors/11-revoked-approval-cannot-dispatch.json");
+  assert.deepEqual(revoked.events.slice(0, -1), events);
+  assert.throws(
+    () => profile.verifyDispatch({ ...bundle, consumption_snapshot: revoked.consumption_snapshot }, { keyring }),
+    (error) => error instanceof profile.AuthorityError && error.code === "approval_lifecycle_head_mismatch",
+  );
+});
+
 test("dispatch rejects a caller-authored lifecycle summary field", () => {
   const vector = read("vectors/03-human-per-run-principal-dispatch.json");
   assert.throws(
