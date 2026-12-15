@@ -47,6 +47,12 @@ A journey's rows come from `state/ward-audit.jsonl`. If that file is absent or e
 - A window with no terminal can be the expected result of a journey that damages its own history. Read the journey before calling it a defect.
 - The result qualifies nothing. It doesn't qualify a reliability window, a requalification or a Phase 5 criterion.
 
+## Comparing recovery runs
+
+Compare each scenario by submission and opening order, replay binding, intents, target changes and typed reason. Proposal IDs identify histories within one run. Generated IDs change between runs. Reconcile the source inventory with manifests and JUnit before comparing counts. Keep two openings on a single proposal distinct from two proposals with one opening each.
+
+Check `open_window_without_rows` separately from `zero_terminal`. The former signals missing evidence. The latter requires a disposition for each observed history. In the [owner restoration assessment](../reviews/2026-12-15-owner-restoration.md), three release refusals and one lost reply gained retained rows. None gained a terminal. Earlier archives still have their original gaps.
+
 ## A known result
 
 The three artifacts of nightly run [49039870196](https://github.com/OpenCoven/coven-threads/actions/runs/49039870196) (Threads `38e74427c7497ed1024af9bb2721ddc104ff201e`, Coven `f2cba7883c60269a986da37e01cbe8a2b6dda577`) replay as follows. Use it to check the tool after a change.

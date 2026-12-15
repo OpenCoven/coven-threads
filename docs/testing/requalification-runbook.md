@@ -10,7 +10,7 @@ The real requalification starts only when all four hold. Read each from GitHub a
 
 | Condition | Command |
 | --- | --- |
-| (a) Coven issues 1899, 1900 and 1901 delivered on Coven main | `gh issue view 1899 -R OpenCoven/coven`, then 1900 and 1901, and the pull requests they name |
+| (a) Coven issues 1899, 1900 and 1901 delivered on Coven main | Read `gh api repos/OpenCoven/coven/issues/1899`, repeat for 1900, 1901 and 2003, then verify merge ancestry for #1988, #2044, the Windows fix and the integrated Host revision |
 | (b) Coven pins a reviewed Threads revision that contains [#144](https://github.com/OpenCoven/coven-threads/issues/144) | `gh api repos/OpenCoven/coven/contents/crates/coven-cli/Cargo.toml --jq .content \| base64 -d \| grep coven-threads` |
 | (c) The [#110](https://github.com/OpenCoven/coven-threads/issues/110) and [#111](https://github.com/OpenCoven/coven-threads/issues/111) windows ended, or Val recorded an exception | read the latest comments on both issues |
 | (d) Val chose the Coven head | a comment from Val on #91 naming a full Coven commit |
@@ -51,7 +51,7 @@ node scripts/replay-daemon-evidence.mjs --archive <artifact.zip> <sha256>
 node scripts/replay-daemon-evidence.mjs <journeys-folder> --json > replay-<platform>.json
 ```
 
-The tool refuses evidence it cannot read unambiguously, and says so. Read its summary against the expected counts in [its known result](daemon-evidence-replay.md#a-known-result). For every journey in `zero_terminal`, find its test and decide whether it ends on purpose with the window open (a refusal journey, or one that stops before the deadline) or is a missing close. For every entry in `multi_terminal`, `close_contract_failures`, `hash_binding_failures`, `applied_without_intent`, `terminal_before_opening` and `unattributed_rows`, stop and report it as an integrity finding. Never add a close to improve a count.
+The tool refuses evidence it cannot read unambiguously, and says so. Use the [known result](daemon-evidence-replay.md#a-known-result) and [later recovery assessment](../reviews/2026-12-15-owner-restoration.md) as historical comparisons. Derive expected coverage from the selected source and platform. Investigate every `open_window_without_rows` and `multi_opening` entry against the raw rows, census and fixture endpoint. For every journey in `zero_terminal`, find its test and decide whether it ends on purpose with the window open (a refusal journey, or one that stops before the deadline) or is a missing close. For every entry in `multi_terminal`, `close_contract_failures`, `hash_binding_failures`, `applied_without_intent`, `terminal_before_opening` and `unattributed_rows`, stop and report it as an integrity finding. Never add a close to improve a count.
 
 ## 5. Rebuild each criterion
 

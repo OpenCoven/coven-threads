@@ -174,6 +174,8 @@ Use a separate real delayed-apply window for each terminal family. Exercise the 
 - revalidation failed;
 - superseded.
 
+For a daemon with [owner restoration](../reviews/2026-12-15-owner-restoration.md), retain the original opening, deadline, damaged artifacts and target digests. Check the authenticated receipt against the read-only census. Interrupt publication on either side of the durable commit, restart and retry. Require a single receipt, no new opening and no protected write. Exercise a timely veto and a distinct post-deadline replacement with its own full window. Include a damaged proposal alongside unrelated eligible work. Retain final SQLite rows even when the expected outcome is refusal.
+
 For the sixth reason, exercise the [owner-only route](../architecture.md#the-audit-lifecycle) on an eligible interrupted apply. Retain the held snapshot with no terminal, the authenticated owner request and the closed snapshot with one `proposal_outcome_unresolved` event and reason `recovery_unresolved`. Verify that recovery alone cannot issue the event, an unauthorized or repeated request cannot append another row, and closing leaves the target and apply intent untouched. Include the upgrade from a v0.2.0 store. Preserve contradictory histories as integrity incidents.
 
 Required assertions:
