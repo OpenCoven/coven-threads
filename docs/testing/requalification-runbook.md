@@ -10,7 +10,7 @@ The real requalification starts only when all four hold. Read each from GitHub a
 
 | Condition | Command |
 | --- | --- |
-| (a) Coven issues 1899, 1900 and 1901 delivered on Coven main | `gh issue view 1899 -R OpenCoven/coven`, then 1900 and 1901, and the pull requests they name |
+| (a) Coven issues 1899, 1900 and 1901 delivered on Coven main | Run `gh api repos/OpenCoven/coven/issues/1901` and repeat for 1899 and 1900. Check linked merge commits and the actual Host dependency in the selected tree. |
 | (b) Coven pins a reviewed Threads revision that contains [#144](https://github.com/OpenCoven/coven-threads/issues/144) | `gh api repos/OpenCoven/coven/contents/crates/coven-cli/Cargo.toml --jq .content \| base64 -d \| grep coven-threads` |
 | (c) The [#110](https://github.com/OpenCoven/coven-threads/issues/110) and [#111](https://github.com/OpenCoven/coven-threads/issues/111) windows ended, or Val recorded an exception | read the latest comments on both issues |
 | (d) Val chose the Coven head | a comment from Val on #91 naming a full Coven commit |
@@ -59,7 +59,7 @@ The tool refuses evidence it cannot read unambiguously, and says so. Read its su
 | --- | --- |
 | 1. RFC round-trip | `cargo test --locked -p coven-threads-core --test rfc0001_s5_conformance --test owner_attested_close`; trace the eight decisions in [the approval semantics](../../specs/PHASE-5-APPROVAL-SEMANTICS.md) |
 | 2. Final Gate 4 | the final-commit journeys for every reachable approval path, matching and stale; the replay's `applied_without_intent` must be empty |
-| 3. Descriptor and writer authority | repeat the writer census from the post-landing addendum; Castle and Windows folder identity results |
+| 3. Descriptor and writer authority | Repeat the [Castle writer rehearsal](#castle-writer-rehearsal) and inspect every changed writer against the common producer. |
 | 4. Exactly one terminal | the replay's `terminals_per_window`, with each zero-terminal journey classified |
 | 5. Replay hash | the replay's `hash_binding_failures` and close-contract checks, plus the divergent-evidence journeys |
 | 6. Minimum visibility | Cave's "Threads live acceptance" workflow on all three browsers at the Cave commit from step 2, with visibility and veto receipts |
@@ -69,3 +69,19 @@ The tool refuses evidence it cannot read unambiguously, and says so. Read its su
 ## 6. Record
 
 Write a dated record under `docs/reviews/` with the tuple, every run with its link and attempt, the replay summaries and their SHA-256, the per-criterion table, the gaps with owner and next command, and the limits. Have it reviewed independently before merge. Dated records are not edited after merge; corrections go in a later addendum.
+
+## Castle writer rehearsal
+
+A rehearsal may run before the common revision is chosen. Record it separately from the qualifying run. Set `COVEN_REPO` to a local Coven clone and `COVEN_SHA` to a full commit. Run the [census](../../scripts/castle-census.py) from Threads and repeat for the baseline, candidate and delivered source.
+
+```sh
+python3 -I scripts/castle-census.py "$COVEN_REPO" "$COVEN_SHA" > census.json
+jq '.summary, (.dispatch[] | select(.header | contains("/host/")))' census.json
+```
+
+Compare headers and bodies with the [prior method](../reviews/2026-12-12-post-landing-tuple-addendum.md). Inspect changed blobs, indirect calls, unclassified files, tests and worker callbacks. The script records lexical matches including comments and tests. Review absence of a match manually. Check the [inventory](../reviews/2026-12-16-castle-writers.json) against the actual daemon and Host trees.
+
+1. In an isolated checkout run `cargo metadata --locked --format-version 1` and `cargo tree --locked -p coven-cli -i coven-host`. Verify the resolved source and lock digest. Record any temporary path patch. For delivered proof start over from the committed pin without a patch.
+2. Run `cargo test --locked -p coven-cli --bin coven host_sync::` and `cargo build --locked -p coven-cli --bin coven`. Use a separate legacy binary known to publish the entries. From the Host candidate run `python3 -B tests/test_protected_names.py "$CANDIDATE_CLI" "$LEGACY_CLI"` with absolute executable paths. Preserve JSON results and exit status. Use temporary profiles and synthetic data.
+3. Exercise both initialization routes, owner-only access, later roster changes, scheduled watch and conflict resolution. On Windows first prove that each junction, UNC share, mapped drive and dual mount reaches the intended directory. Record Rust canonicalization, volume and file ID equality and unreadable identity refusal. Reproduce surviving aliases on unpatched and patched binaries. Keep skips and unavailable shares visible.
+4. Retain target and sibling hashes, peer revisions, pending state and the exact typed refusals. Repeat valid sync after recovery and rerun Linux, macOS and Windows checks at the delivered revision. Track the stable compatibility pin separately from the scheduled canary and candidate builds.
