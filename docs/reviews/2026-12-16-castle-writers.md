@@ -21,7 +21,9 @@ A synthetic legacy peer on macOS published `files/deep/soul.md` with two ordinar
 
 The intermediate build on Coven `7c3bfaa7fb558247e456fef3be589a9f8af44fdc` with a working-tree Host correction refused all twelve combinations of three names, presence or absence, and live or deleted peer entries on macOS and Linux. Each result kept the target tree unchanged. The local outgoing check covered 45 protected files across 15 depths. On macOS a watch refused queued content after a workspace was added and resumed after its removal. Local, remote and merged resolution of an ordinary conflict preserved the protected neighbor. These observations apply to the intermediate build only.
 
-Direct resolution still returned generic `host_sync_failed` on that build. The dependent candidate preserves Host’s typed error. Its macOS and Linux CLIs each returned the protected code in all nine combinations of the three names and three resolution choices. Default and named initialization, roots, aliases, rebind, later overlap and invalid roster checks passed in 26 macOS and 24 Linux cases. The two additional macOS cases exercised case aliases. Preserve a separate result for the full candidate suite on each platform.
+Direct resolution still returned generic `host_sync_failed` on that build. The dependent candidate preserves Host’s typed error. Its macOS and Linux CLIs each returned the protected code in all nine combinations of the three names and three resolution choices. Default and named initialization, roots, aliases, rebind, later overlap and invalid roster checks passed in 26 macOS and 24 Linux cases. The two additional macOS cases exercised case aliases. On both systems the integrated suite passed all twelve incoming cases, the 45-file outgoing check, renames across the filter, three conflict choices, scheduled refusal and resumed sync. Restoring the same synthetic peer from a stopped, valid snapshot allowed a queued ordinary update after a mixed inventory had been refused. The first additional macOS recovery run timed out on daemon startup. The retry passed. These were source-built binaries.
+
+The first focused Rust test for resolution missed named Castle initialization and received HTTP 404. Test-only follow-up `3791b8f2fda20f69dd9cd58d36fa3c8d1c4ee2fe` initializes both routes before asserting HTTP 409. Linux passed all eleven focused tests after this correction. The [Host candidate workflow](https://github.com/OpenCoven/coven-host/actions/runs/49954374463) passed 37 Rust tests on Linux and 39 each on macOS and Windows. Hosted Host results do not qualify Windows daemon behavior.
 
 ## Dispatch and file classification
 
@@ -32,6 +34,8 @@ Run the [census script](../../scripts/castle-census.py) at each full commit usin
 | `225d1260` | 89 + 1 | 391 | 34 | 14 / 33 |
 | `37ba1e7e` | 92 + 1 | 455 | 36 | 14 / 35 |
 | `df964fd1` and `8c3a9bda` | 92 + 1 | 455 | 37 | 14 / 35 |
+
+Coven main advanced during the rehearsal to `904ab0eac782839041b8399033ad2893e16d6f09` in [#2143](https://github.com/OpenCoven/coven/pull/2143). This adds scoped-read conformance coverage. The CLI source count rose to 458, while the 92 dispatch headers plus fallback, 36 authority matches, 14 API and 35 whole-source audit insert lines stayed constant. The Castle routing, implementation and pins did not change.
 
 From the earlier census, 79 common arms including the fallback stayed unchanged and 11 changed. The additions read AFS receipts, restore quarantined proposals and launch dispatched sessions. The restore path is a separate criterion 4 concern. Changed read paths cover health, proposal detail, capability detail, two call reports and session attribution. The other changes affect restricted session handling, action dispatch, adopted launch and input, and external session registration. Review these implementations at the selected producer even though none adds a Castle route.
 
