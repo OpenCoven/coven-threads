@@ -13,6 +13,10 @@ every path listed here exists.
 Section references written as a bare `§` point into
 [`specs/PHASE-0-DESIGN.md`](../../specs/PHASE-0-DESIGN.md).
 
+## Castle writer coverage
+
+Use the [writer inventory](../reviews/2026-12-16-castle-writers.json) and [rehearsal](../testing/requalification-runbook.md#castle-writer-rehearsal) to trace Coven’s `api.rs` and `host_sync.rs` through Host’s `peer.rs`, `client/reconcile.rs` and `folder.rs`. Run the [census](../../scripts/castle-census.py) against a committed Coven revision. Keep daemon ownership checks and content exclusions in their owning repositories.
+
 ## Repository layout
 
 | Path | What it is | Who may change it |
@@ -134,6 +138,7 @@ explained in [automation-authority-profile.md](../automation-authority-profile.m
 |---|---|---|
 | `scripts/agent-bootstrap.sh` | Checks prerequisites and fetches the only allowed downloads (pinned gitleaks, website dependencies). | you, once per clone |
 | `scripts/agent-check.sh` | The fast and full gates. | you; CI `quality_checks` |
+| `scripts/castle-census.py` | Records dispatch headers, tracked source blobs, writer leads and audit insert lines at a full Coven commit. | [Castle writer rehearsal](../testing/requalification-runbook.md#castle-writer-rehearsal) |
 | `scripts/check-ci-pins.mjs` | Every external action pinned by SHA; the Rust and Node versions match the repository pins. | the gates |
 | `scripts/privacy-guard.mjs` | Blocks home paths, session keys, phone numbers and similar in the git index. | the gates; CI `privacy` (required) |
 | `scripts/secret-guard.mjs` | Runs the pinned gitleaks over the index and history. | the gates when gitleaks is present; CI `secrets` (required) |
