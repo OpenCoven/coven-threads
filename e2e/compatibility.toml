@@ -2,15 +2,16 @@ schema_version = "opencoven.threads-compatibility/v1alpha1"
 
 [downstream.coven]
 repository = "OpenCoven/coven"
-# Protected-main commit C of the #144 decision (sequence A, step A2):
-# OpenCoven/coven#1951, the coven-threads 0.3.0 consumer, merged through
-# the merge queue on 2026-12-10 at head 61471a00. Its
-# crates/coven-cli/Cargo.toml pins this pull request's head 9484d5b6.
-# Replaces a88b603d (core 7b5a9e68).
-ref = "f2cba7883c60269a986da37e01cbe8a2b6dda577"
+# Protected-main Coven of 2026-12-18 (OpenCoven/coven#2269). It contains
+# deadline settlement of quarantined and untrusted windows
+# (OpenCoven/coven#1988, #1899 option A) and owner restore
+# (OpenCoven/coven#2044, #1900), and its crates/coven-cli/Cargo.toml pins
+# the released Threads v0.3.0 commit 5a4f2321 (OpenCoven/coven#2026).
+# Replaces f2cba788 (core 9484d5b6), which replaced a88b603d (core 7b5a9e68).
+ref = "36ca01e9d428585f371782d4c00d48aebb5c6624"
 package = "coven-cli"
 threads_dependency_manifest = "crates/coven-cli/Cargo.toml"
-current_threads_rev = "9484d5b65e1fbac695c293858e10635521fe819f"
+current_threads_rev = "5a4f2321419b079ce97f822b7ed3bf97d7b25017"
 required_test_target = "threads_e2e"
 required_test_targets = [
   "threads_e2e",
