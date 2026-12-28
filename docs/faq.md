@@ -99,9 +99,9 @@ Making every region a thread on day one would proliferate threads detached from 
 
 ## Where does the Phase-5 scheduler live?
 
-In the daemon — coven PR https://github.com/OpenCoven/coven/pull/430 — not in this crate.
+The [Coven scheduler](https://github.com/OpenCoven/coven/blob/f2cba7883c60269a986da37e01cbe8a2b6dda577/crates/coven-cli/src/proposal_scheduler.rs) runs inside the daemon.
 
-`coven-threads-core` v0.2.0 ships the types and the contract: `ApprovalPath` with its wire-label round-trip, `VetoWindow`, `ProposalClassification` with `evidence_replay_hash`, `WindowCloseReason`, the surface-region predicates and registry, the identity-invariant compiler, and the canonical evidence-hash function. What it deliberately does not ship is anything with a clock or a side effect: proposal classification at intake, the delayed-apply scheduler, deadline revalidation, and audit appends into `coven.sqlite3` are daemon-owned (spec §7, `threads-uqx.6`). This is the same division of labor as Phase 2: the crate is a pure computation, the daemon is the trust boundary that hosts it — everything that touches time, disk, or `ward.audit` lives behind the daemon boundary, where an untrusted client can't reach it.
+Threads defines the typed approval paths and their wire labels, veto windows, proposal classifications, evidence hashes, close reasons, surface regions and identity predicates. Version 0.3.0 adds the [owner-attested close](architecture.md#the-audit-lifecycle) for a held window whose outcome is unknown. Coven authenticates the owner, classifies incoming proposals, runs the scheduler, revalidates before apply and persists audit records in `coven.sqlite3`. Cave displays the result and forwards decisions.
 
 Phase 5 remains **active, not frozen**. The upstream RFC dependencies have
 landed. Closure still requires historical audit disposition, broader

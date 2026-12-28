@@ -5,10 +5,10 @@ import { join } from "node:path";
 const refuse=message=>{throw new Error(`terminal capture refused: ${message}`);};
 const regular=path=>{if(!lstatSync(path).isFile()) refuse("non-regular evidence");return readFileSync(path);};
 const hash=bytes=>createHash("sha256").update(bytes).digest("hex");
-const terminals=new Set(["proposal_approved","proposal_vetoed","proposal_rejected","proposal_outcome_unresolved"]);
+export const terminals=new Set(["proposal_approved","proposal_vetoed","proposal_rejected","proposal_outcome_unresolved"]);
 // Read-only evidence checks mirror approval.rs's typed detail and
 // audit.rs::validate_window_close_detail; they grant no runtime authority.
-const closeRules=new Map([
+export const closeRules=new Map([
   ["applied",["proposal_approved",true]],
   ["vetoed",["proposal_vetoed",null]],
   ["evidence_diverged",["proposal_rejected",false]],

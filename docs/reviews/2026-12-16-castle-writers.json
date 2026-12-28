@@ -1,0 +1,205 @@
+{
+  "coven": "8c3a9bdaf3c6852825d76a2d1a2708fd024086bb",
+  "host": "0e84c6e5b21954ae019b345da108bdbe020874a9",
+  "qualification": "local overlay",
+  "paths": [
+    {
+      "owner": "Coven",
+      "operation": "CLI and peer commands",
+      "source": [
+        "crates/coven-cli/src/main.rs:2589",
+        "crates/coven-cli/src/host_cli.rs:158"
+      ],
+      "enforcement": "Route owner operations to IPC and explicit peer commands to Host",
+      "regression": "peer_refuses_identity_and_ward_files_and_stores_nothing",
+      "remaining": "Repeat direct peer commands with the delivered binary"
+    },
+    {
+      "owner": "Coven",
+      "operation": "owner IPC and capability",
+      "source": [
+        "crates/coven-cli/src/api.rs:1159",
+        "crates/coven-cli/src/api_health.rs:188",
+        "crates/coven-cli/src/daemon.rs:697"
+      ],
+      "enforcement": "Reject other transports before opening worker state",
+      "regression": "tcp_refuses_the_whole_host_route_family_before_opening_state",
+      "remaining": "Repeat at the common producer"
+    },
+    {
+      "owner": "Coven",
+      "operation": "default and named init or rebind",
+      "source": [
+        "crates/coven-cli/src/host_sync.rs:665",
+        "crates/coven-cli/src/host_sync.rs:186"
+      ],
+      "enforcement": "Resolve physical paths and compare home and all configured workspaces before initialization",
+      "regression": "init_refuses_a_root_that_equals_contains_or_lies_inside_a_familiar_workspace",
+      "remaining": "Windows roots and aliases"
+    },
+    {
+      "owner": "Coven",
+      "operation": "ancestor and alias comparison",
+      "source": [
+        "crates/coven-cli/src/host_sync.rs:126",
+        "crates/coven-cli/src/ward.rs:4525"
+      ],
+      "enforcement": "Read existing directory identities and refuse unverifiable identity",
+      "regression": "unreadable_folder_identity_refuses_even_for_an_existing_ancestor",
+      "remaining": "Windows identity failures and equivalent alias proof"
+    },
+    {
+      "owner": "Coven",
+      "operation": "manual sync, resolve, scheduled watch",
+      "source": [
+        "crates/coven-cli/src/host_sync.rs:505",
+        "crates/coven-cli/src/host_sync.rs:553",
+        "crates/coven-cli/src/host_sync.rs:317"
+      ],
+      "enforcement": "Refresh roster when executing every task including tasks queued before a workspace change",
+      "regression": "late_workspace",
+      "remaining": "Repeat timed watch with Windows peer"
+    },
+    {
+      "owner": "Coven",
+      "operation": "resolve admission and failure translation",
+      "source": [
+        "crates/coven-cli/src/host_sync.rs:34",
+        "crates/coven-cli/src/host_sync.rs:665"
+      ],
+      "enforcement": "Validate before scheduling and preserve the Host refusal through IPC",
+      "regression": "protected_resolution_refuses_before_scheduling",
+      "remaining": "Needs approved Host pin"
+    },
+    {
+      "owner": "Host",
+      "operation": "profile creation and connection",
+      "source": [
+        "src/client.rs:213",
+        "src/client.rs:243",
+        "src/folder.rs:195"
+      ],
+      "enforcement": "Create Castle structure in an approved root and bind connection state separately",
+      "regression": "castle_ownership_survives_daemon_restart",
+      "remaining": "Repeat profile recovery on delivered source"
+    },
+    {
+      "owner": "Host",
+      "operation": "explicit put, get and demo result",
+      "source": [
+        "src/lib.rs:179",
+        "src/peer.rs:164"
+      ],
+      "enforcement": "Validate path before peer lookup and request",
+      "regression": "protected_components_are_typed_at_every_supported_depth",
+      "remaining": "Repeat with delivered CLI"
+    },
+    {
+      "owner": "Host",
+      "operation": "peer ingress and storage",
+      "source": [
+        "src/peer/server.rs:365",
+        "src/peer/server.rs:398"
+      ],
+      "enforcement": "Reject excluded path before storage, including deletes",
+      "regression": "peer_refuses_identity_and_ward_files_and_stores_nothing",
+      "remaining": "Repeat server test on final pin"
+    },
+    {
+      "owner": "Host",
+      "operation": "live inventory and tombstones",
+      "source": [
+        "src/peer.rs:195",
+        "src/peer.rs:215",
+        "src/peer.rs:235",
+        "src/client.rs:276"
+      ],
+      "enforcement": "Validate inventory before pinning and before sibling reconciliation",
+      "regression": "incoming",
+      "remaining": "Legacy sender required for Windows run"
+    },
+    {
+      "owner": "Host",
+      "operation": "local discovery and reads",
+      "source": [
+        "src/folder.rs:215",
+        "src/folder.rs:278",
+        "src/lib.rs:45"
+      ],
+      "enforcement": "Skip excluded components and validate reads under files and results",
+      "regression": "identity_and_ward_files_are_skipped_by_scan_and_refused_by_writes",
+      "remaining": "Repeat on the Windows volume"
+    },
+    {
+      "owner": "Host",
+      "operation": "publish and replay pending upload or deletion",
+      "source": [
+        "src/client/reconcile.rs:10",
+        "src/client/reconcile.rs:51",
+        "src/peer.rs:164",
+        "src/peer.rs:277"
+      ],
+      "enforcement": "Recheck request paths and validate inventory before replay",
+      "regression": "test_multi_client.py",
+      "remaining": "Replay lost acknowledgements with delivered pin"
+    },
+    {
+      "owner": "Host",
+      "operation": "download, stage and replace",
+      "source": [
+        "src/client/reconcile.rs:107",
+        "src/peer.rs:247",
+        "src/folder.rs:314"
+      ],
+      "enforcement": "Validate peer path and check expected bytes before replacement",
+      "regression": "incoming",
+      "remaining": "Repeat on Windows"
+    },
+    {
+      "owner": "Host",
+      "operation": "rename and deletion",
+      "source": [
+        "src/folder.rs:355",
+        "src/folder/previous.rs:99",
+        "src/folder/previous.rs:138"
+      ],
+      "enforcement": "Reconcile old and new names separately and retain only validated deletion targets",
+      "regression": "outgoing",
+      "remaining": "Repeat rename across policy boundary on Windows"
+    },
+    {
+      "owner": "Host",
+      "operation": "conflict, archive and local, remote or merged choice",
+      "source": [
+        "src/client.rs:292",
+        "src/client.rs:378"
+      ],
+      "enforcement": "Validate destination before reading conflict or applying selected bytes",
+      "regression": "conflicts",
+      "remaining": "Repeat all choices after delivery"
+    },
+    {
+      "owner": "Host",
+      "operation": "recovery and Windows replacement records",
+      "source": [
+        "src/client.rs:344",
+        "src/folder/windows.rs:426",
+        "src/folder.rs:418"
+      ],
+      "enforcement": "Validate recorded path and report unresolved recovery before proceeding",
+      "regression": "installed_profile_recovery.py",
+      "remaining": "Windows replacement recovery on final binary"
+    },
+    {
+      "owner": "Host",
+      "operation": "owner-visible sync result",
+      "source": [
+        "src/client.rs:353",
+        "src/lib.rs:27"
+      ],
+      "enforcement": "Preserve typed protected error and needs attention phase",
+      "regression": "incoming",
+      "remaining": "Repeat through committed dependency"
+    }
+  ]
+}

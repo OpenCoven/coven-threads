@@ -2,7 +2,7 @@
 
 All notable changes to `coven-threads-core` are documented here.
 
-## [0.3.0] — unreleased (#144)
+## [0.3.0] — 2026-12-12 (#144)
 
 Compatibility note: this release adds `WindowCloseReason::RecoveryUnresolved`
 and `AuditEventType::ProposalOutcomeUnresolved`. Both enums are public and

@@ -192,6 +192,33 @@ fn execute(operation: &str, body: &Value, keyring: &Keyring) -> AuthorityResult<
 }
 
 #[test]
+fn dispatch_rejects_action_drift_and_a_revoked_head_despite_valid_signed_approval() {
+    let vectors = profile().join("vectors");
+    let mut approved = read(&vectors.join("03-human-per-run-principal-dispatch.json"));
+    let keys = keyring();
+    let dispatch = |body: &Value| execute("verify_dispatch", body, &keys);
+    dispatch(&approved).unwrap();
+
+    // The definition stays current but cannot stand in for the approved action.
+    let mut drift = approved.clone();
+    drift["snapshot"]["action_digest"] = approved["snapshot"]["definition_digest"].clone();
+    assert_eq!(
+        dispatch(&drift).unwrap_err().code.as_str(),
+        "dispatch_action_changed"
+    );
+
+    // Replay the original approved chain against the signed head after revocation.
+    let mut revoked = read(&vectors.join("11-revoked-approval-cannot-dispatch.json"));
+    revoked["events"].as_array_mut().unwrap().pop();
+    assert_eq!(revoked["events"], approved["events"]);
+    approved["consumption_snapshot"] = revoked["consumption_snapshot"].take();
+    assert_eq!(
+        dispatch(&approved).unwrap_err().code.as_str(),
+        "approval_lifecycle_head_mismatch"
+    );
+}
+
+#[test]
 fn every_vector_matches_the_reference() {
     let manifest = read(&profile().join("manifest.json"));
     let keyring = keyring();

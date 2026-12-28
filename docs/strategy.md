@@ -1,10 +1,10 @@
 # Delivery strategy
 
-**Phase 5 remains active.** The four September engineering dossiers have revision-specific acceptances. The open coherence and freeze decisions, audit recovery work, and current compatibility sources are tracked in the [delivery ledger](phases.md#current-decision).
+**December 12, 2026 · Threads 0.3.0.** [PR #148](https://github.com/OpenCoven/coven-threads/pull/148) landed as [`5a4f2321`](https://github.com/OpenCoven/coven-threads/commit/5a4f2321419b079ce97f822b7ed3bf97d7b25017), tagged `v0.3.0`. The pinned daemon at Coven `f2cba788` uses the same core via `9484d5b6`. An authenticated owner can now close an eligible window with an unknown outcome when the target may have been written. **Phase 5 remains active.** The [eight-criterion assessment](phase-5-readiness.md) separates release evidence from the [earlier pin replay](reviews/2026-12-11-t-main-pin-addendum.md) and [candidate rehearsal](reviews/2026-12-10-requalification-rehearsal.md). Writer coverage, recovery and live Cave evidence remain open before Val’s coherence and freeze decisions. See the [delivery ledger](phases.md#current-decision).
 
 ## Work remaining for Phase 5
 
-1. **Finish criterion 3's writer census and criterion 4's runtime evidence.** Verify the [Castle refusals and exclusions](https://github.com/OpenCoven/coven/issues/1901), the [remaining option A recovery](https://github.com/OpenCoven/coven/issues/1899), and the [owner restore path](https://github.com/OpenCoven/coven/issues/1900) through the real daemon. Carry forward [the bounded #1894 repair](https://github.com/OpenCoven/coven-threads/issues/91#issuecomment-7453076793). Bind the owner-only unresolved close and schema migration to the exact Threads/Coven pair actually tested. Preserve ordered SQLite audit, pending state and before/after filesystem evidence for submission, open, restart and terminal disposition. Census observations classify history, and inconsistent histories remain integrity incidents. [Val's design decision](https://github.com/OpenCoven/coven-threads/issues/13#issuecomment-7276211955)
+1. **Finish criterion 3's writer census and criterion 4's runtime evidence.** Verify the [Castle refusals and exclusions](https://github.com/OpenCoven/coven/issues/1901), the merged [option A recovery](https://github.com/OpenCoven/coven/pull/1988), and the [owner restore path](https://github.com/OpenCoven/coven/pull/2044) through the real daemon. Carry forward [the bounded #1894 repair](https://github.com/OpenCoven/coven-threads/issues/91#issuecomment-7453076793). Bind the owner-only unresolved close and schema migration to the exact Threads/Coven pair actually tested. Preserve ordered SQLite audit, pending state and before/after filesystem evidence for submission, open, restart and terminal disposition. Census observations classify history, and inconsistent histories remain integrity incidents. [Val's design decision](https://github.com/OpenCoven/coven-threads/issues/13#issuecomment-7276211955)
 2. **Assemble one eight-row coherence packet on #91.** Record the exact Coven, compiled Threads, and live Cave producer tuple. At that tuple demonstrate RFC round-trip (1), Gate-4 revalidation by reachable approval path (2), descriptor and writer authority (3), typed terminal history (4), replay-hash enforcement (5), Cave pending visibility and veto reachability (6), load-time tier refusal (7), and advisory-only probe separation (8). Link the original result, its limits, and any unavailable route. [Evidence tracker #91](https://github.com/OpenCoven/coven-threads/issues/91)
 3. **Return the packet to Val.** Val decides coherence on #13 and then considers the six freeze criteria on #14 if coherence is accepted. Keep earlier accepted roots and criterion dispositions at the revisions Val named. [Coherence #13](https://github.com/OpenCoven/coven-threads/issues/13) · [Freeze #14](https://github.com/OpenCoven/coven-threads/issues/14)
 
@@ -258,11 +258,7 @@ self-review without inventing a second human reviewer. This adoption changes
 review ownership only; it does not accept the implementation, reaffirm the
 historical #14 freeze for new revisions, or close an engineering gate.
 
-Before publishing a Threads release, reconcile the license texts and package
-metadata through an explicit maintainer decision, and distinguish the
-`0.2.0` unreleased changelog from downstream release ancestry. Do not rewrite
-frozen decisions or promise Cargo `0.1.x` compatibility for exhaustive public
-changes.
+Before publishing a crate, reconcile the license texts and package metadata through an explicit maintainer decision. The `0.2.0` changelog describes untagged work. The `v0.3.0` tag identifies a source revision. It establishes neither crate publication nor installation. Preserve frozen decisions and account for exhaustive API changes when assessing compatibility.
 
 ## Keep adjacent work separate
 

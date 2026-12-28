@@ -8,7 +8,7 @@ hand-edited. If a diagram disagrees with
 (decision record), or the shipped crate, the diagram is wrong; recreated
 2026-07-15 against both (bead `threads-986.22`).
 
-The stack shows the isolation required in a conforming deployment. The enforcement diagram traces the pinned daemon's edit and proposal boundaries. The delayed-apply diagram shows the required approval flow and 0.2.0 audit vocabulary. Use the [architecture](../architecture.md) for source links and the [delivery ledger](../phases.md#current-decision) for the scope of actual execution evidence.
+The stack shows the isolation required in a conforming deployment. The enforcement and delayed-apply diagrams trace the ordinary paths at Coven `a88b603d`. The separate [0.3.0 owner-attested close](../architecture.md#the-audit-lifecycle) sits outside the scheduler. Only an authenticated owner can close an eligible window with an unknown outcome. Use the [architecture](../architecture.md) for source links and the [delivery ledger](../phases.md#current-decision) for the scope of actual execution evidence.
 
 | Diagram | What it shows | Form (why) | Source of truth |
 |---|---|---|---|
