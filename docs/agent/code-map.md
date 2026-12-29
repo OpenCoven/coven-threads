@@ -151,6 +151,7 @@ explained in [automation-authority-profile.md](../automation-authority-profile.m
 | `scripts/run-daemon-reliability.mjs` | The native three-OS reliability matrix runner. | CI `daemon-reliability.yml` |
 | `scripts/retain-daemon-evidence.mjs` | Archives exact native attempts (#110). | maintainer; see [daemon evidence retention](../testing/daemon-evidence-retention.md) |
 | `scripts/replay-daemon-evidence.mjs` | Counts opened windows and their closes in retained journeys, offline. | anyone; see [daemon evidence replay](../testing/daemon-evidence-replay.md) |
+| `scripts/verify-daemon-recovery.mjs` | Compares reviewed recovery histories with original manual-dispatch evidence offline (#91, #31). | anyone following the [recovery review](../testing/daemon-evidence-replay.md#review-recovery-evidence-at-the-36ca01e9-pin) |
 | `scripts/qualify-daemon-window.mjs` | Qualifies the #111 window from retained evidence. | the designated collector; see [the 30-day ledger](../testing/native-daemon-window.md) |
 | `scripts/retain-nextest-evidence.mjs` | Retains core Nextest telemetry (#110). | maintainer; see [Nextest retention](../testing/nextest-evidence-retention.md) |
 | `scripts/nextest_census.py` | Discovers and verifies retained CI runs for the Nextest retention census. | maintainer; see [Nextest retention](../testing/nextest-evidence-retention.md) |

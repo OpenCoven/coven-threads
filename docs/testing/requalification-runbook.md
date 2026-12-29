@@ -53,6 +53,8 @@ node scripts/replay-daemon-evidence.mjs <journeys-folder> --json > replay-<platf
 
 The tool refuses evidence it cannot read unambiguously, and says so. Read its summary against the expected counts in [its known result](daemon-evidence-replay.md#a-known-result). For every journey in `zero_terminal`, find its test and decide whether it ends on purpose with the window open (a refusal journey, or one that stops before the deadline) or is a missing close. For every entry in `multi_terminal`, `close_contract_failures`, `hash_binding_failures`, `applied_without_intent`, `terminal_before_opening` and `unattributed_rows`, stop and report it as an integrity finding. Never add a close to improve a count.
 
+For the reviewed manual rehearsal at Coven `36ca01e9`, run the [offline recovery comparison](daemon-evidence-replay.md#review-recovery-evidence-at-the-36ca01e9-pin) alongside raw replay. Keep all zero-terminal histories open in the count, including intentional holds. Use the [route table](../reviews/2026-12-28-recovery-evidence.md) to distinguish owner action, retained contradictions and unresolved decisions. Recheck other producers independently.
+
 ## 5. Rebuild each criterion
 
 | Criterion | What to run or read |
