@@ -1,14 +1,10 @@
 # Coven design tokens in this repository
 
-Threads renders its diagrams, documentation website and slide deck in the
-Coven charcoal-and-lavender language. The colors come from one place:
-[`coven-tokens.json`](coven-tokens.json), a pinned snapshot of the
-**OpenCoven brand profile** (`--oc-*` tokens) in `OpenCoven/ui`. The snapshot
-records the upstream repository, path, full commit and the sha256 of the
-source file. Nothing in this repository invents a color.
+To style a diagram or page, choose a role below and verify the contrast against the pinned palette. For illustration layout and export checks, use the [diagram guide](../diagrams/README.md).
 
-Val chose this profile as the canonical source on 2026-12-06 (#140), over
-Cave's `--accent-presence` and the website's earlier hand-picked values.
+Threads renders its diagrams, documentation website and slide deck in the Coven charcoal-and-lavender language. The colors come from one place: [`coven-tokens.json`](coven-tokens.json), a pinned snapshot of the **OpenCoven brand profile** (`--oc-*` tokens) in `OpenCoven/ui`. The snapshot records the upstream repository, path, full commit and the sha256 of the source file. Nothing in this repository invents a color.
+
+Val chose this profile as the canonical source on 2026-12-06 (#140), over Cave's `--accent-presence` and the website's earlier hand-picked values.
 
 ## Where each surface takes its colors
 
@@ -36,8 +32,7 @@ Cave's `--accent-presence` and the website's earlier hand-picked values.
 
 ## Diagram roles
 
-Diagrams use the dark tokens on their own fills, because a rendered diagram has
-a transparent canvas and must read on white and near-black pages alike.
+Diagrams use the dark tokens on their own fills, because a rendered diagram has a transparent canvas and must read on white and near-black pages alike.
 
 | Role | Fill | Border | Text | Used for |
 |---|---|---|---|---|
@@ -58,36 +53,23 @@ a transparent canvas and must read on white and near-black pages alike.
 
 Rules:
 
-- **Meaning never rests on hue alone.** Every verdict node says its verdict in
-  its label. Derived and untrusted roles are dashed. A forbidden edge keeps its
-  dashed, `x`-terminated arrow.
-- **Text always sits on a fill the theme owns,** at least 4.5:1 (WCAG AA).
-  Borders reach 3:1 against their fill.
-- **Lines sit on the page,** so they reach 3:1 on white, GitHub dark
-  (`#0d1117`), and both Coven page backgrounds. No single color reaches 4.5:1
-  on all of those, so no diagram may put meaningful text directly on the canvas.
-  The forbidden edge uses light `--tool-net` because it is the only red in the
-  profile that keeps 3:1 on both kinds of page.
+- **Meaning never rests on hue alone.** Every verdict node says its verdict in its label. Derived and untrusted roles are dashed. A forbidden edge keeps its dashed, `x`-terminated arrow.
+- **Text always sits on a fill the theme owns,** at least 4.5:1 (WCAG AA). Borders reach 3:1 against their fill.
+- **Lines sit on the page,** so they reach 3:1 on white, GitHub dark (`#0d1117`), and both Coven page backgrounds. No single color reaches 4.5:1 on all of those, so no diagram may put meaningful text directly on the canvas. The forbidden edge uses light `--tool-net` because it is the only red in the profile that keeps 3:1 on both kinds of page.
 
 ## Refreshing the snapshot
 
 1. `node docs/design/extract-tokens.mjs <path to an OpenCoven/ui checkout> <full commit SHA>`
 2. `node docs/diagrams/build-theme.mjs`, then `docs/diagrams/render.sh`.
 3. Update the website and deck variables until `node --test scripts/tests/coven-design.test.mjs` passes.
-4. Review the rendered diagrams on light and dark pages, and say in the pull
-   request which upstream change you adopted.
+4. Review the rendered diagrams on light and dark pages, and say in the pull request which upstream change you adopted.
 
 ## Committed exports
 
 - [Community explainer PDF](../../slides/community-explainer/coven-threads-community-explainer.pdf) is the current 12-page deck export. The December 11 refresh explains the daemon boundary, proposal lifecycle, portability, and Phase 5 delivery status. It uses the same palette and pinned Slidev toolchain as the December 6 #140 export.
-- `docs/coven-threads-explainer.pdf` is a **dated historical artifact**: a
-  6-page LaTeX explainer from July 15, 2026 (`299e07a`), typeset before this
-  palette existed. Its source is not in the repository, so it cannot be
-  regenerated or restyled. Val chose to keep it as it is (#140). For current
-  material, use the documentation site and the deck.
+- `docs/coven-threads-explainer.pdf` is a **dated historical artifact**: a 6-page LaTeX explainer from July 15, 2026 (`299e07a`), typeset before this palette existed. Its source is not in the repository, so it cannot be regenerated or restyled. Val chose to keep it as it is (#140). For current material, use the documentation site and the deck.
 
-To export the deck again from the pinned toolchain (Slidev 52.15.2 from the
-deck's lockfile):
+To export the deck again from the pinned toolchain (Slidev 52.15.2 from the deck's lockfile):
 
 ```sh
 pnpm --dir slides/community-explainer install --frozen-lockfile
@@ -95,13 +77,6 @@ cd slides/community-explainer
 pnpm exec slidev export slides.md --format pdf --executable-path <Chromium binary> --output coven-threads-community-explainer.pdf
 ```
 
-`playwright-chromium` downloads its own browser only when pnpm is allowed to
-run its install script, so pass `--executable-path` or run
-`pnpm exec playwright install chromium-headless-shell` once. The 2026-12-06
-export used Chrome for Testing 158.0.8127.18. Slidev labels itself "(global)"
-whenever it runs from a pnpm store path; that label does not mean an unpinned
-install.
+`playwright-chromium` downloads its own browser only when pnpm is allowed to run its install script, so pass `--executable-path` or run `pnpm exec playwright install chromium-headless-shell` once. The 2026-12-06 export used Chrome for Testing 158.0.8127.18. Slidev labels itself "(global)" whenever it runs from a pnpm store path; that label does not mean an unpinned install.
 
-Before committing an export, check each page with a per-slide PNG export
-(`--format png`) and confirm no slide's content runs past its bottom edge.
-Bordered cards add height, and a clipped footer moves to the next PDF page.
+Before committing an export, check each page with a per-slide PNG export (`--format png`) and confirm no slide's content runs past its bottom edge. Bordered cards add height, and a clipped footer moves to the next PDF page.

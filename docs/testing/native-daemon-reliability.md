@@ -1,5 +1,7 @@
 # Native daemon reliability
 
+Use the scheduled matrix to inspect one attempt across three operating systems. For reliability over time, follow the [30-day ledger](native-daemon-window.md).
+
 The scheduled matrix implements [#107](https://github.com/OpenCoven/coven-threads/issues/107), the first native-reliability slice under [#31](https://github.com/OpenCoven/coven-threads/issues/31). It exercises the real Coven daemon on Linux, macOS and Windows using the reviewed full-SHA pin from `e2e/compatibility.toml` and the actual current Threads checkout. It leaves the required pull-request compatibility check and scheduled latest-main canary separate. Workflow-file delivery is not evidence that the native runs have passed.
 
 ## Qualification
