@@ -70,10 +70,10 @@ function ownerReplies(receipt, upgraded, close) {
     r.eventType === "proposal_outcome_unresolved" && r.outcome === "unknown_may_have_been_written");
 }
 
-export function checkCaptures(name, rows, captures, platform) {
+export function checkCaptures(name, rows, captures, platform, rules = cases) {
   const { stages, census, request, response, release } = captures;
   const findings = new Set(), check = (ok, code) => { if (!ok) findings.add(code); };
-  const rule = cases.get(name)?.[0];
+  const rule = rules.get(name)?.[0];
   if (census) check(censusMatches(census, rows), "census");
   if (!rule || !rows.length) return [...findings];
   const submit = rows[0], id = submit.proposal_id;
@@ -93,10 +93,17 @@ export function checkCaptures(name, rows, captures, platform) {
         equal([...Buffer.from(image.contents.data)], surfaces[i]?.before)), "before-image");
     }
   }
+  const experiment = ["untrusted-with-copy-held", "untrusted-diverged"].includes(name) || rule.interruptedDivergence;
+  let ward;
   const stateRows = state => {
     if (!Array.isArray(state?.audit_all_columns)) { check(false, "snapshot"); return []; }
     const prefix = snapshotRows(state.audit_all_columns, "lifecycle capture");
     check(samePrefix(prefix, rows), "snapshot");
+    // JSONL omits the Ward. Cross-check the retained SQLite views directly.
+    if (rule.verifyWard) {
+      ward ??= prefix[0]?.ward_hash;
+      check(/^[a-f0-9]{64}$/.test(ward?.blob_hex) && prefix.every(r => equal(r.ward_hash, ward)), "ward");
+    }
     return prefix;
   };
   const corruption = /^(quarantined-|untrusted-)/.test(name) ||
@@ -149,7 +156,19 @@ export function checkCaptures(name, rows, captures, platform) {
     const mode = name.endsWith("-missing") ? "absent" : name.endsWith("-mismatch") ? "mismatch" : "bound";
     check(replayCopy(state, submit, mode, false), "replay-copy");
   }
-  if (rule.phase) {
+  const retainedUntrusted = window => check(equal(window?.artifacts,
+    { pending: 0, claims: 0, quarantine: 0, untrusted: 1 }), "inventory");
+  if (experiment && census) retainedUntrusted(census.windows?.find(w => w.proposalId === id));
+  if (rule.interruptedDivergence) {
+    for (const label of ["interrupted", "deadline", "after-restart"]) {
+      const held = label === "interrupted";
+      const s = requireStage(label, held ? 3 : 4);
+      retainedUntrusted(s.window);
+      target(s.state, true);
+      check(s.window?.classification === (held ? "untrusted_artifacts" : "typed_terminal_recorded"), "census");
+      check(replayCopy(s.state, submit, held ? "bound" : "absent", true), "replay-copy");
+    }
+  } else if (rule.phase) {
     for (const [label, s] of snapshots) target(s.state, label === "diverged" || label === "restart");
     if (rule.phase !== "race") {
       const committed = rule.phase === "after";
@@ -252,6 +271,7 @@ export function checkCaptures(name, rows, captures, platform) {
       const closed = !!rule.terminal && !pre.includes(label);
       const s = requireStage(label, rows.length - Number(!!rule.terminal && !closed));
       target(s.state, diverged);
+      if (experiment) retainedUntrusted(s.window);
       check(replayCopy(s.state, submit, copy && !closed ? "bound" : "absent", false), "replay-copy");
       const held = orphan ? "orphaned_opening" : rule.injected ? "unprovable_apply" :
         name.startsWith("untrusted-") ? "untrusted_artifacts" : "quarantined_opening";

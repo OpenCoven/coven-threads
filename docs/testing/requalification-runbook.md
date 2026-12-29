@@ -55,6 +55,8 @@ The tool refuses evidence it cannot read unambiguously, and says so. Read its su
 
 For the reviewed manual rehearsal at Coven `36ca01e9`, run the [offline recovery comparison](daemon-evidence-replay.md#review-recovery-evidence-at-the-36ca01e9-pin) alongside raw replay. Keep all zero-terminal histories open in the count, including intentional holds. Use the [route table](../reviews/2026-12-28-recovery-evidence.md) to distinguish owner action, retained contradictions and unresolved decisions. Recheck other producers independently.
 
+For separate committed-dependency experiments, use the [cross-revision procedure](recovery-comparison.md). Keep the selected producer, checkout override, native reliability and human review gates independent.
+
 ## 5. Rebuild each criterion
 
 | Criterion | What to run or read |

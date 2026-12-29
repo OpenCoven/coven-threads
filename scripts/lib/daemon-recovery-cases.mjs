@@ -113,8 +113,8 @@ for (const restart of ["false", "true"]) {
 
 // For the reviewed run, these are independent expectations. Losing an
 // export must not be hidden by the raw replay's fallback to a snapshot.
-export function captureKind(name) {
-  const windows = cases.get(name);
+export function captureKind(name, rules = cases) {
+  const windows = rules.get(name);
   if (!windows?.length) return "none";
   if (windows[0].terminal === "recovery_unresolved") return "snapshot";
   if (windows[0].terminal || name.startsWith("final-commit-release-") ||

@@ -97,8 +97,8 @@ function validAttestation(name, own, submit, opening, close, intents) {
     intents.length === 1 && validIntent(intents[0], opening, close) && !own.some(r => r.event_type === "apply_audit");
 }
 
-export function inspectHistory(name, rows) {
-  const expected = cases.get(name);
+export function inspectHistory(name, rows, rules = cases) {
+  const expected = rules.get(name);
   const findings = new Set(), check = (ok, code) => { if (!ok) findings.add(code); };
   const raw = windows(rows);
   check(expected, "unclassified");
@@ -157,6 +157,10 @@ export function inspectHistory(name, rows) {
       check(r.id > opening.id && (!close || r.id < close.id) && time(r.decided_at) >= time(opening.decided_at) &&
         (!close || time(r.decided_at) <= time(close.decided_at)), "restore-order");
       check(submit && validReceipt(r, submit, opening), "restore-detail");
+      if (submit && rule?.rationale) {
+        check(r.detail === JSON.stringify({ envelopeSha256: detail(submit).windowReplayV1,
+          evidenceReplayHash: detail(opening).evidence_replay_hash_hex, rationale: rule.rationale }), "restore-detail");
+      }
     }
     if (terminal === "superseded") check(validReplacement(rows, name, opening, close), "replacement");
     if (terminal === "recovery_unresolved") check(submit && validAttestation(name, own, submit, opening, close, intents), "attestation");

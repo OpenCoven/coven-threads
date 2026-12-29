@@ -462,3 +462,72 @@ test("release refusal requires the pending evidence even if the output text matc
 test("a valid auto path is still a regression for a familiar review fixture", () => {
   caught(inspect("retired-corpus-scheduled-restart", applied()), "approval-path");
 });
+
+import { profile } from "../lib/daemon-transitions.mjs";
+const revised = profile("3b86e014b447ed615bc728d3bced9889d7682ad7", "linux").rules;
+const interruptionName = "restore-untrusted-interrupt-diverged";
+function divergedAfterCrash() {
+  const rows = restored().slice(0, 3);
+  rows.push(row(4, "proposal_rejected", "evidence_diverged", { reason: "evidence_diverged", replay_hash_matched: false }, null, deadline));
+  rows[2].detail = JSON.stringify({ envelopeSha256: envelope, evidenceReplayHash: hash, rationale: "Review the verified original" });
+  const stages = { intake: intake() };
+  for (const stage of ["interrupted", "deadline", "after-restart"]) {
+    const held = stage === "interrupted";
+    const s = held ? snapshot(rows.slice(0, 3), [["a", 1, envelope, true]], "untrusted_artifacts") :
+      snapshot(rows, [], "typed_terminal_recorded");
+    const report = JSON.parse(s.stdout);
+    report.windows[0].artifacts.untrusted = 1;
+    s.stdout = JSON.stringify(report);
+    for (const side of ["before", "after"]) s[side].logical_state.target_bytes = [1, 32];
+    for (const side of ["before","after"]) {
+      for (const r of s[side].logical_state.audit_all_columns) r.ward_hash = { blob_hex: hash };
+    }
+    stages[stage] = s;
+  }
+  return { rows, stages };
+}
+
+test("interrupted publication has a receipt before its only rejection", () => {
+  const { rows } = divergedAfterCrash();
+  caught(inspect(interruptionName, rows), "unclassified");
+  clean(inspect(interruptionName, rows, revised));
+  caught(inspect(interruptionName, rows.slice(0,3), revised), "terminal");
+  caught(inspect("untrusted-diverged", opening(), revised), "terminal");
+  caught(inspect("quarantined-replays-held", [...opening(),rows[3]], revised), "terminal");
+});
+
+for (const [label, code, change] of [
+  ["receipt Ward", "ward", s => {
+    for (const side of ["before","after"]) s.interrupted[side].logical_state.audit_all_columns[2].ward_hash = { blob_hex: envelope };
+  }],
+  ["snapshot Ward", "ward", s => {
+    for (const side of ["before","after"]) for (const r of s.deadline[side].logical_state.audit_all_columns) r.ward_hash = { blob_hex: envelope };
+  }],
+  ["lost restart", "snapshot", s => { delete s["after-restart"]; }],
+  ["reordered views", "snapshot", s => { [s.interrupted,s.deadline] = [s.deadline,s.interrupted]; }],
+  ["lost artifact", "inventory", s => { s.deadline.stdout = s.deadline.stdout.replace('"untrusted":1', '"untrusted":0'); }],
+  ["published bytes", "target", s => { s.interrupted.after.logical_state.target_bytes = [1]; }],
+  ["stale replay", "replay-copy", s => { s.deadline.after.logical_state.window_replay_copies = [["a",1,envelope,true]]; }],
+  ["lost flag", "replay-copy", s => { s.interrupted.after.logical_state.window_replay_copies[0][3] = false; }],
+]) test("interrupted divergence rejects " + label, () => {
+  const { rows, stages } = divergedAfterCrash();
+  const run = () => checkCaptures(interruptionName, rows, { stages }, "linux", revised);
+  assert.deepEqual(run(), []);
+  change(stages);
+  assert.ok(run().includes(code), JSON.stringify(run()));
+});
+
+test("a restore receipt has the exact detail bytes of the reviewed producer", () => {
+  for (const detail of [s => s + " ", s => '{"rationale":"extra",' + s.slice(1), s => s.replace("Review the verified original","different")]) {
+    const { rows } = divergedAfterCrash();
+    rows[2].detail = detail(rows[2].detail);
+    caught(inspect(interruptionName, rows, revised), "restore-detail");
+  }
+});
+
+test("final census cannot contradict the retained inventory", () => {
+  const { rows, stages } = divergedAfterCrash();
+  const end = JSON.parse(stages.deadline.stdout);
+  end.windows[0].artifacts.pending = 1;
+  assert.ok(checkCaptures(interruptionName,rows,{ stages,census:end },"linux",revised).includes("inventory"));
+});

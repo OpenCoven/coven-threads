@@ -53,6 +53,11 @@ export function checkManifest(m, platform, threads = dispatch) {
     threads_manifest_sha256: "59b22c08fa8daf8fe5bb31490f994857e7f638ac4c3bcc8cf17d22bb48f4c984",
     coven_state_sha256: artifacts[platform].state,
     threads_state_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" };
+  return manifestDifferences(m, expected);
+}
+
+export function manifestDifferences(m, fields) {
+  const expected = { ...fields };
   const restarts = ["wrong-replay-bytes", "restored-without-veto", "lost-after-deadline"].includes(m.scenario);
   if (restarts) expected.daemon_launch = "owned_foreground";
   const findings = Object.keys(expected).filter(key => m[key] !== expected[key]);
@@ -77,13 +82,13 @@ export function compareInventory(expected, names) {
   return { unclassified: names.filter(n => !expected.includes(n)).sort(), missing: expected.filter(n => !names.includes(n)).sort() };
 }
 
-export function assessJourney({ journey, rows, captures, platform }) {
+export function assessJourney({ journey, rows, captures, platform, rules }) {
   const { scenario, source } = journey;
-  const history = inspectHistory(scenario, rows);
-  const findings = [...history.findings, ...checkCaptures(scenario, rows, captures, platform)];
+  const history = inspectHistory(scenario, rows, rules);
+  const findings = [...history.findings, ...checkCaptures(scenario, rows, captures, platform, rules)];
   for (const key of ["audit_capture_unavailable", "open_window_without_rows"]) if (journey[key]) findings.push(key);
   const kind = source === "state/ward-audit.jsonl" ? "jsonl" : source && rows.length ? "snapshot" : "none";
-  if (kind !== captureKind(scenario)) findings.push("capture-source");
+  if (kind !== captureKind(scenario, rules)) findings.push("capture-source");
   if (journey.unknown_events.length) findings.push("unknown-event");
   if (source === "state/ward-audit.jsonl" && !captures.census) findings.push("missing-census");
   const disposition = findings.includes("unclassified") ? "unclassified" : findings.length ? "review-required" :
