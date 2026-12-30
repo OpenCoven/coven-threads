@@ -88,3 +88,12 @@ test("expected settlement cannot absorb unrelated events", () => {
   assert.ok(verdict.matrix.find(x => x.scenario === next).right.findings.includes("sequence"));
   assert.ok(verdict.matrix.find(x => x.scenario === added).right.findings.includes("sequence"));
 });
+
+test("December 30 main retains the reviewed pre-settlement daemon and fixtures", () => {
+  const prior = profile("33fbded518c544c35ec2679432f5ed7a2c7a946b", "macos");
+  const sha = "db1430e981ae210ff166f88afd8193b8d279f748";
+  assert.deepEqual(profile(sha, "macos"), {
+    ...prior, sha, tree: "aa349860e7dc184dd62bc267fa21abdc1c2bdc40",
+  });
+  assert.throws(() => profile(sha.slice(0, -1) + "9", "macos"), /unreviewed/);
+});

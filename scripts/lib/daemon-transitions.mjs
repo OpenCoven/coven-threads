@@ -8,6 +8,7 @@ const trees = new Map([
   [inventory.coven_ref, "9cb775080f770235bdd5f96d1922aadcb2b8aa40"],
   ["31af0f7105395466d2b50821bc0da99794f8e43a", "20fbda457f71911e41bb9e7d509f442fa72665e8"],
   ["33fbded518c544c35ec2679432f5ed7a2c7a946b", "fd2430204bcf304f728d4e0e68357c5deb11c3e3"],
+  ["db1430e981ae210ff166f88afd8193b8d279f748", "aa349860e7dc184dd62bc267fa21abdc1c2bdc40"],
   [candidate, "b82ef794713f28f53e00ef3d9531f07ca3323558"],
 ]);
 const oldName = "untrusted-with-copy-held", newName = "untrusted-diverged";
