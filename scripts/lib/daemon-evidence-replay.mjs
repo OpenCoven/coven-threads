@@ -63,6 +63,10 @@ function checkedRows(rows, where) {
   return [...rows].sort((a, b) => a.id - b.id);
 }
 
+export function snapshotRows(rows, source) {
+  return checkedRows(rows.map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, column(value)]))), source);
+}
+
 function* storeStates(value, path = "") {
   if (Array.isArray(value)) {
     for (const [index, item] of value.entries()) yield* storeStates(item, `${path}/${index}`);
@@ -89,7 +93,7 @@ function retainedRows(directory) {
     const file = join(directory, name);
     for (const state of storeStates(json(regular(file), file))) {
       const source = `${name}#${state.path}`;
-      const rows = checkedRows(state.rows.map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, column(value)]))), source);
+      const rows = snapshotRows(state.rows, source);
       const last = rows.at(-1)?.id ?? 0;
       if (best && last === best.last && !isDeepStrictEqual(rows, best.rows)) best = { ...best, conflict: source };
       if (!best || last > best.last) best = { source, rows, last };
@@ -99,7 +103,7 @@ function retainedRows(directory) {
   return best ? { source: best.source, rows: best.rows } : null;
 }
 
-function detail(row) {
+export function detail(row) {
   try {
     const value = JSON.parse(row.detail);
     return object(value) ? value : {};
@@ -149,7 +153,7 @@ function followsIntent(rows, opening, close) {
 
 const windowEvent = row => row.event_type === "proposal_window_opened" || terminals.has(row.event_type);
 
-function windows(rows) {
+export function windows(rows) {
   const byProposal = new Map();
   for (const row of rows) {
     if (typeof row.proposal_id !== "string" || !row.proposal_id) continue;
@@ -188,7 +192,7 @@ const tally = values => {
 };
 
 /** Replay every journey under `root`, or under `root/journeys` when that exists. */
-export function replayEvidence(root) {
+export function replayEvidence(root, { inspect } = {}) {
   const nested = join(root, "journeys");
   const base = existsSync(nested) && lstatSync(nested).isDirectory() ? nested : root;
   const journeys = [], scenarios = new Set(), tierLoad = [];
@@ -217,6 +221,7 @@ export function replayEvidence(root) {
       unknown_events: [...new Set((retained?.rows ?? []).map(row => row.event_type).filter(event => !KNOWN_EVENTS.has(event)))].sort(),
       windows: found.windows, terminals_without_opening: found.orphanCloses, unattributed_rows: found.unattributed,
     });
+    inspect?.({ directory, manifest, rows: retained?.rows ?? [], journey: journeys.at(-1) });
     if (manifest.scenario.startsWith("approval_tier_load_")) {
       const path = join(directory, "response.json");
       const response = existsSync(path) ? json(regular(path), path) : null;

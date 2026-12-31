@@ -1,0 +1,100 @@
+// Reviewed producer identities and fixture deltas. No expectations come from
+// the input archive. The required compatibility inventory stays independent.
+import { isDeepStrictEqual as equal } from "node:util";
+import { cases, inventory, captureKind } from "./daemon-recovery-cases.mjs";
+
+const candidate = "3b86e014b447ed615bc728d3bced9889d7682ad7";
+const trees = new Map([
+  [inventory.coven_ref, "9cb775080f770235bdd5f96d1922aadcb2b8aa40"],
+  ["31af0f7105395466d2b50821bc0da99794f8e43a", "20fbda457f71911e41bb9e7d509f442fa72665e8"],
+  ["33fbded518c544c35ec2679432f5ed7a2c7a946b", "fd2430204bcf304f728d4e0e68357c5deb11c3e3"],
+  ["db1430e981ae210ff166f88afd8193b8d279f748", "aa349860e7dc184dd62bc267fa21abdc1c2bdc40"],
+  [candidate, "b82ef794713f28f53e00ef3d9531f07ca3323558"],
+]);
+const oldName = "untrusted-with-copy-held", newName = "untrusted-diverged";
+const added = "restore-untrusted-interrupt-diverged";
+const lifecycle = "crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs";
+
+export function profile(sha, platform) {
+  if (!trees.has(sha)) throw new Error("unreviewed producer");
+  if (!["linux", "macos", "windows"].includes(platform)) throw new Error("unknown platform");
+  const rules = structuredClone(cases);
+  const fixtures = { ...inventory.source_sha256 };
+  const names = [...inventory.common, ...(platform === "windows" ? [] : inventory.unix),
+    ...(platform === "linux" ? inventory.linux : [])];
+  rules.get(oldName)[0].verifyWard = true;
+  if (sha === candidate) {
+    fixtures[lifecycle] = "996ca981eea360dcfbbf99080379a0df5a34380fac841f8ea805f0e6184d3edb";
+    names[names.indexOf(oldName)] = newName;
+    names.push(added);
+    rules.delete(oldName);
+    const rejected = { verifyWard: true, terminal: "evidence_diverged", disposition: "recorded" };
+    rules.set(newName, [rejected]);
+    rules.set(added, [{ ...rejected, restore: true, interruptedDivergence: true }]);
+    rules.set("restore-refuse-untrusted-diverged", rules.get("restore-refuse-diverged"));
+    for (const windows of rules.values()) {
+      for (const rule of windows) if (rule.restore) rule.rationale = "Review the verified original";
+    }
+  }
+  if (new Set(names).size !== names.length || names.some(n => !rules.has(n))) throw new Error("incomplete matrix");
+  return { sha, tree: trees.get(sha), fixtures, names: names.sort(), rules, platform };
+}
+
+export function processId({ scenario, run_id }) {
+  const suffix = run_id.slice(scenario.length);
+  const match = /^-([1-9]\d*)-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.exec(suffix);
+  if (!run_id.startsWith(scenario) || !match) throw new Error("invalid journey identity");
+  return match[1];
+}
+
+const key = scenario => scenario === oldName ? newName : scenario;
+
+function experimentEvents(name) {
+  if (![oldName, newName, added].includes(name)) return null;
+  const events = [[0, "proposal_submitted", "staged:scheduled"], [0, "proposal_window_opened", "window-opened"]];
+  if (name === added) events.push([0, "validation_verdict", "proposal-restore"]);
+  if (name !== oldName) events.push([0, "proposal_rejected", "evidence_diverged"]);
+  return events;
+}
+
+function index(p, results) {
+  if (!equal(results.map(j => j.scenario).sort(), p.names)) throw new Error("unclassified scenario inventory");
+  const entries = new Map();
+  for (const { scenario, findings: issues, windows, source, events } of results) {
+    if (entries.has(key(scenario))) throw new Error("ambiguous inventory alias");
+    const findings = [...issues], sequence = experimentEvents(scenario);
+    if (sequence && !equal(sequence, events)) findings.push("sequence");
+    const expected = p.rules.get(scenario).map(r => ({
+      terminal: r.terminal, openings: r.openings ?? 1, receipts: Number(!!r.restore),
+      intents: Number(!!(r.intent || r.injected)), terminal_count: Number(!!r.terminal),
+    }));
+    const observed = windows.map(w => ({
+      terminal: w.terminal, openings: w.openings, receipts: w.restore_ids.length,
+      intents: w.intent_ids.length, terminal_count: w.terminal_count,
+    }));
+    const routes = p.rules.get(scenario).map(r => ({ disposition: r.disposition, next: r.route ?? r.terminal }));
+    const capture = captureKind(scenario, p.rules);
+    const evidence = findings.length ? "review-required" : capture === "none" ? "no-audit-evidence" :
+      windows.some(w => !w.terminal_count) ? "open" : "recorded";
+    entries.set(key(scenario), { scenario, expected, routes, observed, source, capture, events, evidence,
+      proposals: windows.map(w => w.proposal), findings, unexpected: findings.length > 0 || !equal(expected, observed) });
+  }
+  return entries;
+}
+
+export function compare(left, a, right, b) {
+  if (left.platform !== right.platform) throw new Error("compare the same platform");
+  const l = index(left, a), r = index(right, b);
+  const matrix = [...new Set([...l.keys(), ...r.keys()])].sort().map(scenario => ({
+    scenario, left: l.get(scenario) ?? null, right: r.get(scenario) ?? null,
+  }));
+  const changes = [], unexpected = [];
+  for (const { scenario, left: x, right: y } of matrix) {
+    const delta = { scenario, inventory: !x ? "added" : !y ? "removed" : x.scenario === y.scenario ? "same" : "renamed",
+      expected_change: !equal(x?.expected, y?.expected), observed_change: !equal(x?.observed, y?.observed),
+      event_change: !equal(x?.events, y?.events), route_change: !equal(x?.routes, y?.routes) };
+    if (x?.unexpected || y?.unexpected || (delta.event_change && !delta.expected_change)) unexpected.push(delta);
+    if (delta.inventory !== "same" || delta.expected_change || delta.observed_change || delta.route_change || delta.event_change) changes.push(delta);
+  }
+  return { status: unexpected.length ? "review-required" : "matches-reviewed-behavior", changes, unexpected, matrix };
+}
