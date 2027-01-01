@@ -443,3 +443,44 @@ fn an_approval_holds_only_under_the_policy_and_manifest_it_names() {
         );
     }
 }
+
+#[test]
+fn a_dispatch_is_refused_when_its_target_has_drifted_since_the_request() {
+    let valid = permit();
+    assert_eq!(dispatch_refusal(&valid), None);
+    let other_digest = json!(format!("sha256:{}", "7".repeat(64)));
+    for (field, value, refusal) in [
+        (
+            "familiar_embodiment_digest",
+            other_digest.clone(),
+            "dispatch_familiar_changed",
+        ),
+        (
+            "automation_id",
+            json!("automation:weekly-report"),
+            "dispatch_automation_mismatch",
+        ),
+        (
+            "definition_revision",
+            json!(8),
+            "dispatch_definition_changed",
+        ),
+        (
+            "definition_digest",
+            other_digest,
+            "dispatch_definition_changed",
+        ),
+        (
+            "occurrence_id",
+            json!("occ:2026-09-04"),
+            "dispatch_occurrence_mismatch",
+        ),
+        ("run_id", json!("run:02"), "dispatch_run_mismatch"),
+        ("attempt", json!(2), "dispatch_attempt_mismatch"),
+    ] {
+        let mut bundle = valid.clone();
+        assert_ne!(bundle["snapshot"][field], value);
+        bundle["snapshot"][field] = value;
+        assert_eq!(dispatch_refusal(&bundle), Some(refusal), "{field}");
+    }
+}
