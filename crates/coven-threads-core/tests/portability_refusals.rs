@@ -3,7 +3,8 @@
 //! commit to, and artifacts edited to carry more authority.
 
 use coven_threads_core::portability::{
-    export_weave_with_surfaces, PortabilityError, SerializationContract,
+    export_weave_with_surfaces, import_weave, PortabilityError, PortableSurfaceContent,
+    PortableWeave, SerializationContract,
 };
 use coven_threads_core::{
     AllSurfacesHoldOnChannels, Channel, FamiliarId, HashAlgo, ManifestId, PatternPredicate, Strand,
@@ -67,6 +68,10 @@ fn payloads() -> Vec<(SurfaceId, String)> {
         .collect()
 }
 
+fn artifact() -> PortableWeave {
+    export_weave_with_surfaces(&weave(), payloads()).expect("the matching payloads export")
+}
+
 #[test]
 fn export_refuses_content_that_does_not_match_its_commitment() {
     let mut edited = payloads();
@@ -84,6 +89,48 @@ fn export_refuses_content_that_does_not_match_its_commitment() {
     assert!(
         matches!(&error, PortabilityError::SurfaceContentMissing { surface }
             if surface.as_str() == "ward.toml"),
+        "got {error:?}"
+    );
+}
+
+#[test]
+fn import_refuses_surface_content_the_weave_does_not_commit_to() {
+    import_weave(artifact(), pattern()).expect("the unchanged artifact imports");
+
+    let mut unbound = artifact();
+    unbound.surfaces.insert(
+        SurfaceId::new("EXTRA.md"),
+        PortableSurfaceContent::utf8("no thread commits to this"),
+    );
+    let error = import_weave(unbound, pattern()).unwrap_err();
+    assert!(
+        matches!(&error, PortabilityError::SurfaceContentUnbound { surface }
+            if surface.as_str() == "EXTRA.md"),
+        "got {error:?}"
+    );
+
+    let mut missing = artifact();
+    missing.surfaces.remove(&SurfaceId::new("MEMORY.md"));
+    let error = import_weave(missing, pattern()).unwrap_err();
+    assert!(
+        matches!(&error, PortabilityError::SurfaceContentMissing { surface }
+            if surface.as_str() == "MEMORY.md"),
+        "got {error:?}"
+    );
+}
+
+#[test]
+fn import_refuses_an_encoding_it_cannot_verify() {
+    let mut encoded = artifact();
+    let soul = encoded
+        .surfaces
+        .get_mut(&SurfaceId::new("SOUL.md"))
+        .expect("the artifact carries SOUL.md");
+    soul.encoding = "base64".into();
+    let error = import_weave(encoded, pattern()).unwrap_err();
+    assert!(
+        matches!(&error, PortabilityError::UnsupportedSurfaceEncoding { encoding, .. }
+            if encoding == "base64"),
         "got {error:?}"
     );
 }
