@@ -250,3 +250,23 @@ fn malformed_fields_are_refused_under_a_valid_signature() {
         Some("schema_duplicate_item")
     );
 }
+
+fn evaluate(request: &Value, policy: &Value) -> Result<Value, &'static str> {
+    coven_threads_core::automation_authority::evaluate_authorization(
+        request,
+        policy,
+        &keyring(),
+        &Ring,
+    )
+    .map_err(|error| error.code.as_str())
+}
+
+#[test]
+fn an_expired_request_is_not_evaluated() {
+    let request = request();
+    let mut policy = vector("02-r1-narrow-recurring-permit")["policy"].clone();
+    policy["now"] = json!("2026-09-03T13:59:59Z");
+    assert_eq!(evaluate(&request, &policy).unwrap()["outcome"], "permit");
+    policy["now"] = json!("2026-09-03T14:00:00Z");
+    assert_eq!(evaluate(&request, &policy), Err("request_expired"));
+}
