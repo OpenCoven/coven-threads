@@ -11,7 +11,8 @@ use coven_threads_core::automation_authority::{
 };
 use serde_json::{json, Value};
 use support::{
-    altered, code, digest, keyring, resign, sign_as, vector, Ring, ALICE, BOB, OWNER, THREADS,
+    altered, code, digest, keyring, resign, sign_as, vector, Ring, ALICE, AUDITOR, BOB, OWNER,
+    THREADS,
 };
 
 /// A `verify_dispatch` bundle from a vector body, signed by the test keys.
@@ -516,6 +517,60 @@ fn a_rejected_or_proposal_only_decision_neither_dispatches_nor_is_consumed() {
             consumption_refusal(&ungranted),
             Some("decision_not_consumable"),
             "{outcome}"
+        );
+    }
+}
+
+#[test]
+fn a_consumption_snapshot_is_unambiguous_current_and_signed_by_threads() {
+    let valid = recurring();
+    let with = |change: &dyn Fn(&mut Value)| {
+        let mut bundle = valid.clone();
+        bundle["consumption_snapshot"] = altered(
+            &valid["consumption_snapshot"],
+            Domain::ConsumptionSnapshot,
+            change,
+        );
+        dispatch_refusal(&bundle)
+    };
+    assert_eq!(with(&|_| ()), None);
+
+    let repeat = |snapshot: &mut Value, list: &str| {
+        let entries = snapshot[list].as_array_mut().unwrap();
+        entries.push(entries[0].clone());
+    };
+    assert_eq!(
+        with(&|snapshot| repeat(snapshot, "request_adoptions")),
+        Some("consumption_snapshot_duplicate")
+    );
+    // Two heads for one approval are ambiguous even when they disagree.
+    assert_eq!(
+        with(&|snapshot| {
+            repeat(snapshot, "approval_heads");
+            snapshot["approval_heads"][1]["usage_count"] = json!(0);
+        }),
+        Some("consumption_snapshot_duplicate")
+    );
+
+    // The dispatch happens at 13:06:00.
+    let recorded_at = |time: &str| with(&|snapshot| snapshot["recorded_at"] = json!(time));
+    assert_eq!(recorded_at("2026-09-03T13:06:00Z"), None);
+    assert_eq!(
+        recorded_at("2026-09-03T13:06:01Z"),
+        Some("consumption_snapshot_from_future")
+    );
+
+    for key_id in [ALICE, OWNER, AUDITOR] {
+        let mut bundle = valid.clone();
+        bundle["consumption_snapshot"] = sign_as(
+            &valid["consumption_snapshot"],
+            Domain::ConsumptionSnapshot,
+            key_id,
+        );
+        assert_eq!(
+            dispatch_refusal(&bundle),
+            Some("integrity_role_mismatch"),
+            "signed by {key_id}"
         );
     }
 }
