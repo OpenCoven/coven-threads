@@ -428,3 +428,28 @@ fn requests_and_decisions_from_another_profile_version_are_refused() {
         );
     }
 }
+
+#[test]
+fn a_signed_proposal_cannot_claim_it_ran_or_skip_a_new_adoption() {
+    let valid = vector("09-proposal-has-no-protected-effect")["proposal"].clone();
+    let with = |field: &str, value: Value| {
+        code(coven_threads_core::automation_authority::validate_proposal(
+            &altered(&valid, Domain::Proposal, |proposal| proposal[field] = value),
+            &keyring(),
+            &Ring,
+        ))
+    };
+    assert_eq!(with("status", json!("not_executed")), None);
+    assert_eq!(
+        with("status", json!("executed")),
+        Some("proposal_status_forged")
+    );
+    assert_eq!(
+        with("result_claim", json!("succeeded")),
+        Some("proposal_success_forged")
+    );
+    assert_eq!(
+        with("requires_new_adoption", json!(false)),
+        Some("proposal_adoption_required")
+    );
+}
