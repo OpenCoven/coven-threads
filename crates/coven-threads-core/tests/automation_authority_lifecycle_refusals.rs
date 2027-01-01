@@ -156,3 +156,85 @@ fn a_no_launch_disposition_must_name_the_single_use_approvals_run() {
         }
     }
 }
+
+#[test]
+fn a_transition_from_approval_needs_the_approval_itself() {
+    // The last events of these chains are `approve` and `revoke`.
+    let chain = Chain::of("16-revocation-queued");
+    let mut approving = chain.clone();
+    approving.events.truncate(2);
+    for chain in [approving, chain] {
+        assert_eq!(chain.refusal(), None);
+        for absent in [None, Some(&Value::Null)] {
+            assert_eq!(
+                chain.refusal_given(absent),
+                Some("lifecycle_approval_missing")
+            );
+        }
+    }
+}
+
+#[test]
+fn a_transition_from_approval_must_bind_the_approval_given() {
+    let mut chain = Chain::of("16-revocation-queued");
+    chain.events.truncate(2);
+    assert_eq!(chain.refusal(), None);
+    for (name, value) in [
+        ("approval_id", json!("approval:other")),
+        ("approval_digest", other_digest()),
+        ("approval_digest", Value::Null),
+        ("request_digest", other_digest()),
+        ("decision_digest", other_digest()),
+    ] {
+        let chain = chain.with_last(|event| event[name] = value);
+        assert_eq!(
+            chain.refusal(),
+            Some("lifecycle_approval_mismatch"),
+            "{name}"
+        );
+    }
+
+    // Another valid approval of the same operation is not the one bound.
+    let other = altered(&chain.approval, Domain::Approval, |approval| {
+        approval["nonce"] = json!("approval-nonce:other");
+    });
+    assert_eq!(
+        chain.refusal_given(Some(&other)),
+        Some("lifecycle_approval_mismatch")
+    );
+}
+
+#[test]
+fn an_event_before_approval_cannot_claim_an_approval_digest() {
+    let revoked = Chain::of("11-requested-revoked");
+    let mut requested = revoked.clone();
+    requested.events.truncate(1);
+    for chain in [requested, revoked] {
+        assert_eq!(chain.refusal(), None);
+        // Even the right digest is a claim that approval already happened.
+        let claimed = digest(&chain.approval, Domain::Approval);
+        let chain = chain.with_last(|event| event["approval_digest"] = json!(claimed));
+        assert_eq!(chain.refusal(), Some("lifecycle_approval_premature"));
+    }
+}
+
+#[test]
+fn single_use_consumption_must_match_the_approved_operation() {
+    let chain = Chain::of("10-single-use-approval-consumed");
+    assert_eq!(chain.refusal(), None);
+    for (name, value) in [
+        ("request_digest", other_digest()),
+        ("decision_digest", other_digest()),
+        ("occurrence_id", json!("occ:other")),
+        ("run_id", json!("run:other")),
+        ("attempt", json!(2)),
+        ("fence_generation", json!(5)),
+    ] {
+        let chain = chain.with_last(|event| event["consumption"][name] = value);
+        assert_eq!(
+            chain.refusal(),
+            Some("approval_consumption_mismatch"),
+            "{name}"
+        );
+    }
+}
