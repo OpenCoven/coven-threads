@@ -184,3 +184,27 @@ fn network_scopes_need_https_a_real_port_a_narrow_path_and_listed_methods() {
         );
     }
 }
+
+#[test]
+fn a_request_needs_a_known_key_and_algorithm() {
+    let valid = request();
+    assert_eq!(refusal(&valid), None);
+    // `integrity` is outside the signed digest, so both edits leave the
+    // signature itself valid for Alice's key.
+    let with = |field: &str, value: &str| {
+        let mut request = valid.clone();
+        request["integrity"][field] = json!(value);
+        refusal(&request)
+    };
+    assert_eq!(
+        with("key_id", "key:principal:mallory"),
+        Some("integrity_key_unknown")
+    );
+    for algorithm in ["none", "ES256", "Ed25519"] {
+        assert_eq!(
+            with("alg", algorithm),
+            Some("integrity_algorithm_unknown"),
+            "{algorithm}"
+        );
+    }
+}
