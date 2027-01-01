@@ -10,7 +10,9 @@ use coven_threads_core::automation_authority::{
     evaluate_authorization, validate_approval, verify_dispatch, Domain,
 };
 use serde_json::{json, Value};
-use support::{altered, code, digest, keyring, resign, sign_as, vector, Ring, BOB, THREADS};
+use support::{
+    altered, code, digest, keyring, resign, sign_as, vector, Ring, ALICE, BOB, OWNER, THREADS,
+};
 
 /// A `verify_dispatch` bundle from a vector body, signed by the test keys.
 fn bundle(name: &str) -> Value {
@@ -208,6 +210,177 @@ fn a_recurring_approval_covers_only_occurrences_under_its_prefix() {
             dispatch_refusal(&bundle),
             Some("approval_occurrence_out_of_scope"),
             "{outside} is outside {prefix}"
+        );
+    }
+}
+
+#[test]
+fn a_recurring_approval_names_no_single_run() {
+    let valid = recurring()["approval"].clone();
+    assert_eq!(approval_refusal(&valid), None);
+    for (field, value) in [
+        ("occurrence_id", json!("occ:daily:0002")),
+        ("run_id", json!("run:daily:0002")),
+        ("attempt", json!(1)),
+        ("fence_generation", json!(4)),
+    ] {
+        let approval = altered(&valid, Domain::Approval, |approval| {
+            approval[field] = value;
+        });
+        assert_eq!(
+            approval_refusal(&approval),
+            Some("approval_recurring_shape_invalid"),
+            "{field} is set"
+        );
+    }
+}
+
+/// `bundle`, whose approval is recurring, with a single-use one instead.
+fn per_run(bundle: &Value) -> Value {
+    relinked(bundle, |bundle| {
+        bundle["approval"]["use"] = json!({"kind": "single_use"});
+        for field in ["occurrence_id", "run_id", "attempt", "fence_generation"] {
+            bundle["approval"][field] = bundle["request"]["execution"][field].clone();
+        }
+        bundle["approval_authorization_request"] = Value::Null;
+        bundle["approval_authorization_decision"] = Value::Null;
+        bundle["snapshot"]["approval_authorization_policy_snapshot"] = Value::Null;
+        // Keep `request` and `approve`, and drop the consumption.
+        bundle["lifecycle_events"]
+            .as_array_mut()
+            .unwrap()
+            .truncate(2);
+        bundle["consumption_snapshot"]["approval_heads"][0]["usage_count"] = json!(0);
+    })
+}
+
+/// `recurring`, for the operation that `request` asks for.
+fn recurring_for(request: &Value, approver: &str, key_id: &str) -> Value {
+    relinked(&recurring(), |bundle| {
+        let runtime = &request["context"]["runtime"]["capabilities"];
+        for name in ["request", "approval_authorization_request"] {
+            for field in ["action", "requested_capabilities", "scopes", "conditions"] {
+                bundle[name][field] = request[field].clone();
+            }
+            bundle[name]["context"]["runtime"]["capabilities"] = runtime.clone();
+        }
+        for policy in ["policy_snapshot", "approval_authorization_policy_snapshot"] {
+            bundle["snapshot"][policy]["protected_owner_approval"] = json!(true);
+        }
+        bundle["snapshot"]["runtime_capabilities"] = runtime.clone();
+        let approval = &mut bundle["approval"];
+        approval["capabilities"] = request["requested_capabilities"].clone();
+        approval["scopes"] = request["scopes"].clone();
+        approval["runtime_capabilities"] = runtime.clone();
+        approval["approving_principal"] = json!({"id": approver, "key_ref": key_id});
+        approval["integrity"]["key_id"] = json!(key_id);
+    })
+}
+
+#[test]
+fn a_recurring_approval_needs_an_r2_decision_that_allows_it() {
+    let valid = recurring();
+    assert_eq!(dispatch_refusal(&valid), None);
+    // The grant still allows recurring use. This run's own decision does not.
+    let not_allowed = relinked(&valid, |bundle| {
+        bundle["snapshot"]["policy_snapshot"]["recurring_approval_allowed"] = json!(false);
+    });
+    assert_eq!(
+        dispatch_refusal(&not_allowed),
+        Some("approval_recurring_not_allowed")
+    );
+
+    // R3 and R4 stay per-run even under a policy that allows recurring use.
+    let mut publish = vector("04-r3-publication-proposal-only")["request"].clone();
+    publish["action"]["proposal_safe"] = json!(false);
+    let identity = vector("05-r4-without-owner-reject")["request"].clone();
+    for (risk, request, approver, key_id) in [
+        ("R3", publish, "principal:alice", ALICE),
+        ("R4", identity, "principal:owner", OWNER),
+    ] {
+        assert_eq!(request["action"]["risk_class"], risk);
+        let bundle = recurring_for(&request, approver, key_id);
+        assert_eq!(dispatch_refusal(&per_run(&bundle)), None, "{risk} per run");
+        assert_eq!(
+            dispatch_refusal(&bundle),
+            Some("approval_recurring_not_allowed"),
+            "{risk} recurring"
+        );
+    }
+}
+
+#[test]
+fn a_recurring_approval_is_bound_to_the_grant_that_allowed_it() {
+    const REQUEST: &str = "approval_authorization_request";
+    const DECISION: &str = "approval_authorization_decision";
+    const POLICY: &str = "approval_authorization_policy_snapshot";
+    const MISMATCH: Option<&str> = Some("approval_recurring_authorization_mismatch");
+    let valid = recurring();
+    assert_eq!(dispatch_refusal(&valid), None);
+
+    let grant_forbids_recurring = relinked(&valid, |bundle| {
+        bundle["snapshot"][POLICY]["recurring_approval_allowed"] = json!(false);
+    });
+    assert_eq!(dispatch_refusal(&grant_forbids_recurring), MISMATCH);
+
+    // Another grant for the same operation, which the approval does not name.
+    let mut other_grant = valid.clone();
+    other_grant[REQUEST] = altered(&valid[REQUEST], Domain::Request, |request| {
+        request["principal"]["authorization_proof_ref"] = json!("proof:another-grant");
+    });
+    other_grant[DECISION] = decide(&other_grant[REQUEST], &valid["snapshot"][POLICY]);
+    assert_eq!(dispatch_refusal(&other_grant), MISMATCH);
+
+    let other_digest = json!(format!("sha256:{}", "7".repeat(64)));
+    for (field, value) in [
+        ("/familiar/id", json!("familiar:other")),
+        ("/familiar/embodiment_digest", other_digest.clone()),
+        ("/automation/id", json!("automation:other")),
+        ("/automation/definition_revision", json!(8)),
+        ("/automation/definition_digest", other_digest.clone()),
+        ("/action/digest", other_digest.clone()),
+        ("/context/project_id", json!("project:other")),
+        ("/context/workspace_id", json!("workspace:other")),
+        ("/context/runtime/id", json!("runtime:other")),
+        ("/context/runtime/descriptor_digest", other_digest),
+    ] {
+        let other = relinked(&valid, |bundle| {
+            let bound = bundle[REQUEST].pointer_mut(field).unwrap();
+            assert_ne!(*bound, value, "{field} must change");
+            *bound = value;
+        });
+        assert_eq!(dispatch_refusal(&other), MISMATCH, "{field}");
+    }
+    let other_principal = relinked(&valid, |bundle| {
+        bundle[REQUEST]["principal"]["id"] = json!("principal:bob");
+        bundle[REQUEST]["integrity"]["key_id"] = json!(BOB);
+    });
+    assert_eq!(dispatch_refusal(&other_principal), MISMATCH);
+
+    let other_scope = relinked(&valid, |bundle| {
+        bundle[REQUEST]["scopes"][0]["path"] = json!("state/schema-v3.sqlite");
+    });
+    assert_eq!(dispatch_refusal(&other_scope), MISMATCH);
+}
+
+#[test]
+fn a_single_use_approval_carries_no_recurring_grant() {
+    let valid = bundle("03-human-per-run-principal-dispatch");
+    assert_eq!(dispatch_refusal(&valid), None);
+    let grant = recurring();
+    let mut with_request = valid.clone();
+    with_request["approval_authorization_request"] =
+        grant["approval_authorization_request"].clone();
+    let mut with_decision = valid.clone();
+    with_decision["approval_authorization_decision"] =
+        grant["approval_authorization_decision"].clone();
+    let mut with_policy = valid.clone();
+    with_policy["snapshot"]["approval_authorization_policy_snapshot"] =
+        grant["snapshot"]["approval_authorization_policy_snapshot"].clone();
+    for bundle in [with_request, with_decision, with_policy] {
+        assert_eq!(
+            dispatch_refusal(&bundle),
+            Some("approval_recurring_authorization_unexpected")
         );
     }
 }
