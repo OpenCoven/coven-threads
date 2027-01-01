@@ -8,7 +8,7 @@ use coven_threads_core::portability::{
 };
 use coven_threads_core::{
     AllSurfacesHoldOnChannels, Channel, FamiliarId, HashAlgo, ManifestId, PatternPredicate, Strand,
-    StrandId, SurfaceId, TensionState, Thread, ThreadId, Weave, WeaveId, WriterId,
+    StrandId, SurfaceId, TensionState, Thread, ThreadId, Weave, WeaveError, WeaveId, WriterId,
 };
 use time::OffsetDateTime;
 
@@ -133,4 +133,38 @@ fn import_refuses_an_encoding_it_cannot_verify() {
             if encoding == "base64"),
         "got {error:?}"
     );
+}
+
+/// The recorded weave hash commits to each thread's writer and channels, so an
+/// edit that widens either one no longer matches it. The hash is unkeyed: it
+/// catches an edit, not someone who also recomputes the hash.
+#[test]
+fn import_refuses_an_artifact_edited_to_widen_authority() {
+    let mut extra_channel = artifact();
+    extra_channel.record.threads[0]
+        .holds_under
+        .push(Channel::Deliberate);
+
+    let mut other_writer = artifact();
+    other_writer.record.threads[0].writer = WriterId::new("familiar:self");
+
+    let mut extra_thread = artifact();
+    let mut added = extra_thread.record.threads[0].clone();
+    added.writer = WriterId::new("familiar:self");
+    extra_thread.record.threads.push(added);
+
+    for (label, edited) in [
+        ("an extra channel", extra_channel),
+        ("another writer", other_writer),
+        ("an extra thread", extra_thread),
+    ] {
+        let error = import_weave(edited, pattern()).unwrap_err();
+        assert!(
+            matches!(
+                error,
+                PortabilityError::Weave(WeaveError::HashMismatch { .. })
+            ),
+            "{label}: got {error:?}"
+        );
+    }
 }
