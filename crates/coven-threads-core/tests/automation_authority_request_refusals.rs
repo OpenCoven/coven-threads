@@ -322,3 +322,21 @@ fn a_grant_used_past_its_bound_is_refused() {
         Err("recurring_grant_usage_invalid")
     );
 }
+
+#[test]
+fn work_without_a_safe_proposal_form_never_becomes_a_proposal() {
+    // R3: with a proposal form it degrades, without one it needs approval.
+    let r3 = vector("04-r3-publication-proposal-only");
+    let mut low_risk = vector("02-r1-narrow-recurring-permit");
+    low_risk["policy"]["recurring_grants"] = json!([]);
+    for (body, without_proposal) in [(&r3, "requires_approval"), (&low_risk, "reject")] {
+        let outcome = |proposal_safe: bool| {
+            let request = altered(&body["request"], Domain::Request, |request| {
+                request["action"]["proposal_safe"] = json!(proposal_safe);
+            });
+            evaluate(&request, &body["policy"]).unwrap()["outcome"].clone()
+        };
+        assert_eq!(outcome(true), "degrade_to_proposal");
+        assert_eq!(outcome(false), without_proposal);
+    }
+}
