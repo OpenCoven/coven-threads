@@ -330,3 +330,50 @@ fn a_request_or_approval_has_no_dispatch_disposition() {
         }
     }
 }
+
+#[test]
+fn a_consumption_must_bind_the_run_it_launches() {
+    let chain = Chain::of("10-single-use-approval-consumed");
+    assert_eq!(chain.refusal(), None);
+    let chain = chain.with_last(|event| event["consumption"] = Value::Null);
+    assert_eq!(chain.refusal(), Some("consumption_binding_missing"));
+}
+
+#[test]
+fn a_consumption_must_authorize_the_launch_it_is_part_of() {
+    let chain = Chain::of("10-single-use-approval-consumed");
+    assert_eq!(chain.refusal(), None);
+    for (name, value) in [
+        ("execution_phase", "queued"),
+        ("execution_phase", "running"),
+        ("dispatch_disposition", "not_applicable"),
+        ("dispatch_disposition", "cancel_before_launch"),
+    ] {
+        let chain = chain.with_last(|event| event[name] = json!(value));
+        assert_eq!(
+            chain.refusal(),
+            Some("consumption_disposition_invalid"),
+            "{name}: {value}"
+        );
+    }
+}
+
+#[test]
+fn only_a_consumption_binds_a_run() {
+    let consumption = Chain::of("10-single-use-approval-consumed").events[2]["consumption"].clone();
+    // The last events are `reject`, `expire` and `revoke`.
+    for name in [
+        "11-requested-rejected",
+        "11-requested-expired",
+        "16-revocation-dispatching",
+    ] {
+        let chain = Chain::of(name);
+        assert_eq!(chain.refusal(), None, "{name}");
+        let chain = chain.with_last(|event| event["consumption"] = consumption.clone());
+        assert_eq!(
+            chain.refusal(),
+            Some("lifecycle_consumption_unexpected"),
+            "{name}"
+        );
+    }
+}
