@@ -636,3 +636,20 @@ fn a_dispatch_binding_commits_to_the_request_decision_and_exact_snapshot() {
         assert!(seen.insert(binding), "{change} kept an earlier binding");
     }
 }
+
+#[test]
+fn a_dispatch_is_refused_from_the_instant_its_request_expires() {
+    let valid = permit();
+    assert_eq!(
+        valid["request"]["replay"]["expires_at"],
+        "2026-09-03T14:00:00Z"
+    );
+    for (now, refusal) in [
+        ("2026-09-03T13:59:59Z", None),
+        ("2026-09-03T14:00:00Z", Some("request_expired")),
+    ] {
+        let mut bundle = valid.clone();
+        bundle["snapshot"]["now"] = json!(now);
+        assert_eq!(dispatch_refusal(&bundle), refusal, "at {now}");
+    }
+}
