@@ -106,3 +106,40 @@ fn unknown_and_repeated_scopes_are_refused() {
         Some("scope_kind_unknown")
     );
 }
+
+#[test]
+fn filesystem_scopes_stay_inside_their_root() {
+    let refusal_of = |root: &str, path: &str, recursive: bool| {
+        refusal(&with_scopes(json!([file_scope(root, path, recursive)])))
+    };
+    for root in ["project", "workspace"] {
+        assert_eq!(refusal_of(root, "reports/daily.md", false), None);
+    }
+    assert_eq!(
+        refusal_of("home", "reports/daily.md", false),
+        Some("schema_enum")
+    );
+    for path in [
+        "/etc/passwd",
+        "\\etc\\passwd",
+        "../other/file.md",
+        "reports/../../file.md",
+        ".",
+    ] {
+        assert_eq!(
+            refusal_of("workspace", path, false),
+            Some("scope_too_broad"),
+            "{path}"
+        );
+    }
+    // A recursive grant names at least two levels; one level is fine alone.
+    assert_eq!(refusal_of("workspace", "reports/2026", true), None);
+    assert_eq!(refusal_of("workspace", "reports", false), None);
+    for path in ["reports", "reports/"] {
+        assert_eq!(
+            refusal_of("workspace", path, true),
+            Some("scope_too_broad"),
+            "recursive {path}"
+        );
+    }
+}
