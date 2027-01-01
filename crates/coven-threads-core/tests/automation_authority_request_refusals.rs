@@ -1,0 +1,57 @@
+//! Request, decision and proposal refusals that the Rust port enforces but
+//! that no conformance vector reaches. Each test starts from an artifact that
+//! passes, changes one thing, signs again and expects the exact code.
+
+#[path = "support/automation_authority.rs"]
+mod support;
+
+use coven_threads_core::automation_authority::{
+    adopt_authorization_request, validate_authorization_request, Domain,
+};
+use serde_json::{json, Value};
+use support::{altered, code, keyring, resign, vector, Ring};
+
+/// A valid R1 request that writes one file.
+fn request() -> Value {
+    resign(
+        &vector("02-r1-narrow-recurring-permit")["request"],
+        Domain::Request,
+    )
+}
+
+fn refusal(request: &Value) -> Option<&'static str> {
+    code(validate_authorization_request(request, &keyring(), &Ring))
+}
+
+#[test]
+fn a_request_must_expire_after_it_is_issued() {
+    let valid = request();
+    assert_eq!(refusal(&valid), None);
+    for expires_at in ["2026-09-03T13:00:00Z", "2026-09-03T12:59:59Z"] {
+        let request = altered(&valid, Domain::Request, |request| {
+            request["replay"]["expires_at"] = json!(expires_at);
+        });
+        assert_eq!(
+            refusal(&request),
+            Some("request_invalid_interval"),
+            "issued at 13:00:00, expires at {expires_at}"
+        );
+    }
+}
+
+#[test]
+fn an_expired_request_is_not_adoptable() {
+    let request = request();
+    let adopt = |now: &str| {
+        code(adopt_authorization_request(
+            &request,
+            None,
+            &keyring(),
+            &Ring,
+            Some(&json!(now)),
+        ))
+    };
+    assert_eq!(adopt("2026-09-03T13:59:59Z"), None);
+    // The expiry instant itself is already too late.
+    assert_eq!(adopt("2026-09-03T14:00:00Z"), Some("request_expired"));
+}
