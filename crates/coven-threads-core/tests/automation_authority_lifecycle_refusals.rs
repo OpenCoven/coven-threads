@@ -238,3 +238,95 @@ fn single_use_consumption_must_match_the_approved_operation() {
         );
     }
 }
+
+#[test]
+fn a_rejection_or_expiry_must_identify_the_occurrence_it_stops() {
+    for (name, other, refusal) in [
+        (
+            "11-requested-rejected",
+            "expired_no_launch",
+            "rejection_occurrence_missing",
+        ),
+        (
+            "11-requested-expired",
+            "rejected_no_launch",
+            "expiration_occurrence_missing",
+        ),
+    ] {
+        let chain = Chain::of(name);
+        assert_eq!(chain.refusal(), None, "{name}");
+        let unnamed = chain.with_last(|event| event["occurrence_disposition"] = Value::Null);
+        assert_eq!(unnamed.refusal(), Some(refusal), "{name}: none");
+        // The other kind's disposition does not stand in for this one.
+        let swapped = chain.with_last(|event| {
+            event["occurrence_disposition"]["disposition"] = json!(other);
+        });
+        assert_eq!(swapped.refusal(), Some(refusal), "{name}: {other}");
+    }
+}
+
+#[test]
+fn only_a_rejection_or_expiry_carries_a_no_launch_occurrence() {
+    let disposition =
+        Chain::of("11-requested-rejected").events[1]["occurrence_disposition"].clone();
+    // The last events are `revoke` and `consume`.
+    for name in ["11-requested-revoked", "10-single-use-approval-consumed"] {
+        let chain = Chain::of(name);
+        assert_eq!(chain.refusal(), None, "{name}");
+        let chain = chain.with_last(|event| {
+            event["occurrence_disposition"] = disposition.clone();
+        });
+        assert_eq!(
+            chain.refusal(),
+            Some("lifecycle_occurrence_disposition_unexpected"),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn a_revocation_before_launch_must_cancel_the_launch() {
+    for phase in ["not_started", "queued", "dispatching"] {
+        let chain = Chain::of("16-revocation-queued")
+            .with_last(|event| event["execution_phase"] = json!(phase));
+        assert_eq!(chain.refusal(), None, "{phase}");
+        for disposition in [
+            "not_applicable",
+            "launch_authorized",
+            "request_cooperative_cancel",
+            "external_effects_not_rolled_back",
+        ] {
+            let chain = chain.with_last(|event| event["dispatch_disposition"] = json!(disposition));
+            assert_eq!(
+                chain.refusal(),
+                Some("revocation_disposition_invalid"),
+                "{phase}: {disposition}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_request_or_approval_has_no_dispatch_disposition() {
+    let approving = {
+        let mut chain = Chain::of("16-revocation-queued");
+        chain.events.truncate(2);
+        chain
+    };
+    let mut requesting = approving.clone();
+    requesting.events.truncate(1);
+    for chain in [requesting, approving] {
+        assert_eq!(chain.refusal(), None);
+        for (name, value) in [
+            ("execution_phase", "queued"),
+            ("dispatch_disposition", "launch_authorized"),
+        ] {
+            let chain = chain.with_last(|event| event[name] = json!(value));
+            assert_eq!(
+                chain.refusal(),
+                Some("lifecycle_disposition_invalid"),
+                "{name}"
+            );
+        }
+    }
+}
