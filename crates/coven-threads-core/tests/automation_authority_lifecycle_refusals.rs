@@ -5,9 +5,13 @@
 #[path = "support/automation_authority.rs"]
 mod support;
 
-use coven_threads_core::automation_authority::{apply_lifecycle_event, Domain, LifecycleState};
+use coven_threads_core::automation_authority::{
+    apply_lifecycle_event, consume_decision, validate_proposal, Domain, LifecycleState,
+};
 use serde_json::{json, Value};
-use support::{altered, code, digest, keyring, resign, vector, Ring};
+use support::{
+    altered, code, digest, keyring, resign, sign_as, vector, Ring, ALICE, AUDITOR, OWNER,
+};
 
 /// An approval and the signed events that concern it.
 #[derive(Clone)]
@@ -374,6 +378,62 @@ fn only_a_consumption_binds_a_run() {
             chain.refusal(),
             Some("lifecycle_consumption_unexpected"),
             "{name}"
+        );
+    }
+}
+
+/// The keys in the test keyring that are not the Threads authority's.
+const OTHER_ROLES: [&str; 3] = [ALICE, OWNER, AUDITOR];
+
+#[test]
+fn only_the_threads_authority_signs_a_decision() {
+    let decision = resign(
+        &vector("10-decision-consumption-replay")["decision"],
+        Domain::Decision,
+    );
+    let consume = |decision: &Value| code(consume_decision(decision, None, &keyring(), &Ring));
+    assert_eq!(consume(&decision), None);
+    for key_id in OTHER_ROLES {
+        let forged = sign_as(&decision, Domain::Decision, key_id);
+        assert_eq!(
+            consume(&forged),
+            Some("integrity_role_mismatch"),
+            "{key_id}"
+        );
+    }
+}
+
+#[test]
+fn only_the_threads_authority_signs_a_proposal() {
+    let proposal = resign(
+        &vector("09-proposal-has-no-protected-effect")["proposal"],
+        Domain::Proposal,
+    );
+    let validate = |proposal: &Value| code(validate_proposal(proposal, &keyring(), &Ring));
+    assert_eq!(validate(&proposal), None);
+    for key_id in OTHER_ROLES {
+        let forged = sign_as(&proposal, Domain::Proposal, key_id);
+        assert_eq!(
+            validate(&forged),
+            Some("integrity_role_mismatch"),
+            "{key_id}"
+        );
+    }
+}
+
+#[test]
+fn only_the_threads_authority_signs_a_lifecycle_event() {
+    let mut chain = Chain::of("16-revocation-queued");
+    chain.events.truncate(2);
+    assert_eq!(chain.refusal(), None);
+    // ALICE approved this operation, yet cannot record that it is approved.
+    for key_id in OTHER_ROLES {
+        let mut forged = chain.clone();
+        forged.events[1] = sign_as(&chain.events[1], Domain::ApprovalEvent, key_id);
+        assert_eq!(
+            forged.refusal(),
+            Some("integrity_role_mismatch"),
+            "{key_id}"
         );
     }
 }
