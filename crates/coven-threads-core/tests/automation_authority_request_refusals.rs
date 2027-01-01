@@ -305,12 +305,38 @@ fn a_recurring_grant_permits_only_what_it_was_issued_for() {
             "{field}"
         );
         assert_eq!(decision["scopes"], json!([]), "{field}");
-        // A grant for another scope still lists its capability, although the
-        // outcome confers nothing; only the other mismatches leave none.
-        if field != "scopes" {
-            assert_eq!(decision["granted_capabilities"], json!([]), "{field}");
-        }
+        assert_eq!(decision["granted_capabilities"], json!([]), "{field}");
     }
+}
+
+#[test]
+fn only_a_decision_that_can_lead_to_a_launch_lists_granted_capabilities() {
+    let base = vector("02-r1-narrow-recurring-permit");
+    let mut elsewhere = base["policy"].clone();
+    elsewhere["recurring_grants"][0]["scopes"] =
+        json!([file_scope("workspace", "reports/other.md", false)]);
+    let denied = json!([{
+        "capability": "artifact.write",
+        "reason_code": "capability_not_granted",
+    }]);
+    for (proposal_safe, outcome) in [(true, "degrade_to_proposal"), (false, "reject")] {
+        let request = altered(&base["request"], Domain::Request, |request| {
+            request["action"]["proposal_safe"] = json!(proposal_safe);
+        });
+        let decision = evaluate(&request, &elsewhere).unwrap();
+        assert_eq!(decision["outcome"], outcome);
+        assert_eq!(decision["granted_capabilities"], json!([]), "{outcome}");
+        assert_eq!(decision["denied_capabilities"], denied, "{outcome}");
+    }
+
+    // An approval can still launch this one, so it keeps what its grant covers.
+    let imported = altered(&base["request"], Domain::Request, |request| {
+        request["conditions"] = json!(["automation_imported"]);
+    });
+    let decision = evaluate(&imported, &base["policy"]).unwrap();
+    assert_eq!(decision["outcome"], "requires_approval");
+    assert_eq!(decision["granted_capabilities"], json!(["artifact.write"]));
+    assert_eq!(decision["denied_capabilities"], json!([]));
 }
 
 #[test]

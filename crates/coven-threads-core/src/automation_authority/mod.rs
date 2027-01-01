@@ -9,14 +9,15 @@
 //! a refusal by its first code alone. The JavaScript validator stays the
 //! reference: where the two disagree, this port is wrong.
 //!
-//! Ported here, and checked against all 133 conformance vectors:
+//! Ported here, and checked against all 143 conformance vectors:
 //!
 //! - [`strict_parse_json`]: the profile's strict I-JSON parser;
 //! - [`validate_authorization_request`] and [`adopt_authorization_request`];
 //! - [`evaluate_authorization`], which computes the unsigned decision;
 //! - [`validate_decision`], [`verify_decision_bundle`] and [`consume_decision`];
 //! - [`validate_consumption_snapshot`] and [`validate_approval`];
-//! - [`apply_lifecycle_event`] and [`verify_lifecycle_chain`];
+//! - [`apply_lifecycle_event`] and [`verify_lifecycle_chain`], and their
+//!   `_for_request` forms, which also take the request the chain concerns;
 //! - [`verify_dispatch`], the check before a launch;
 //! - [`validate_proposal`] and [`authorize_evidence_read`];
 //! - [`canonical_digest`] and [`sign_artifact`], the integrity primitives.
@@ -60,7 +61,10 @@ pub use evaluate::evaluate_authorization;
 pub use evidence::authorize_evidence_read;
 pub use json::{strict_parse_json, MAX_DEPTH};
 pub use keys::{sign_artifact, ArtifactSigner, Keyring, SignatureVerifier};
-pub use lifecycle::{apply_lifecycle_event, verify_lifecycle_chain, LifecycleState};
+pub use lifecycle::{
+    apply_lifecycle_event, apply_lifecycle_event_for_request, verify_lifecycle_chain,
+    verify_lifecycle_chain_for_request, LifecycleState,
+};
 pub use proposal::validate_proposal;
 pub use request::{adopt_authorization_request, validate_authorization_request, AdoptionState};
 pub use snapshot::validate_consumption_snapshot;
@@ -174,6 +178,8 @@ codes! {
     LifecycleApprovalMismatch => "lifecycle_approval_mismatch",
     LifecycleApprovalPremature => "lifecycle_approval_premature",
     LifecycleOccurrenceMismatch => "lifecycle_occurrence_mismatch",
+    LifecycleRequestMissing => "lifecycle_request_missing",
+    LifecycleRequestMismatch => "lifecycle_request_mismatch",
     LifecycleReplay => "lifecycle_replay",
     LifecycleSubjectMismatch => "lifecycle_subject_mismatch",
     LifecycleStateForged => "lifecycle_state_forged",

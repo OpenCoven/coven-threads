@@ -335,9 +335,11 @@ Revocation disposition is explicit:
 - before launch (`not_started`, `queued`, or `dispatching`):
   `cancel_before_launch`;
 - while running: `request_cooperative_cancel` or
-  `external_effects_not_rolled_back`.
+  `external_effects_not_rolled_back`;
+- after the run ended (`completed`): `external_effects_not_rolled_back`;
+- when no run is concerned (`not_applicable`): `not_applicable`.
 
-The latter is deliberately honest: the profile does not claim rollback or
+`external_effects_not_rolled_back` is deliberately honest: the profile does not claim rollback or
 exactly-once external effects.
 
 Rejection and expiry also have explicit no-launch dispositions:
@@ -346,10 +348,29 @@ Rejection and expiry also have explicit no-launch dispositions:
 `rejected_no_launch` or `expired_no_launch`. They are dispositions, not
 successful runs.
 
+A rejection or expiry from `requested` MUST name the occurrence and run of the
+request whose digest it binds. The verifier needs that request to check this.
+A single-use approval of the same request, which binds the same run, may stand
+in for it. With neither, the event is refused.
+
+> **Errata 4 and 5 (2027-01-01, #174, decided by Val):** the two revocation
+> phases after `running` and the paragraph above were added. Before, any
+> disposition was accepted in those phases, and the run was compared only when
+> the caller supplied a single-use approval. No artifact shape changes, and the
+> profile version stays `1.0.0`.
+
 ## 8. Degrade to proposal
 
-A proposal-only decision grants no protected effect. Its proposal artifact MUST
-state:
+A proposal-only decision grants no protected effect. It and a `reject`
+decision list no `granted_capabilities`, even when a recurring grant covers a
+requested capability; each requested capability is listed as denied. A
+`requires_approval` decision still lists what a grant covers.
+
+> **Erratum 3 (2027-01-01, #174, decided by Val):** the rule on
+> `granted_capabilities` was added. It changes the content, and so the digest,
+> of the decisions it affects. None of them can be dispatched or consumed.
+
+The proposal artifact MUST state:
 
 - `status: "not_executed"`;
 - `protected_effects_performed: false`;

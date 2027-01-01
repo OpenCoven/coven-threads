@@ -113,7 +113,11 @@ function validateManifest(manifest) {
 function lifecycleState(body, keyring) {
   let state = null;
   for (const event of body.events) {
-    state = applyLifecycleEvent(state, event, { approval: body.approval, keyring });
+    state = applyLifecycleEvent(state, event, {
+      approval: body.approval,
+      request: body.request,
+      keyring,
+    });
   }
   return state;
 }
@@ -191,6 +195,7 @@ function execute(vector, body, keyring) {
       if (body.replay_last) {
         applyLifecycleEvent(state, body.events.at(-1), {
           approval: body.approval,
+          request: body.request,
           keyring,
         });
       }

@@ -44,7 +44,7 @@ new adoption decision before execution.
 ## Portable artifacts
 
 The versioned schemas, validator, public conformance keyring, exact manifest,
-and 133 vectors are under
+and 143 vectors are under
 [`profiles/automation-authority/v1/`](../profiles/automation-authority/v1/).
 The normative contract is
 [`specs/AUTOMATION-AUTHORITY-PROFILE-v1.md`](../specs/AUTOMATION-AUTHORITY-PROFILE-v1.md).

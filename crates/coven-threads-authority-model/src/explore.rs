@@ -50,6 +50,15 @@ const OCCURRENCE_DISPOSITIONS: [Option<OccurrenceDisposition>; 5] = [
     }),
 ];
 
+/// Whether the approval and the request accompany an event of `kind`. Only a
+/// rejection or expiry reads the request, so the others never vary it.
+fn supplied(kind: Kind) -> impl Iterator<Item = (bool, bool)> {
+    let reads_request = matches!(kind, Kind::Reject | Kind::Expire);
+    [(false, false), (true, false), (false, true), (true, true)]
+        .into_iter()
+        .filter(move |(_, request)| reads_request || !request)
+}
+
 /// The event space the explorer enumerates: every combination of the
 /// authority-relevant claims, with the kind's consistent `(phase,
 /// disposition)` pair and one pair that is malformed for every kind. The
@@ -72,7 +81,7 @@ pub fn authority_core_space() -> Vec<Event> {
                                 for digest in
                                     [DigestClaim::Null, DigestClaim::Matching, DigestClaim::Other]
                                 {
-                                    for approval_supplied in [false, true] {
+                                    for (approval_supplied, request_supplied) in supplied(kind) {
                                         for consumption in
                                             std::iter::once(None).chain(Binding::ALL.map(Some))
                                         {
@@ -86,6 +95,7 @@ pub fn authority_core_space() -> Vec<Event> {
                                                     subject,
                                                     digest,
                                                     approval_supplied,
+                                                    request_supplied,
                                                     phase: dispositions.0,
                                                     disposition: dispositions.1,
                                                     consumption,
@@ -207,7 +217,7 @@ pub fn explore(variant: Variant, approval: Approval, space: &[Event]) -> Explora
 #[must_use]
 pub fn describe(event: Event) -> String {
     format!(
-        "{} {}->{} seq={:?} prev={:?} subject={:?} digest={:?} approval={} phase={} disposition={} consumption={:?} occurrence_disposition={:?}",
+        "{} {}->{} seq={:?} prev={:?} subject={:?} digest={:?} approval={} request={} phase={} disposition={} consumption={:?} occurrence_disposition={:?}",
         event.kind.as_str(),
         event.from.as_str(),
         event.to.as_str(),
@@ -216,6 +226,7 @@ pub fn describe(event: Event) -> String {
         event.subject,
         event.digest,
         if event.approval_supplied { "supplied" } else { "absent" },
+        if event.request_supplied { "supplied" } else { "absent" },
         event.phase.as_str(),
         event.disposition.as_str(),
         event.consumption.map(|b| b.occurrence),

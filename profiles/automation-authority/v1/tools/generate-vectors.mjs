@@ -595,6 +595,14 @@ for (const [name, field, value] of [
     policy: mismatchedPolicy,
   }, { outcome: "degrade_to_proposal" });
 }
+// Erratum 3: a grant that covers the capability in another scope grants nothing.
+const otherScopePolicy = structuredClone(r1Policy);
+otherScopePolicy.recurring_grants[0].scopes[0].path = "reports/other.md";
+add("02-recurring-grant-scope-mismatch-grants-nothing", 2, "positive", "verify_decision", {
+  request: r1,
+  policy: otherScopePolicy,
+  decision: decision(r1, otherScopePolicy),
+}, { outcome: "degrade_to_proposal" });
 
 const r2 = request({
   id: "r2-migration",
@@ -1374,6 +1382,63 @@ add("16-running-revocation-cannot-claim-rollback", 16, "negative", "lifecycle", 
     disposition: "cancel_before_launch",
   }),
 }, { error: "revocation_disposition_invalid" });
+
+// Errata 4 and 5: chains that end before approval.
+function endedBeforeApproval(type, target, options) {
+  const first = event(r2Approval, 1, null, "required", "requested", "request");
+  const head = `sha256:${canonicalDigest(first, "opencoven:automation-approval-event:v1")}`;
+  return [first, event(r2Approval, 2, head, "requested", target, type, options)];
+}
+const noLaunch = (type, target, runId = r2.execution.run_id) =>
+  endedBeforeApproval(type, target, {
+    phase: "not_started",
+    disposition: `no_launch_${target}`,
+    occurrenceDisposition: {
+      occurrence_id: r2.execution.occurrence_id,
+      run_id: runId,
+      disposition: `${target}_no_launch`,
+    },
+  });
+add("11-rejection-before-approval-names-its-run", 11, "positive", "lifecycle", {
+  request: r2,
+  events: noLaunch("reject", "rejected"),
+});
+add("11-expiry-before-approval-names-its-run", 11, "positive", "lifecycle", {
+  request: r2,
+  events: noLaunch("expire", "expired"),
+});
+add("11-rejection-cannot-name-another-run", 11, "negative", "lifecycle", {
+  request: r2,
+  events: noLaunch("reject", "rejected", "run:other"),
+}, { error: "lifecycle_occurrence_mismatch" });
+add("11-rejection-before-approval-requires-the-request", 11, "negative", "lifecycle", {
+  events: noLaunch("reject", "rejected"),
+}, { error: "lifecycle_request_missing" });
+add("11-expiry-cannot-end-another-request", 11, "negative", "lifecycle", {
+  request: r1,
+  events: noLaunch("expire", "expired"),
+}, { error: "lifecycle_request_mismatch" });
+for (const [id, phase, disposition, error] of [
+  ["16-revocation-completed", "completed", "external_effects_not_rolled_back"],
+  ["16-revocation-without-a-run", "not_applicable", "not_applicable"],
+  [
+    "16-completed-revocation-cannot-claim-cancellation",
+    "completed",
+    "cancel_before_launch",
+    "revocation_disposition_invalid",
+  ],
+  [
+    "16-revocation-without-a-run-cannot-claim-a-launch",
+    "not_applicable",
+    "launch_authorized",
+    "revocation_disposition_invalid",
+  ],
+]) {
+  add(id, 16, error ? "negative" : "positive", "lifecycle", {
+    approval: r2Approval,
+    events: endedBeforeApproval("revoke", "revoked", { phase, disposition }),
+  }, error ? { error } : {});
+}
 
 const tamperedDecision = structuredClone(r1Decision);
 tamperedDecision.reason_codes = ["forged_reason"];

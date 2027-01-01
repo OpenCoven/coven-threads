@@ -8,7 +8,7 @@ use super::approval::approval_key;
 use super::canonical::{canonical_digest, canonicalize};
 use super::decision::{validate_decision, verify_decision_bundle};
 use super::keys::{Keyring, SignatureVerifier};
-use super::lifecycle::verify_lifecycle_chain;
+use super::lifecycle::verify_lifecycle_chain_for_request;
 use super::request::{validate_authorization_request, validate_capabilities};
 use super::shape::{self, exact_fields};
 use super::snapshot::validate_consumption_snapshot;
@@ -748,9 +748,14 @@ pub fn verify_dispatch(
                 "$",
             );
         }
-        let lifecycle = verify_lifecycle_chain(
+        let lifecycle = verify_lifecycle_chain_for_request(
             lifecycle_events,
             Some(approval),
+            Some(if recurring {
+                authorization_request
+            } else {
+                request
+            }),
             keyring,
             verifier,
             snapshot.get("now"),

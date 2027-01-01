@@ -1,4 +1,4 @@
-//! Runs all 133 automation-authority conformance vectors against the Rust
+//! Runs all 143 automation-authority conformance vectors against the Rust
 //! port, invoked and judged as `profiles/automation-authority/v1/
 //! run-vectors.mjs` invokes and judges them: a positive vector must succeed
 //! with its expected outcome, and a negative one must fail with exactly its
@@ -10,10 +10,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use coven_threads_core::automation_authority::{
-    adopt_authorization_request, apply_lifecycle_event, authorize_evidence_read, consume_decision,
-    evaluate_authorization, strict_parse_json, validate_approval, validate_authorization_request,
-    validate_consumption_snapshot, validate_proposal, verify_decision_bundle, verify_dispatch,
-    AdoptionState, AuthorityResult, ConsumptionState, Keyring, LifecycleState, SignatureVerifier,
+    adopt_authorization_request, apply_lifecycle_event_for_request, authorize_evidence_read,
+    consume_decision, evaluate_authorization, strict_parse_json, validate_approval,
+    validate_authorization_request, validate_consumption_snapshot, validate_proposal,
+    verify_decision_bundle, verify_dispatch, AdoptionState, AuthorityResult, ConsumptionState,
+    Keyring, LifecycleState, SignatureVerifier,
 };
 use ring::signature::{UnparsedPublicKey, ED25519};
 use serde_json::{json, Value};
@@ -145,19 +146,21 @@ fn execute(operation: &str, body: &Value, keyring: &Keyring) -> AuthorityResult<
             let events = body["events"].as_array().unwrap();
             let mut state: Option<LifecycleState> = None;
             for event in events {
-                state = Some(apply_lifecycle_event(
+                state = Some(apply_lifecycle_event_for_request(
                     state.as_ref(),
                     event,
                     body.get("approval"),
+                    body.get("request"),
                     keyring,
                     &Ring,
                 )?);
             }
             if body["replay_last"] == true {
-                apply_lifecycle_event(
+                apply_lifecycle_event_for_request(
                     state.as_ref(),
                     events.last().unwrap_or(&Value::Null),
                     body.get("approval"),
+                    body.get("request"),
                     keyring,
                     &Ring,
                 )?;
@@ -223,7 +226,7 @@ fn every_vector_matches_the_reference() {
     let manifest = read(&profile().join("manifest.json"));
     let keyring = keyring();
     let vectors = manifest["vectors"].as_array().unwrap();
-    assert_eq!(vectors.len(), 133);
+    assert_eq!(vectors.len(), 143);
     assert!(
         vectors
             .iter()
@@ -268,7 +271,7 @@ fn every_vector_matches_the_reference() {
     }
     assert!(
         failures.is_empty(),
-        "{} of 133 vectors failed:\n{}",
+        "{} of 143 vectors failed:\n{}",
         failures.len(),
         failures.join("\n")
     );

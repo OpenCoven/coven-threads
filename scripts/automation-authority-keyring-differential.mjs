@@ -31,7 +31,7 @@ const references = {
   evidence_read: (body, keyring) => V.authorizeEvidenceRead(body.read, body.evidence, { keyring, now: body.now }),
   lifecycle: (body, keyring) => {
     let state = null;
-    for (const event of body.events) state = V.applyLifecycleEvent(state, event, { approval: body.approval, keyring });
+    for (const event of body.events) state = V.applyLifecycleEvent(state, event, { approval: body.approval, request: body.request, keyring });
     return state;
   },
 };
@@ -47,9 +47,17 @@ function answer(operation, body, keys) {
 // Project every signed artifact in positive vectors through its production
 // validator, including approval/consumption records embedded in dispatches.
 // This isolates key verification from unrelated decision/lifecycle checks.
+// A vector may bring its own key for artifacts it signs itself.
+function keysFor(body) {
+  const own = body.keyring_mutation;
+  if (!own) return keys;
+  if (own.remove) throw new Error("a positive vector cannot remove part of a key");
+  return { ...keys, [own.key_id]: { ...keys[own.key_id], ...own.set } };
+}
 const sources = read("manifest.json").vectors.filter((vector) => vector.kind === "positive");
 for (const vector of sources) {
   const sourceBody = read(`vectors/${vector.file}`);
+  const sourceKeys = keysFor(sourceBody);
   const operations = [
     ["request", "validate_request"], ["decision", "validate_decision"], ["approval", "validate_approval"],
     ["consumption_snapshot", "validate_consumption_snapshot"],
@@ -61,7 +69,7 @@ for (const vector of sources) {
   for (const [sourceMember, operation, targetMember] of operations) {
     const member = targetMember ?? sourceMember;
     const body = { ...sourceBody, [member]: sourceBody[sourceMember] };
-    for (const mutation of keyringCases(keys)) {
+    for (const mutation of keyringCases(sourceKeys)) {
       cases.push({ operation, body, keys: mutation.keys, label: `${vector.id}/${sourceMember}/${mutation.label}` });
       try {
         const expectedAnswer = answer(operation, body, mutation.keys);
@@ -76,9 +84,9 @@ for (const vector of sources) {
       const changed = structuredClone(body);
       if (member === "events") changed.events[0].integrity[field] = value;
       else changed[member].integrity[field] = value;
-      cases.push({ operation, body: changed, keys, label: `${vector.id}/${operation}/tampered:${field}` });
+      cases.push({ operation, body: changed, keys: sourceKeys, label: `${vector.id}/${operation}/tampered:${field}` });
       try {
-        expected.push(answer(operation, changed, keys));
+        expected.push(answer(operation, changed, sourceKeys));
       } catch (error) {
         expected.push({ code: error instanceof V.AuthorityError ? error.code : `THROW:${error.name}`, result: null });
       }

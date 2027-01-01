@@ -219,6 +219,32 @@ fn a_recurring_approval_covers_only_occurrences_under_its_prefix() {
 }
 
 #[test]
+fn a_dispatch_checks_a_rejection_against_the_request_the_approval_answers() {
+    // A recurring approval names no run, so only its own request can.
+    let bundle = recurring();
+    let execution = bundle["approval_authorization_request"]["execution"].clone();
+    let rejected = |run_id: &Value| {
+        relinked(&bundle, |bundle| {
+            let mut reject = vector("11-requested-rejected")["events"][1].clone();
+            reject["approval_id"] = bundle["approval"]["approval_id"].clone();
+            reject["occurrence_disposition"]["occurrence_id"] = execution["occurrence_id"].clone();
+            reject["occurrence_disposition"]["run_id"] = run_id.clone();
+            let request = bundle["lifecycle_events"][0].clone();
+            bundle["lifecycle_events"] = json!([request, reject]);
+            bundle["consumption_snapshot"]["approval_heads"][0]["usage_count"] = json!(0);
+        })
+    };
+    assert_eq!(
+        dispatch_refusal(&rejected(&execution["run_id"])),
+        Some("approval_state_invalid")
+    );
+    assert_eq!(
+        dispatch_refusal(&rejected(&json!("run:other"))),
+        Some("lifecycle_occurrence_mismatch")
+    );
+}
+
+#[test]
 fn a_recurring_approval_names_no_single_run() {
     let valid = recurring()["approval"].clone();
     assert_eq!(approval_refusal(&valid), None);

@@ -352,7 +352,8 @@ pub enum NoLaunch {
 pub struct OccurrenceDisposition {
     /// Its kind.
     pub kind: NoLaunch,
-    /// Whether its occurrence and run are the approval's own.
+    /// Whether its occurrence and run are the request's own, which are also
+    /// those a single-use approval binds.
     pub matches_approval: bool,
 }
 
@@ -376,6 +377,8 @@ pub struct Event {
     pub digest: DigestClaim,
     /// Whether approval evidence accompanies the event.
     pub approval_supplied: bool,
+    /// Whether the request the chain concerns accompanies the event.
+    pub request_supplied: bool,
     /// `execution_phase`
     pub phase: Phase,
     /// `dispatch_disposition`
@@ -428,8 +431,12 @@ pub enum Reason {
     ApprovalMismatch,
     /// A pre-approval event claims an approval digest.
     ApprovalPremature,
-    /// A single-use no-launch disposition names another occurrence.
+    /// A no-launch disposition names another occurrence than the request or
+    /// the single-use approval it is checked against.
     OccurrenceMismatch,
+    /// A request is ended before approval with neither the request nor a
+    /// single-use approval of it to name its run.
+    RequestMissing,
     /// The sequence is stale or skipped.
     Replay,
     /// The event changes the chain's subject.
@@ -452,12 +459,13 @@ pub enum Reason {
 
 impl Reason {
     /// Every reason.
-    pub const ALL: [Reason; 14] = [
+    pub const ALL: [Reason; 15] = [
         Reason::Shape,
         Reason::ApprovalMissing,
         Reason::ApprovalMismatch,
         Reason::ApprovalPremature,
         Reason::OccurrenceMismatch,
+        Reason::RequestMissing,
         Reason::Replay,
         Reason::SubjectMismatch,
         Reason::StateForged,
@@ -584,9 +592,9 @@ pub fn shape_ok(chain: Chain, event: Event) -> bool {
                 event.disposition,
                 Disposition::RequestCooperativeCancel | Disposition::ExternalEffectsNotRolledBack
             ),
-            // §7 constrains revocation before launch and while running; the
-            // profile leaves `not_applicable` and `completed` unconstrained.
-            Phase::NotApplicable | Phase::Completed => true,
+            // Erratum 4: one disposition each where nothing can be stopped.
+            Phase::Completed => event.disposition == Disposition::ExternalEffectsNotRolledBack,
+            Phase::NotApplicable => event.disposition == Disposition::NotApplicable,
         },
         Kind::Consume => {
             event.consumption.is_some()
@@ -623,7 +631,8 @@ pub const fn consume_target(use_: Use) -> State {
 }
 
 /// Appends `event` to `chain`, given `approval` when
-/// `event.approval_supplied`, under `variant`.
+/// `event.approval_supplied` and its request when `event.request_supplied`,
+/// under `variant`.
 ///
 /// # Errors
 ///
@@ -659,17 +668,26 @@ pub fn apply(
         reasons.insert(Reason::ApprovalPremature);
     }
 
-    // A single-use no-launch disposition must name the approved occurrence.
+    // A no-launch disposition must name the single-use approval's occurrence
+    // and, before approval, the request's. One of the two must then be there
+    // to compare with (erratum 5).
     if matches!(event.kind, Kind::Reject | Kind::Expire) {
-        if let Some(Approval {
-            use_: Use::SingleUse,
-        }) = evidence
-        {
-            if let Some(disposition) = event.occurrence_disposition {
-                if !disposition.matches_approval {
-                    reasons.insert(Reason::OccurrenceMismatch);
-                }
-            }
+        let single_use = matches!(
+            evidence,
+            Some(Approval {
+                use_: Use::SingleUse
+            })
+        );
+        let before_approval = event.from == State::Requested;
+        let compared = single_use || (before_approval && event.request_supplied);
+        let names_own_run = event
+            .occurrence_disposition
+            .is_some_and(|disposition| disposition.matches_approval);
+        if compared && !names_own_run {
+            reasons.insert(Reason::OccurrenceMismatch);
+        }
+        if before_approval && !compared {
+            reasons.insert(Reason::RequestMissing);
         }
     }
 

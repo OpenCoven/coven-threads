@@ -25,8 +25,9 @@ use coven_threads_authority_model::lifecycle::{
     SubjectClaim, Use, Variant, MAX_USES_BOUND,
 };
 use coven_threads_core::automation_authority::{
-    apply_lifecycle_event, canonical_digest, canonicalize, sign_artifact, strict_parse_json,
-    ArtifactSigner, AuthorityError, Domain, ErrorCode, Keyring, LifecycleState, SignatureVerifier,
+    apply_lifecycle_event_for_request, canonical_digest, canonicalize, sign_artifact,
+    strict_parse_json, ArtifactSigner, AuthorityError, Domain, ErrorCode, Keyring, LifecycleState,
+    SignatureVerifier,
 };
 use ring::rand::SystemRandom;
 use ring::signature::{Ed25519KeyPair, KeyPair, UnparsedPublicKey, ED25519};
@@ -105,6 +106,7 @@ fn base64(bytes: &[u8]) -> String {
 struct Fixture {
     authority: Signer,
     keyring: Keyring,
+    request: Value,
     single_use: Value,
     recurring: Vec<Value>,
 }
@@ -135,7 +137,21 @@ impl Fixture {
         ]);
         keyring.validate().unwrap();
 
+        // The port reads only the digest and the run of the request, so the
+        // rest is left out.
+        let request = json!({
+            "execution": {
+                "occurrence_id": occurrence_id(Binding { occurrence: 0 }),
+                "run_id": run_id(Binding { occurrence: 0 }),
+            },
+        });
+        let request_digest = json!(format!(
+            "sha256:{}",
+            canonical_digest(&request, Domain::Request.as_str()).unwrap()
+        ));
+
         let mut single = vector_approval("10-single-use-approval-consumed.json");
+        single["request_digest"] = request_digest.clone();
         single["approval_id"] = json!("approval:pilot");
         single["occurrence_id"] = json!(occurrence_id(Binding { occurrence: 0 }));
         single["run_id"] = json!(run_id(Binding { occurrence: 0 }));
@@ -146,6 +162,7 @@ impl Fixture {
                 let mut approval =
                     vector_approval("10-recurring-approval-reuses-bounded-authority.json");
                 approval["approval_id"] = json!("approval:pilot");
+                approval["request_digest"] = request_digest.clone();
                 approval["use"]["max_uses"] = json!(max_uses);
                 approval["use"]["occurrence_prefix"] = json!("occ:daily:");
                 sign_artifact(&approval, Domain::Approval, &principal).unwrap()
@@ -154,6 +171,7 @@ impl Fixture {
         Self {
             authority,
             keyring,
+            request,
             single_use,
             recurring,
         }
@@ -279,7 +297,8 @@ fn run(
 ) -> Result<LifecycleState, AuthorityError> {
     let concrete = concretize(fixture, approval, head, event, serial);
     let evidence = event.approval_supplied.then_some(approval);
-    apply_lifecycle_event(head, &concrete, evidence, &fixture.keyring, &Ring)
+    let request = event.request_supplied.then_some(&fixture.request);
+    apply_lifecycle_event_for_request(head, &concrete, evidence, request, &fixture.keyring, &Ring)
 }
 
 /// The implementation's first codes each model reason may surface as.
@@ -303,6 +322,7 @@ fn codes(reason: Reason) -> &'static [ErrorCode] {
         Reason::ApprovalMismatch => &[ErrorCode::LifecycleApprovalMismatch],
         Reason::ApprovalPremature => &[ErrorCode::LifecycleApprovalPremature],
         Reason::OccurrenceMismatch => &[ErrorCode::LifecycleOccurrenceMismatch],
+        Reason::RequestMissing => &[ErrorCode::LifecycleRequestMissing],
         Reason::Replay => &[ErrorCode::LifecycleReplay],
         Reason::SubjectMismatch => &[ErrorCode::LifecycleSubjectMismatch],
         Reason::StateForged => &[ErrorCode::LifecycleStateForged],
@@ -415,6 +435,10 @@ fn perturbations(event: Event) -> Vec<Event> {
         approval_supplied: !event.approval_supplied,
         ..event
     });
+    out.push(Event {
+        request_supplied: !event.request_supplied,
+        ..event
+    });
     for consumption in std::iter::once(None).chain(Binding::ALL.map(Some)) {
         out.push(Event {
             consumption,
@@ -479,6 +503,7 @@ fn well_formed(kind: Kind, chain: Chain, approval: Approval) -> Event {
             DigestClaim::Null
         },
         approval_supplied: true,
+        request_supplied: true,
         phase,
         disposition,
         consumption: (kind == Kind::Consume).then_some(fresh),
@@ -679,6 +704,7 @@ fn consume_on_an_empty_chain_is_refused() {
         subject: SubjectClaim::Same,
         digest: DigestClaim::Null,
         approval_supplied: true,
+        request_supplied: false,
         phase: Phase::Dispatching,
         disposition: Disposition::LaunchAuthorized,
         consumption: Some(Binding { occurrence: 0 }),

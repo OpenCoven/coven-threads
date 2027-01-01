@@ -1115,12 +1115,9 @@ export function evaluateAuthorization(request, snapshot, { keyring, unsigned = f
     grantMatchesRequest(grant, request, snapshot.now),
   );
   const allowedCapabilities = new Set(matchingGrant?.capabilities ?? []);
-  const granted = request.requested_capabilities.filter(
+  const covered = request.requested_capabilities.filter(
     (capability) => allowedCapabilities.has(capability) && runtimeCapabilities.has(capability),
   );
-  const denied = request.requested_capabilities
-    .filter((capability) => !granted.includes(capability))
-    .map((capability) => ({ capability, reason_code: "capability_not_granted" }));
 
   const grantScopes = new Set((matchingGrant?.scopes ?? []).map(scopeKey));
   const scopes = request.scopes.filter((scope) => grantScopes.has(scopeKey(scope)));
@@ -1134,7 +1131,7 @@ export function evaluateAuthorization(request, snapshot, { keyring, unsigned = f
   ) {
     outcome = "requires_approval";
     reasonCodes = ["new_or_imported_automation_review_required"];
-  } else if (requestedRisk <= 1 && granted.length > 0 && scopes.length > 0) {
+  } else if (requestedRisk <= 1 && covered.length > 0 && scopes.length > 0) {
     outcome = "permit";
     reasonCodes = ["bounded_recurring_grant"];
   } else if (requestedRisk === 2) {
@@ -1158,6 +1155,12 @@ export function evaluateAuthorization(request, snapshot, { keyring, unsigned = f
     degraded = [...request.requested_capabilities];
     reasonCodes = ["no_matching_authority"];
   }
+  // A decision that cannot lead to a launch grants nothing, even what a
+  // recurring grant covers (erratum 3).
+  const granted = ["degrade_to_proposal", "reject"].includes(outcome) ? [] : covered;
+  const denied = request.requested_capabilities
+    .filter((capability) => !granted.includes(capability))
+    .map((capability) => ({ capability, reason_code: "capability_not_granted" }));
 
   const payload = decisionBase(
     request,
@@ -1938,6 +1941,18 @@ function validateLifecycleEvent(event, { keyring } = {}) {
         "running revocation must request cancellation or preserve completed external effects",
       );
     }
+    if (
+      event.execution_phase === "completed" &&
+      event.dispatch_disposition !== "external_effects_not_rolled_back"
+    ) {
+      fail("revocation_disposition_invalid", "a completed run can only keep its external effects");
+    }
+    if (
+      event.execution_phase === "not_applicable" &&
+      event.dispatch_disposition !== "not_applicable"
+    ) {
+      fail("revocation_disposition_invalid", "revocation without a run has no dispatch to dispose of");
+    }
   } else if (event.event === "consume") {
     if (event.consumption === null) {
       fail("consumption_binding_missing", "consumption event must bind the exact per-run operation");
@@ -1970,7 +1985,7 @@ const TRANSITIONS = new Map([
   ["approved:expire", "expired"],
 ]);
 
-export function applyLifecycleEvent(state, event, { approval, keyring } = {}) {
+export function applyLifecycleEvent(state, event, { approval, request, keyring } = {}) {
   validateLifecycleEvent(event, { keyring });
   const needsApprovalEvidence = event.event === "approve" || event.from_state === "approved";
   if (needsApprovalEvidence) {
@@ -1995,6 +2010,26 @@ export function applyLifecycleEvent(state, event, { approval, keyring } = {}) {
       event.occurrence_disposition.run_id !== approval.run_id)
   ) {
     fail("lifecycle_occurrence_mismatch", "no-launch disposition changed the occurrence");
+  }
+  // Before approval only the request names the run that will not launch, or a
+  // single-use approval of that request in its place (erratum 5).
+  if (["reject", "expire"].includes(event.event) && event.from_state === "requested") {
+    if (request !== undefined && request !== null) {
+      if (event.request_digest !== `sha256:${canonicalDigest(request, DOMAIN.request)}`) {
+        fail("lifecycle_request_mismatch", "lifecycle event binds a different request");
+      }
+      if (
+        event.occurrence_disposition.occurrence_id !== request.execution?.occurrence_id ||
+        event.occurrence_disposition.run_id !== request.execution?.run_id
+      ) {
+        fail("lifecycle_occurrence_mismatch", "no-launch disposition names another run");
+      }
+    } else if (
+      approval?.use.kind !== "single_use" ||
+      approval.request_digest !== event.request_digest
+    ) {
+      fail("lifecycle_request_missing", "ending a request before approval requires that request");
+    }
   }
   const expectedSequence = state ? state.sequence + 1 : 1;
   if (event.sequence !== expectedSequence) fail("lifecycle_replay", "event sequence is stale or skipped");
@@ -2074,12 +2109,12 @@ export function applyLifecycleEvent(state, event, { approval, keyring } = {}) {
   };
 }
 
-export function verifyLifecycleChain(events, { approval, keyring, now } = {}) {
+export function verifyLifecycleChain(events, { approval, request, keyring, now } = {}) {
   requireArray(events, "$.lifecycle_events", { nonempty: true });
   validateApproval(approval, { keyring, now });
   let state = null;
   for (const event of events) {
-    state = applyLifecycleEvent(state, event, { approval, keyring });
+    state = applyLifecycleEvent(state, event, { approval, request, keyring });
   }
   return state;
 }
@@ -2621,6 +2656,7 @@ export function verifyDispatch(bundle, { keyring } = {}) {
     }
     const lifecycle = verifyLifecycleChain(lifecycleEvents, {
       approval,
+      request: approval.use.kind === "recurring" ? approvalAuthorizationRequest : request,
       keyring,
       now: snapshot.now,
     });

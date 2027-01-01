@@ -259,7 +259,11 @@ function rebound(body, previous, keys) {
 function lifecycleState(body, keyring) {
   let state = null;
   for (const event of body.events) {
-    state = V.applyLifecycleEvent(state, event, { approval: body.approval, keyring });
+    state = V.applyLifecycleEvent(state, event, {
+      approval: body.approval,
+      request: body.request,
+      keyring,
+    });
   }
   return state;
 }
@@ -307,7 +311,11 @@ function reference(operation, body, keys) {
       case "lifecycle": {
         const state = lifecycleState(body, keyring);
         if (body.replay_last) {
-          V.applyLifecycleEvent(state, body.events.at(-1), { approval: body.approval, keyring });
+          V.applyLifecycleEvent(state, body.events.at(-1), {
+      approval: body.approval,
+      request: body.request,
+      keyring,
+    });
         }
         return { code: null, result: canonical(state) };
       }

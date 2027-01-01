@@ -132,6 +132,18 @@
       }
     },
     {
+      "id": "02-recurring-grant-scope-mismatch-grants-nothing",
+      "category": 2,
+      "kind": "positive",
+      "file": "02-recurring-grant-scope-mismatch-grants-nothing.json",
+      "operation": "verify_decision",
+      "expected": {
+        "ok": true,
+        "error_code": null,
+        "outcome": "degrade_to_proposal"
+      }
+    },
+    {
       "id": "02-recurring-grant-workspace-mismatch",
       "category": 2,
       "kind": "positive",
@@ -840,6 +852,30 @@
       }
     },
     {
+      "id": "11-expiry-before-approval-names-its-run",
+      "category": 11,
+      "kind": "positive",
+      "file": "11-expiry-before-approval-names-its-run.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": true,
+        "error_code": null,
+        "outcome": null
+      }
+    },
+    {
+      "id": "11-expiry-cannot-end-another-request",
+      "category": 11,
+      "kind": "negative",
+      "file": "11-expiry-cannot-end-another-request.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": false,
+        "error_code": "lifecycle_request_mismatch",
+        "outcome": null
+      }
+    },
+    {
       "id": "11-reject-requires-no-launch-disposition",
       "category": 11,
       "kind": "negative",
@@ -848,6 +884,42 @@
       "expected": {
         "ok": false,
         "error_code": "rejection_disposition_invalid",
+        "outcome": null
+      }
+    },
+    {
+      "id": "11-rejection-before-approval-names-its-run",
+      "category": 11,
+      "kind": "positive",
+      "file": "11-rejection-before-approval-names-its-run.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": true,
+        "error_code": null,
+        "outcome": null
+      }
+    },
+    {
+      "id": "11-rejection-before-approval-requires-the-request",
+      "category": 11,
+      "kind": "negative",
+      "file": "11-rejection-before-approval-requires-the-request.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": false,
+        "error_code": "lifecycle_request_missing",
+        "outcome": null
+      }
+    },
+    {
+      "id": "11-rejection-cannot-name-another-run",
+      "category": 11,
+      "kind": "negative",
+      "file": "11-rejection-cannot-name-another-run.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": false,
+        "error_code": "lifecycle_occurrence_mismatch",
         "outcome": null
       }
     },
@@ -1212,6 +1284,18 @@
       }
     },
     {
+      "id": "16-completed-revocation-cannot-claim-cancellation",
+      "category": 16,
+      "kind": "negative",
+      "file": "16-completed-revocation-cannot-claim-cancellation.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": false,
+        "error_code": "revocation_disposition_invalid",
+        "outcome": null
+      }
+    },
+    {
       "id": "16-consume-on-empty-chain-is-refused",
       "category": 16,
       "kind": "negative",
@@ -1220,6 +1304,18 @@
       "expected": {
         "ok": false,
         "error_code": "lifecycle_transition_invalid",
+        "outcome": null
+      }
+    },
+    {
+      "id": "16-revocation-completed",
+      "category": 16,
+      "kind": "positive",
+      "file": "16-revocation-completed.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": true,
+        "error_code": null,
         "outcome": null
       }
     },
@@ -1256,6 +1352,30 @@
       "expected": {
         "ok": true,
         "error_code": null,
+        "outcome": null
+      }
+    },
+    {
+      "id": "16-revocation-without-a-run",
+      "category": 16,
+      "kind": "positive",
+      "file": "16-revocation-without-a-run.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": true,
+        "error_code": null,
+        "outcome": null
+      }
+    },
+    {
+      "id": "16-revocation-without-a-run-cannot-claim-a-launch",
+      "category": 16,
+      "kind": "negative",
+      "file": "16-revocation-without-a-run-cannot-claim-a-launch.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": false,
+        "error_code": "revocation_disposition_invalid",
         "outcome": null
       }
     },

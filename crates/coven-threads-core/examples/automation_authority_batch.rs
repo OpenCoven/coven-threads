@@ -26,8 +26,8 @@
 use std::io::{self, BufRead, Read, Write};
 
 use coven_threads_core::automation_authority::{
-    adopt_authorization_request, apply_lifecycle_event, authorize_evidence_read, canonicalize,
-    consume_decision, evaluate_authorization, strict_parse_json, validate_approval,
+    adopt_authorization_request, apply_lifecycle_event_for_request, authorize_evidence_read,
+    canonicalize, consume_decision, evaluate_authorization, strict_parse_json, validate_approval,
     validate_authorization_request, validate_consumption_snapshot, validate_proposal,
     verify_decision_bundle, verify_dispatch, AdoptionState, AuthorityError, AuthorityResult,
     ConsumptionState, ErrorCode, Keyring, LifecycleState, SignatureVerifier,
@@ -209,12 +209,14 @@ fn lifecycle(body: &Value, keyring: &Keyring) -> AuthorityResult<String> {
         }
     };
     let approval = body.get("approval");
+    let request = body.get("request");
     let mut state: Option<LifecycleState> = None;
     for event in &events {
-        state = Some(apply_lifecycle_event(
+        state = Some(apply_lifecycle_event_for_request(
             state.as_ref(),
             event,
             approval,
+            request,
             keyring,
             &Ring,
         )?);
@@ -227,10 +229,11 @@ fn lifecycle(body: &Value, keyring: &Keyring) -> AuthorityResult<String> {
         Some(_) => true,
     };
     if replay_last {
-        apply_lifecycle_event(
+        apply_lifecycle_event_for_request(
             state.as_ref(),
             events.last().unwrap_or(&Value::Null),
             approval,
+            request,
             keyring,
             &Ring,
         )?;
