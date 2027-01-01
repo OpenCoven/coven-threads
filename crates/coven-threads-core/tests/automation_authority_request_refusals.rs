@@ -375,3 +375,34 @@ fn a_signed_decision_still_needs_a_real_interval_producer_and_single_use() {
         );
     }
 }
+
+#[test]
+fn a_decision_carries_an_approval_profile_exactly_when_it_needs_approval() {
+    let permit = vector("02-r1-narrow-recurring-permit")["decision"].clone();
+    let needs_approval = vector("03-r2-requires-approval")["decision"].clone();
+    let require = |profile: &str, recurring: bool| json!({"profile": profile, "recurring_allowed": recurring});
+    let with = |decision: &Value, requirement: Value| {
+        decision_refusal(decision, |decision| {
+            decision["approval_requirement"] = requirement;
+        })
+    };
+    assert_eq!(with(&permit, Value::Null), None);
+    assert_eq!(with(&needs_approval, require("human_per_run", true)), None);
+    assert_eq!(
+        with(&needs_approval, require("protected_owner_per_run", false)),
+        None
+    );
+
+    assert_eq!(
+        with(&needs_approval, Value::Null),
+        Some("decision_approval_profile_missing")
+    );
+    assert_eq!(
+        with(&permit, require("human_per_run", false)),
+        Some("decision_approval_profile_unexpected")
+    );
+    assert_eq!(
+        with(&needs_approval, require("protected_owner_per_run", true)),
+        Some("decision_recurring_approval_forbidden")
+    );
+}
