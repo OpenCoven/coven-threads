@@ -340,3 +340,38 @@ fn work_without_a_safe_proposal_form_never_becomes_a_proposal() {
         assert_eq!(outcome(false), without_proposal);
     }
 }
+
+fn decision_refusal(decision: &Value, change: impl FnOnce(&mut Value)) -> Option<&'static str> {
+    code(coven_threads_core::automation_authority::validate_decision(
+        &altered(decision, Domain::Decision, change),
+        &keyring(),
+        &Ring,
+    ))
+}
+
+#[test]
+fn a_signed_decision_still_needs_a_real_interval_producer_and_single_use() {
+    let permit = vector("02-r1-narrow-recurring-permit")["decision"].clone();
+    assert_eq!(decision_refusal(&permit, |_| {}), None);
+    assert_eq!(
+        decision_refusal(&permit, |decision| {
+            decision["validity"]["not_after"] = decision["validity"]["not_before"].clone();
+        }),
+        Some("decision_invalid_interval")
+    );
+    assert_eq!(
+        decision_refusal(&permit, |decision| {
+            decision["producer"]["id"] = json!("coven-cave");
+        }),
+        Some("decision_producer_forged")
+    );
+    for dispatches in [0, 2] {
+        assert_eq!(
+            decision_refusal(&permit, |decision| {
+                decision["replay"]["dispatches"] = json!(dispatches);
+            }),
+            Some("decision_replay_policy_invalid"),
+            "{dispatches} dispatches"
+        );
+    }
+}
