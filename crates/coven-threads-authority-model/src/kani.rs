@@ -40,9 +40,8 @@ fn faithful_step_is_safe() {
 /// the count above one.
 #[kani::proof]
 fn single_use_consumed_at_most_once() {
-    let approval = Approval {
-        use_: Use::SingleUse,
-    };
+    let approval = arbitrary_valid_approval();
+    kani::assume(approval.use_ == Use::SingleUse);
     let chain = arbitrary_invariant_chain(approval);
     let event: Event = kani::any();
     if let Ok(next) = apply(Variant::Faithful, chain, approval, event) {

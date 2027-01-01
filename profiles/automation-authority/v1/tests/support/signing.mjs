@@ -123,16 +123,18 @@ export function chain(events, approval, changeLast) {
 /**
  * Replays the lifecycle in vector `name` (its first `length` events), with
  * `changeLast` applied to the last event before it is signed. The approval is
- * supplied unless `withApproval` is false; `request` is supplied when given.
+ * supplied unless `withApproval` is false. The request the approval answers, if
+ * the vector has it, is supplied unless `request` replaces it; null supplies none.
  */
 export function replay(name, changeLast, { length, withApproval = true, request } = {}) {
   const base = vector(name);
   const approval = sign("approval", base.approval);
+  const answered = base.approval_authorization_request ?? base.request;
   let state = null;
   for (const event of chain(base.events.slice(0, length), approval, changeLast)) {
     state = applyLifecycleEvent(state, event, {
       approval: withApproval ? approval : undefined,
-      request,
+      request: request === undefined ? answered : request,
       keyring,
     });
   }

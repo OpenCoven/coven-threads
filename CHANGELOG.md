@@ -10,22 +10,24 @@ All notable changes to `coven-threads-core` are documented here.
   still `1.0.0`. Callers compile unchanged, but three results
   differ:
   - a `degrade_to_proposal` or `reject` decision lists no
-    `granted_capabilities`. The digest of an affected decision changes, so one
-    signed earlier no longer verifies against a fresh evaluation; neither kind
-    could be dispatched or consumed;
+    `granted_capabilities`. The digest of an affected decision changes, so
+    `verify_decision_bundle` refuses one signed earlier, including one that a
+    caller stored and checks again. Neither kind could be dispatched or
+    consumed;
   - a revocation in phase `completed` or `not_applicable` accepts one
     disposition each, and refuses the rest with
     `revocation_disposition_invalid`;
   - a rejection or expiry from `requested` must name the run of its request.
     `apply_lifecycle_event` and `verify_lifecycle_chain` take no request, so
-    they refuse it with `lifecycle_request_missing` unless a single-use
-    approval of that request is supplied. `verify_dispatch` supplies the
-    request itself.
+    they now always refuse it with `lifecycle_request_missing`; a caller that
+    replays such a chain must use the new functions below. `verify_dispatch`
+    supplies the request itself.
 
 ### Added
 
 - `apply_lifecycle_event_for_request` and `verify_lifecycle_chain_for_request`,
-  which take the request the chain concerns, and the error codes
+  which take the request the chain concerns and check that every event binds
+  it, and the error codes
   `lifecycle_request_missing` and `lifecycle_request_mismatch`.
 
 ## [0.3.0] — 2026-12-12 (#144)

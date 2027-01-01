@@ -1173,6 +1173,7 @@ for (const [type, target, phase, disposition] of [
   const requestedDigest =
     `sha256:${canonicalDigest(requested, "opencoven:automation-approval-event:v1")}`;
   add(`11-requested-${target}`, 11, "positive", "lifecycle", {
+    ...(type === "revoke" ? {} : { request: r2 }),
     approval: r2Approval,
     events: [
       requested,
@@ -1389,14 +1390,15 @@ function endedBeforeApproval(type, target, options) {
   const head = `sha256:${canonicalDigest(first, "opencoven:automation-approval-event:v1")}`;
   return [first, event(r2Approval, 2, head, "requested", target, type, options)];
 }
-const noLaunch = (type, target, runId = r2.execution.run_id) =>
+const noLaunch = (type, target, changed = {}) =>
   endedBeforeApproval(type, target, {
     phase: "not_started",
     disposition: `no_launch_${target}`,
     occurrenceDisposition: {
       occurrence_id: r2.execution.occurrence_id,
-      run_id: runId,
+      run_id: r2.execution.run_id,
       disposition: `${target}_no_launch`,
+      ...changed,
     },
   });
 add("11-rejection-before-approval-names-its-run", 11, "positive", "lifecycle", {
@@ -1409,17 +1411,49 @@ add("11-expiry-before-approval-names-its-run", 11, "positive", "lifecycle", {
 });
 add("11-rejection-cannot-name-another-run", 11, "negative", "lifecycle", {
   request: r2,
-  events: noLaunch("reject", "rejected", "run:other"),
+  events: noLaunch("reject", "rejected", { run_id: "run:other" }),
+}, { error: "lifecycle_occurrence_mismatch" });
+add("11-expiry-cannot-name-another-occurrence", 11, "negative", "lifecycle", {
+  request: r2,
+  events: noLaunch("expire", "expired", { occurrence_id: "occ:other" }),
 }, { error: "lifecycle_occurrence_mismatch" });
 add("11-rejection-before-approval-requires-the-request", 11, "negative", "lifecycle", {
   events: noLaunch("reject", "rejected"),
 }, { error: "lifecycle_request_missing" });
+add("11-single-use-approval-cannot-replace-the-request", 11, "negative", "lifecycle", {
+  approval: r2Approval,
+  events: noLaunch("reject", "rejected"),
+}, { error: "lifecycle_request_missing" });
+add("11-revocation-cannot-end-another-request", 11, "negative", "lifecycle", {
+  request: r1,
+  approval: r2Approval,
+  events: endedBeforeApproval("revoke", "revoked", {
+    phase: "queued",
+    disposition: "cancel_before_launch",
+  }),
+}, { error: "lifecycle_request_mismatch" });
 add("11-expiry-cannot-end-another-request", 11, "negative", "lifecycle", {
   request: r1,
   events: noLaunch("expire", "expired"),
 }, { error: "lifecycle_request_mismatch" });
+// A run completed under a recurring approval, which is then revoked.
+add("16-revocation-completed", 16, "positive", "lifecycle", {
+  request: recurringGrantRequest,
+  approval: recurringApproval,
+  events: [
+    ...recurringEventsAfterOne,
+    event(
+      recurringApproval,
+      4,
+      `sha256:${canonicalDigest(firstRecurringConsumption, "opencoven:automation-approval-event:v1")}`,
+      "approved",
+      "revoked",
+      "revoke",
+      { phase: "completed", disposition: "external_effects_not_rolled_back" },
+    ),
+  ],
+});
 for (const [id, phase, disposition, error] of [
-  ["16-revocation-completed", "completed", "external_effects_not_rolled_back"],
   ["16-revocation-without-a-run", "not_applicable", "not_applicable"],
   [
     "16-completed-revocation-cannot-claim-cancellation",

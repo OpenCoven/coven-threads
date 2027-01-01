@@ -7,16 +7,22 @@ mod support;
 
 use coven_threads_core::automation_authority::{
     apply_lifecycle_event, apply_lifecycle_event_for_request, consume_decision, validate_proposal,
-    verify_lifecycle_chain, verify_lifecycle_chain_for_request, Domain, LifecycleState,
+    verify_lifecycle_chain, verify_lifecycle_chain_for_request, AuthorityResult, Domain,
+    LifecycleState,
 };
 use serde_json::{json, Value};
 use support::{
     altered, code, digest, keyring, resign, sign_as, vector, Ring, ALICE, AUDITOR, OWNER,
 };
 
-/// An approval and the signed events that concern it.
+/// The vectors whose request ends before it was approved.
+const ENDED_BEFORE_APPROVAL: [&str; 2] = ["11-requested-rejected", "11-requested-expired"];
+
+/// An approval and the signed events that concern it, with the vector's own
+/// request if it has one.
 #[derive(Clone)]
 struct Chain {
+    request: Option<Value>,
     approval: Value,
     events: Vec<Value>,
 }
@@ -26,6 +32,7 @@ impl Chain {
     fn of(name: &str) -> Self {
         let body = vector(name);
         Self {
+            request: body.get("request").cloned(),
             approval: resign(&body["approval"], Domain::Approval),
             events: body["events"]
                 .as_array()
@@ -55,17 +62,42 @@ impl Chain {
         self.with(self.events.len() - 1, change)
     }
 
-    /// The code that refuses the last event. The earlier events must apply.
+    fn apply(
+        &self,
+        state: Option<&LifecycleState>,
+        event: &Value,
+        approval: Option<&Value>,
+    ) -> AuthorityResult<LifecycleState> {
+        apply_lifecycle_event_for_request(
+            state,
+            event,
+            approval,
+            self.request.as_ref(),
+            &keyring(),
+            &Ring,
+        )
+    }
+
+    /// The state before the last event. The earlier events must apply.
+    fn head(&self) -> Option<LifecycleState> {
+        let (_, earlier) = self.events.split_last().unwrap();
+        earlier.iter().fold(None, |state, event| {
+            Some(
+                apply_lifecycle_event(
+                    state.as_ref(),
+                    event,
+                    Some(&self.approval),
+                    &keyring(),
+                    &Ring,
+                )
+                .unwrap(),
+            )
+        })
+    }
+
+    /// The code that refuses the last event.
     fn refusal_given(&self, approval: Option<&Value>) -> Option<&'static str> {
-        let (last, earlier) = self.events.split_last().unwrap();
-        let apply = |state: Option<&LifecycleState>, event, approval| {
-            apply_lifecycle_event(state, event, approval, &keyring(), &Ring)
-        };
-        let mut state = None;
-        for event in earlier {
-            state = Some(apply(state.as_ref(), event, Some(&self.approval)).unwrap());
-        }
-        code(apply(state.as_ref(), last, approval))
+        code(self.apply(self.head().as_ref(), self.events.last().unwrap(), approval))
     }
 
     fn refusal(&self) -> Option<&'static str> {
@@ -337,100 +369,170 @@ fn a_revocation_without_a_pending_or_running_launch_has_one_disposition() {
     }
 }
 
-/// The code that refuses the last event of `chain`, a rejection or expiry
-/// before approval, given `approval` and `request`.
-fn ending(
-    chain: &Chain,
-    approval: Option<&Value>,
-    request: Option<&Value>,
-) -> Option<&'static str> {
-    let first = apply_lifecycle_event(None, &chain.events[0], None, &keyring(), &Ring).unwrap();
-    code(apply_lifecycle_event_for_request(
-        Some(&first),
-        &chain.events[1],
-        approval,
-        request,
-        &keyring(),
-        &Ring,
-    ))
-}
-
 #[test]
 fn ending_a_request_before_approval_must_name_that_requests_run() {
-    let request = vector("03-r2-requires-approval")["request"].clone();
-    for name in ["11-requested-rejected", "11-requested-expired"] {
+    for name in ENDED_BEFORE_APPROVAL {
         let chain = Chain::of(name);
-        assert_eq!(ending(&chain, None, Some(&request)), None, "{name}");
+        assert_eq!(chain.refusal_given(None), None, "{name}");
         for field in ["occurrence_id", "run_id"] {
             let other =
                 chain.with_last(|event| event["occurrence_disposition"][field] = json!("other:1"));
             assert_eq!(
-                ending(&other, None, Some(&request)),
+                other.refusal_given(None),
                 Some("lifecycle_occurrence_mismatch"),
                 "{name} {field}"
             );
         }
-        let mut other = request.clone();
-        other["execution"]["run_id"] = json!("run:other");
-        assert_eq!(
-            ending(&chain, None, Some(&other)),
-            Some("lifecycle_request_mismatch"),
-            "{name}"
-        );
     }
 }
 
 #[test]
-fn ending_a_request_before_approval_needs_the_request_or_its_single_use_approval() {
+fn no_approval_replaces_the_request_that_is_ended_before_approval() {
     let recurring = vector("10-recurring-approval-reuses-bounded-authority")["approval"].clone();
-    for name in ["11-requested-rejected", "11-requested-expired"] {
+    for name in ENDED_BEFORE_APPROVAL {
         let chain = Chain::of(name);
-        assert_eq!(ending(&chain, Some(&chain.approval), None), None, "{name}");
+        let refusals = |chain: &Chain, approval: &Value| {
+            [None, Some(Value::Null), chain.request.clone()].map(|request| {
+                let chain = Chain {
+                    request,
+                    ..chain.clone()
+                };
+                chain.refusal_given(Some(approval))
+            })
+        };
+        let missing = Some("lifecycle_request_missing");
 
-        let mut elsewhere = chain.approval.clone();
-        elsewhere["request_digest"] = other_digest();
-        for approval in [None, Some(&Value::Null), Some(&recurring), Some(&elsewhere)] {
-            for request in [None, Some(&Value::Null)] {
-                assert_eq!(
-                    ending(&chain, approval, request),
-                    Some("lifecycle_request_missing"),
-                    "{name}"
-                );
-            }
+        let mut recurring = recurring.clone();
+        recurring["request_digest"] = chain.approval["request_digest"].clone();
+        for approval in [&Value::Null, &chain.approval, &recurring] {
+            assert_eq!(
+                refusals(&chain, approval),
+                [missing, missing, None],
+                "{name}"
+            );
+        }
+
+        // An approval can agree with the event about a run that the request
+        // does not name, whether nobody signed it or the approver did.
+        let forged = chain.with_last(|event| {
+            event["occurrence_disposition"]["run_id"] = json!("run:forged");
+        });
+        let signed = altered(&chain.approval, Domain::Approval, |approval| {
+            approval["run_id"] = json!("run:forged");
+        });
+        let unsigned = json!({
+            "use": {"kind": "single_use"},
+            "request_digest": chain.approval["request_digest"],
+            "occurrence_id": chain.approval["occurrence_id"],
+            "run_id": "run:forged",
+        });
+        for approval in [&signed, &unsigned] {
+            assert_eq!(
+                refusals(&forged, approval),
+                [missing, missing, Some("lifecycle_occurrence_mismatch")],
+                "{name}"
+            );
         }
     }
 }
 
 #[test]
-fn a_whole_chain_is_checked_against_the_request_it_is_given() {
-    let request = vector("03-r2-requires-approval")["request"].clone();
-    let chain = Chain::of("11-requested-rejected");
-    let events = json!(chain.events);
-    let approval = Some(&chain.approval);
-    assert_eq!(
-        code(verify_lifecycle_chain(
-            &events,
-            approval,
-            &keyring(),
-            &Ring,
-            None
-        )),
-        None
-    );
-    let verify = |request: &Value| {
-        code(verify_lifecycle_chain_for_request(
-            &events,
-            approval,
-            Some(request),
-            &keyring(),
-            &Ring,
-            None,
-        ))
-    };
-    assert_eq!(verify(&request), None);
-    let mut other = request.clone();
-    other["execution"]["attempt"] = json!(2);
-    assert_eq!(verify(&other), Some("lifecycle_request_mismatch"));
+fn a_request_that_is_given_must_be_the_one_every_event_binds() {
+    for name in [
+        "10-single-use-approval-consumed",
+        "11-requested-rejected",
+        "11-requested-revoked",
+        "16-revocation-queued",
+    ] {
+        let mut chain = Chain::of(name);
+        let request = vector("11-requested-rejected")["request"].clone();
+        let mut other = request.clone();
+        other["execution"]["attempt"] = json!(2);
+        while !chain.events.is_empty() {
+            chain.request = Some(request.clone());
+            assert_eq!(chain.refusal(), None, "{name}");
+            for wrong in [
+                other.clone(),
+                json!({"hello": 1}),
+                json!([]),
+                json!("request"),
+                json!(0),
+                json!(false),
+            ] {
+                let refusal = code(apply_lifecycle_event_for_request(
+                    chain.head().as_ref(),
+                    chain.events.last().unwrap(),
+                    Some(&chain.approval),
+                    Some(&wrong),
+                    &keyring(),
+                    &Ring,
+                ));
+                assert_eq!(
+                    refusal,
+                    Some("lifecycle_request_mismatch"),
+                    "{name}: {} events, {wrong}",
+                    chain.events.len()
+                );
+            }
+            chain.events.pop();
+        }
+    }
+}
+
+#[test]
+fn the_forms_without_a_request_cannot_end_one_before_approval() {
+    for name in ENDED_BEFORE_APPROVAL {
+        let chain = Chain::of(name);
+        let events = json!(chain.events);
+        let approval = Some(&chain.approval);
+        let missing = Some("lifecycle_request_missing");
+        let (ring, keys) = (&Ring, keyring());
+        let head = chain.head();
+        let last = &chain.events[1];
+        assert_eq!(
+            code(apply_lifecycle_event(
+                head.as_ref(),
+                last,
+                approval,
+                &keys,
+                ring
+            )),
+            missing
+        );
+        assert_eq!(
+            code(verify_lifecycle_chain(&events, approval, &keys, ring, None)),
+            missing
+        );
+        let verify = |request: Option<&Value>| {
+            code(verify_lifecycle_chain_for_request(
+                &events, approval, request, &keys, ring, None,
+            ))
+        };
+        assert_eq!(verify(chain.request.as_ref()), None);
+        assert_eq!(verify(Some(&json!({}))), Some("lifecycle_request_mismatch"));
+    }
+}
+
+#[test]
+fn an_approved_single_use_approval_names_the_run_its_expiry_ends() {
+    let revoked = Chain::of("16-revocation-queued");
+    let expiry = Chain::of("11-requested-expired").events[1].clone();
+    let expired = revoked.with_last(|event| {
+        for name in [
+            "to_state",
+            "event",
+            "execution_phase",
+            "dispatch_disposition",
+            "occurrence_disposition",
+        ] {
+            event[name] = expiry[name].clone();
+        }
+    });
+    assert_eq!(expired.refusal(), None);
+    let other = expired.with_last(|event| {
+        event["occurrence_disposition"]["run_id"] = json!("run:other");
+    });
+    assert_eq!(other.refusal(), Some("lifecycle_occurrence_mismatch"));
 }
 
 #[test]

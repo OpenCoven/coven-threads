@@ -69,6 +69,8 @@ for (const vector of sources) {
   for (const [sourceMember, operation, targetMember] of operations) {
     const member = targetMember ?? sourceMember;
     const body = { ...sourceBody, [member]: sourceBody[sourceMember] };
+    // A recurring dispatch's chain concerns the request its approval answers.
+    if (member === "events") body.request = sourceBody.approval_authorization_request ?? sourceBody.request;
     for (const mutation of keyringCases(sourceKeys)) {
       cases.push({ operation, body, keys: mutation.keys, label: `${vector.id}/${sourceMember}/${mutation.label}` });
       try {

@@ -375,27 +375,24 @@ fn use_kind(approval: Option<&Value>) -> AuthorityResult<Option<&Value>> {
     )
 }
 
-/// Erratum 5: ending a request before approval names that request's own run.
-/// A single-use approval of the same request may stand in for it; the caller
-/// has already compared the run such an approval names.
-fn check_ended_request(
+/// Erratum 5: a request that is given must be the one the event binds, and an
+/// event that `ends_before_approval` needs it, to name its run. An approval is
+/// no substitute: nothing has validated it by then, and the run it names is
+/// the approver's claim.
+fn check_request(
     event: &Value,
-    approval: Option<&Value>,
     request: Option<&Value>,
+    ends_before_approval: bool,
 ) -> AuthorityResult<()> {
     let Some(request) = request else {
-        let stands_in = approval.is_some()
-            && use_kind(approval)?.and_then(Value::as_str) == Some("single_use")
-            && approval.and_then(|approval| approval.get("request_digest"))
-                == Some(&event["request_digest"]);
-        if stands_in {
-            return Ok(());
+        if ends_before_approval {
+            return fail(
+                ErrorCode::LifecycleRequestMissing,
+                "ending a request before approval requires that request",
+                "$",
+            );
         }
-        return fail(
-            ErrorCode::LifecycleRequestMissing,
-            "ending a request before approval requires that request",
-            "$",
-        );
+        return Ok(());
     };
     let digest = format!(
         "sha256:{}",
@@ -407,6 +404,9 @@ fn check_ended_request(
             "lifecycle event binds a different request",
             "$",
         );
+    }
+    if !ends_before_approval {
+        return Ok(());
     }
     let execution = request.get("execution");
     let disposition = &event["occurrence_disposition"];
@@ -430,9 +430,9 @@ fn check_ended_request(
 /// approval evidence, `approve` or anything from `approved`, validates
 /// `approval` and requires the event to bind it exactly.
 ///
-/// This form supplies no request, so a `reject` or `expire` from `requested`
-/// needs a single-use `approval` of the same request to name the run. Use
-/// [`apply_lifecycle_event_for_request`] where there is no approval yet.
+/// This form supplies no request, so it refuses a `reject` or `expire` from
+/// `requested`, whose run only the request can confirm. Use
+/// [`apply_lifecycle_event_for_request`] for those.
 ///
 /// # Errors
 ///
@@ -451,19 +451,18 @@ pub fn apply_lifecycle_event(
     apply_lifecycle_event_for_request(state, event, approval, None, keyring, verifier)
 }
 
-/// [`apply_lifecycle_event`], given the `request` the chain concerns. Before
-/// approval only the request names the run that will not launch, so a `reject`
-/// or `expire` from `requested` must bind `request` and name its occurrence
-/// and run (erratum 5). The signed event binds the request's digest, so its
-/// own signature is not checked again here.
+/// [`apply_lifecycle_event`], given the `request` the chain concerns, which
+/// every event must bind. Before approval only the request names the run that
+/// will not launch, so a `reject` or `expire` from `requested` needs it and
+/// must name its occurrence and run (erratum 5). The signed event binds the
+/// request's digest, so its own signature is not checked again here.
 ///
 /// # Errors
 ///
-/// As [`apply_lifecycle_event`], and for such an event
-/// `lifecycle_request_mismatch` when it binds another request,
-/// `lifecycle_occurrence_mismatch` when it names another run, or
-/// `lifecycle_request_missing` when neither the request nor a single-use
-/// approval of it is given.
+/// As [`apply_lifecycle_event`], and `lifecycle_request_mismatch` when the
+/// event binds another request. A `reject` or `expire` from `requested` is
+/// `lifecycle_request_missing` without the request, and
+/// `lifecycle_occurrence_mismatch` when it names another run.
 pub fn apply_lifecycle_event_for_request(
     state: Option<&LifecycleState>,
     event: &Value,
@@ -526,9 +525,11 @@ pub fn apply_lifecycle_event_for_request(
             );
         }
     }
-    if matches!(kind, "reject" | "expire") && from_state == "requested" {
-        check_ended_request(event, present, request.filter(|request| !request.is_null()))?;
-    }
+    check_request(
+        event,
+        request.filter(|request| !request.is_null()),
+        matches!(kind, "reject" | "expire") && from_state == "requested",
+    )?;
     let sequence = event["sequence"].as_f64().unwrap_or(f64::NAN);
     let expected_sequence = state.map_or(1, |state| state.sequence + 1);
     if sequence != expected_sequence as f64 {
@@ -697,7 +698,8 @@ pub fn apply_lifecycle_event_for_request(
 }
 
 /// `verifyLifecycleChain`: a non-empty chain of events applied in order from
-/// the start, against `approval` validated at `now` when given.
+/// the start, against `approval` validated at `now` when given. Like
+/// [`apply_lifecycle_event`], it refuses a chain that ends before approval.
 ///
 /// # Errors
 ///

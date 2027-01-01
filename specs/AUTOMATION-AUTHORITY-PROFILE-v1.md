@@ -339,8 +339,8 @@ Revocation disposition is explicit:
 - after the run ended (`completed`): `external_effects_not_rolled_back`;
 - when no run is concerned (`not_applicable`): `not_applicable`.
 
-`external_effects_not_rolled_back` is deliberately honest: the profile does not claim rollback or
-exactly-once external effects.
+`external_effects_not_rolled_back` is deliberately honest: the profile does not
+claim rollback or exactly-once external effects.
 
 Rejection and expiry also have explicit no-launch dispositions:
 `no_launch_rejected` and `no_launch_expired`. Each event carries an
@@ -349,15 +349,21 @@ Rejection and expiry also have explicit no-launch dispositions:
 successful runs.
 
 A rejection or expiry from `requested` MUST name the occurrence and run of the
-request whose digest it binds. The verifier needs that request to check this.
-A single-use approval of the same request, which binds the same run, may stand
-in for it. With neither, the event is refused.
+request whose digest it binds. The verifier MUST have that request to check
+this, and refuses the event without it. An approval does not replace the
+request: the run it names is its approver's claim. A request supplied to the
+verifier MUST be the one that every event in the chain binds.
+
+After approval, an expiry names the run that a single-use approval binds. A
+recurring approval binds no single run, so the run its expiry names is not
+verified.
 
 > **Errata 4 and 5 (2027-01-01, #174, decided by Val):** the two revocation
-> phases after `running` and the paragraph above were added. Before, any
+> phases after `running` and the two paragraphs above were added. Before, any
 > disposition was accepted in those phases, and the run was compared only when
-> the caller supplied a single-use approval. No artifact shape changes, and the
-> profile version stays `1.0.0`.
+> the caller supplied a single-use approval. Checks after approval do not
+> change, except that a supplied request is compared. No artifact shape
+> changes, and the profile version stays `1.0.0`.
 
 ## 8. Degrade to proposal
 
@@ -368,7 +374,8 @@ requested capability; each requested capability is listed as denied. A
 
 > **Erratum 3 (2027-01-01, #174, decided by Val):** the rule on
 > `granted_capabilities` was added. It changes the content, and so the digest,
-> of the decisions it affects. None of them can be dispatched or consumed.
+> of the decisions it affects, so one signed earlier no longer matches a fresh
+> evaluation. None of them can be dispatched or consumed.
 
 The proposal artifact MUST state:
 

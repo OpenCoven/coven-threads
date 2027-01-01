@@ -39,7 +39,7 @@ test("a first event cannot claim the approval was already requested", () => {
   const approval = sign("approval", base.approval);
   const [rejectFirst] = chain([{ ...base.events.at(-1), sequence: 1 }], approval);
   refuses("lifecycle_state_forged", () =>
-    applyLifecycleEvent(null, rejectFirst, { approval, keyring }),
+    applyLifecycleEvent(null, rejectFirst, { approval, request: base.request, keyring }),
   );
 });
 

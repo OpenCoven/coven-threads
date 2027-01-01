@@ -876,6 +876,18 @@
       }
     },
     {
+      "id": "11-expiry-cannot-name-another-occurrence",
+      "category": 11,
+      "kind": "negative",
+      "file": "11-expiry-cannot-name-another-occurrence.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": false,
+        "error_code": "lifecycle_occurrence_mismatch",
+        "outcome": null
+      }
+    },
+    {
       "id": "11-reject-requires-no-launch-disposition",
       "category": 11,
       "kind": "negative",
@@ -972,6 +984,18 @@
       }
     },
     {
+      "id": "11-revocation-cannot-end-another-request",
+      "category": 11,
+      "kind": "negative",
+      "file": "11-revocation-cannot-end-another-request.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": false,
+        "error_code": "lifecycle_request_mismatch",
+        "outcome": null
+      }
+    },
+    {
       "id": "11-revoked-approval-cannot-dispatch",
       "category": 11,
       "kind": "negative",
@@ -980,6 +1004,18 @@
       "expected": {
         "ok": false,
         "error_code": "approval_state_invalid",
+        "outcome": null
+      }
+    },
+    {
+      "id": "11-single-use-approval-cannot-replace-the-request",
+      "category": 11,
+      "kind": "negative",
+      "file": "11-single-use-approval-cannot-replace-the-request.json",
+      "operation": "lifecycle",
+      "expected": {
+        "ok": false,
+        "error_code": "lifecycle_request_missing",
         "outcome": null
       }
     },

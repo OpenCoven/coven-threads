@@ -10,7 +10,6 @@ import {
   verifyLifecycleChain,
 } from "../validator.mjs";
 import {
-  OTHER_DIGEST,
   chain,
   dispatchBundle,
   edit,
@@ -79,61 +78,107 @@ for (const [phase, allowed] of [
   });
 }
 
-// The request the approval in both vectors was made for.
-const { request } = vector("03-r2-requires-approval");
-
 for (const [name, state] of [
   ["11-requested-rejected", "rejected"],
   ["11-requested-expired", "expired"],
 ]) {
+  const { request } = vector(name);
   const before = (changeLast, options) =>
     replay(name, changeLast, { withApproval: false, ...options });
 
   test(`${state} before approval names the request's own run (erratum 5)`, () => {
-    assert.equal(before(undefined, { request }).state, state);
+    assert.equal(before().state, state);
     for (const field of ["occurrence_id", "run_id"]) {
       refuses(
         "lifecycle_occurrence_mismatch",
-        () => before((e) => (e.occurrence_disposition[field] = "other:1"), { request }),
+        () => before((e) => (e.occurrence_disposition[field] = "other:1")),
         field,
       );
     }
   });
 
   test(`${state} before approval needs the request it ends (erratum 5)`, () => {
-    refuses("lifecycle_request_missing", () => before());
     refuses("lifecycle_request_missing", () => before(undefined, { request: null }));
     const other = edit(request, (r) => (r.execution.run_id = "run:other"));
     refuses("lifecycle_request_mismatch", () => before(undefined, { request: other }));
   });
 
-  test(`${state} before approval accepts the single-use approval in its place (erratum 5)`, () => {
-    assert.equal(replay(name).state, state);
+  test(`${state} before approval takes no approval in place of the request (erratum 5)`, () => {
+    const base = vector(name);
+    const own = sign("approval", base.approval);
+    const forged = { occurrence_id: "occ:forged", run_id: "run:forged" };
+    const nameForged = (e) => Object.assign(e.occurrence_disposition, forged);
+    const { approval: recurring } = vector("10-recurring-approval-reuses-bounded-authority");
+    for (const [label, approval, change] of [
+      ["the request's own approval", own],
+      ["a recurring approval of it", { ...recurring, request_digest: own.request_digest }],
+      [
+        "an unsigned object",
+        { use: { kind: "single_use" }, request_digest: own.request_digest, ...forged },
+        nameForged,
+      ],
+      ["a signed approval of another run", sign("approval", { ...own, ...forged }), nameForged],
+    ]) {
+      const [first, last] = chain(base.events, own, change);
+      const start = applyLifecycleEvent(null, first, { keyring });
+      const end = (given) => applyLifecycleEvent(start, last, { approval, request: given, keyring });
+      refuses("lifecycle_request_missing", () => end(undefined), label);
+      if (change) refuses("lifecycle_occurrence_mismatch", () => end(request), label);
+      else assert.equal(end(request).state, state, label);
+    }
   });
 }
 
-test("only a single-use approval of the same request stands in for it (erratum 5)", () => {
+test("a signed approval of another run cannot carry a whole chain (erratum 5)", () => {
   const base = vector("11-requested-rejected");
-  const approval = sign("approval", base.approval);
-  const [first, reject] = chain(base.events, approval);
-  const state = applyLifecycleEvent(null, first, { approval, keyring });
-  const apply = (given) => applyLifecycleEvent(state, reject, { approval: given, keyring });
-  assert.equal(apply(approval).state, "rejected");
-  refuses("lifecycle_request_missing", () =>
-    apply(edit(approval, (a) => (a.request_digest = OTHER_DIGEST))),
-  );
-  const { approval: recurring } = vector("10-recurring-approval-reuses-bounded-authority");
-  refuses("lifecycle_request_missing", () => apply(recurring));
+  const approval = sign("approval", edit(base.approval, (a) => (a.run_id = "run:forged")));
+  const events = chain(base.events, approval, (e) => (e.occurrence_disposition.run_id = "run:forged"));
+  const verify = (request) => verifyLifecycleChain(events, { approval, request, keyring });
+  refuses("lifecycle_request_missing", () => verify());
+  refuses("lifecycle_occurrence_mismatch", () => verify(base.request));
 });
 
-test("a whole chain is checked against the request it is given (erratum 5)", () => {
-  const base = vector("11-requested-rejected");
+test("a request that is given must be the one every event binds (erratum 5)", () => {
+  const { request } = vector("11-requested-rejected");
+  const other = edit(request, (r) => (r.execution.attempt = 2));
+  for (const name of [
+    "10-single-use-approval-consumed",
+    "11-requested-rejected",
+    "11-requested-revoked",
+    "16-revocation-queued",
+  ]) {
+    const length = vector(name).events.length;
+    for (let taken = 1; taken <= length; taken += 1) {
+      replay(name, undefined, { request, length: taken });
+      for (const [index, wrong] of [other, { hello: 1 }, [], "request", 0, false].entries()) {
+        refuses(
+          "lifecycle_request_mismatch",
+          () => replay(name, undefined, { request: wrong, length: taken }),
+          `${name}, ${taken} events, wrong request ${index}`,
+        );
+      }
+    }
+  }
+});
+
+test("an approved single-use approval names the run its expiry ends", () => {
+  const base = vector("11-requested-expired");
   const approval = sign("approval", base.approval);
-  const events = chain(base.events, approval);
-  const verify = (given) => verifyLifecycleChain(events, { approval, request: given, keyring });
-  assert.equal(verify(request).state, "rejected");
-  refuses("lifecycle_request_mismatch", () =>
-    verify(edit(request, (r) => (r.execution.attempt = 2))),
+  const [request, approve] = vector("16-revocation-queued").events;
+  const expire = {
+    ...base.events.at(-1),
+    sequence: 3,
+    from_state: "approved",
+    approval_digest: approve.approval_digest,
+  };
+  const expired = (changeLast) =>
+    verifyLifecycleChain(chain([request, approve, expire], approval, changeLast), {
+      approval,
+      keyring,
+    });
+  assert.equal(expired().state, "expired");
+  refuses("lifecycle_occurrence_mismatch", () =>
+    expired((e) => (e.occurrence_disposition.run_id = "run:other")),
   );
 });
 

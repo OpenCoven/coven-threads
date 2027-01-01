@@ -2011,24 +2011,22 @@ export function applyLifecycleEvent(state, event, { approval, request, keyring }
   ) {
     fail("lifecycle_occurrence_mismatch", "no-launch disposition changed the occurrence");
   }
-  // Before approval only the request names the run that will not launch, or a
-  // single-use approval of that request in its place (erratum 5).
+  const requestGiven = request !== undefined && request !== null;
+  if (requestGiven && event.request_digest !== `sha256:${canonicalDigest(request, DOMAIN.request)}`) {
+    fail("lifecycle_request_mismatch", "lifecycle event binds a different request");
+  }
+  // Before approval only the request names the run that will not launch. An
+  // approval is no substitute: nothing has validated it here, and its own run
+  // is the approver's claim (erratum 5).
   if (["reject", "expire"].includes(event.event) && event.from_state === "requested") {
-    if (request !== undefined && request !== null) {
-      if (event.request_digest !== `sha256:${canonicalDigest(request, DOMAIN.request)}`) {
-        fail("lifecycle_request_mismatch", "lifecycle event binds a different request");
-      }
-      if (
-        event.occurrence_disposition.occurrence_id !== request.execution?.occurrence_id ||
-        event.occurrence_disposition.run_id !== request.execution?.run_id
-      ) {
-        fail("lifecycle_occurrence_mismatch", "no-launch disposition names another run");
-      }
-    } else if (
-      approval?.use.kind !== "single_use" ||
-      approval.request_digest !== event.request_digest
-    ) {
+    if (!requestGiven) {
       fail("lifecycle_request_missing", "ending a request before approval requires that request");
+    }
+    if (
+      event.occurrence_disposition.occurrence_id !== request.execution?.occurrence_id ||
+      event.occurrence_disposition.run_id !== request.execution?.run_id
+    ) {
+      fail("lifecycle_occurrence_mismatch", "no-launch disposition names another run");
     }
   }
   const expectedSequence = state ? state.sequence + 1 : 1;

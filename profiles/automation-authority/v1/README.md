@@ -7,7 +7,7 @@ Portable artifacts for `OpenCoven/coven-threads#29`.
   verifier, reference policy, lifecycle, replay, proposal, dispatch, and
   evidence-read validator.
 - `manifest.json` — exact positive/negative vector inventory and expectations.
-- `vectors/` — 143 signed conformance vectors across all 18 issue categories.
+- `vectors/` — 146 signed conformance vectors across all 18 issue categories.
 - `keyring.json` — synthetic principal, protected-owner, auditor, and Threads
   authority public keys used only by the vectors.
 - `schemas/keyring.schema.json` — closed role/identity contract for the
@@ -57,18 +57,27 @@ specification and both validators changed together.
    `16-revocation-without-a-run-cannot-claim-a-launch`.
 5. **A rejection or expiry before approval names its request's run** (§7).
    `applyLifecycleEvent` and `verifyLifecycleChain` take the `request`, and
-   `verifyDispatch` supplies it. Another run is `lifecycle_occurrence_mismatch`,
-   another request `lifecycle_request_mismatch`, and neither a request nor a
-   single-use approval of it `lifecycle_request_missing`. Vectors:
+   `verifyDispatch` supplies it. Such an event without it is
+   `lifecycle_request_missing`, even when an approval is supplied, and one that
+   names another run is `lifecycle_occurrence_mismatch`. Any event given a
+   request it does not bind is `lifecycle_request_mismatch`. Vectors:
    `11-rejection-before-approval-names-its-run`,
    `11-expiry-before-approval-names-its-run`,
    `11-rejection-cannot-name-another-run`,
-   `11-rejection-before-approval-requires-the-request` and
-   `11-expiry-cannot-end-another-request`.
+   `11-expiry-cannot-name-another-occurrence`,
+   `11-rejection-before-approval-requires-the-request`,
+   `11-single-use-approval-cannot-replace-the-request`,
+   `11-expiry-cannot-end-another-request` and
+   `11-revocation-cannot-end-another-request`.
+
+Two validators that both implement `1.0.0` can therefore differ on these points
+until both have the errata.
 
 The consume vectors and those of errata 3 to 5 carry their own Threads
 authority key in `keyring_mutation`, because the committed vectors' private
-keys are not kept. No other vector changed.
+keys are not kept. `11-requested-rejected` and `11-requested-expired` gained the
+unsigned `request` member that erratum 5 needs; their signed artifacts are the
+same. No other vector changed.
 
 ## Rust port
 
@@ -89,7 +98,7 @@ Signatures go through a caller-supplied `SignatureVerifier`, so the core keeps
 no crypto backend.
 
 - `cargo test -p coven-threads-core --test automation_authority_vectors` runs
-  all 143 vectors, every operation the manifest names, as `run-vectors.mjs`
+  all 146 vectors, every operation the manifest names, as `run-vectors.mjs`
   runs them.
 - `scripts/automation-authority-differential.mjs` runs both validators on
   about 126,000 mutants of those vectors and requires the same first code, or

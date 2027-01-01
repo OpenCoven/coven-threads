@@ -283,12 +283,109 @@ impl Use {
     }
 }
 
-/// The immutable approval evidence the chain may be given.
+/// The immutable approval evidence the chain may be given. It is an approval
+/// of the chain's request by digest; what else it says is the approver's claim.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(kani, derive(kani::Arbitrary))]
 pub struct Approval {
     /// Its `use`.
     pub use_: Use,
+    /// Whether a single-use approval binds the run its request names. Signing
+    /// does not ensure that it does. A recurring approval binds no run.
+    pub binds_request_run: bool,
+}
+
+impl Approval {
+    /// A single-use approval of the run its request names.
+    pub const SINGLE_USE: Approval = Approval {
+        use_: Use::SingleUse,
+        binds_request_run: true,
+    };
+
+    /// A single-use approval of another run than its request names.
+    pub const SINGLE_USE_OF_ANOTHER_RUN: Approval = Approval {
+        use_: Use::SingleUse,
+        binds_request_run: false,
+    };
+
+    /// A recurring approval of at most `max_uses` runs.
+    #[must_use]
+    pub const fn recurring(max_uses: u8) -> Approval {
+        Approval {
+            use_: Use::Recurring { max_uses },
+            binds_request_run: false,
+        }
+    }
+
+    /// Every approval within the model's bounds.
+    #[must_use]
+    pub fn all() -> Vec<Approval> {
+        [Self::SINGLE_USE, Self::SINGLE_USE_OF_ANOTHER_RUN]
+            .into_iter()
+            .chain((1..=MAX_USES_BOUND).map(Self::recurring))
+            .collect()
+    }
+}
+
+/// The request supplied with the event, relative to the one the event binds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(kani, derive(kani::Arbitrary))]
+pub enum RequestClaim {
+    /// None is supplied.
+    Absent,
+    /// The one the event binds.
+    Same,
+    /// Some other request.
+    Other,
+}
+
+impl RequestClaim {
+    /// Every claim.
+    pub const ALL: [RequestClaim; 3] = [
+        RequestClaim::Absent,
+        RequestClaim::Same,
+        RequestClaim::Other,
+    ];
+}
+
+/// The run a no-launch disposition names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(kani, derive(kani::Arbitrary))]
+pub enum NamedRun {
+    /// The one the request names.
+    Requests,
+    /// The one the single-use approval binds, or any other run when the
+    /// approval is recurring.
+    Approvals,
+    /// Neither.
+    Elsewhere,
+}
+
+impl NamedRun {
+    /// Every run.
+    pub const ALL: [NamedRun; 3] = [NamedRun::Requests, NamedRun::Approvals, NamedRun::Elsewhere];
+
+    /// Whether this is the run that the request `approval` answers names.
+    #[must_use]
+    pub const fn is_requests(self, approval: Approval) -> bool {
+        match self {
+            NamedRun::Requests => true,
+            NamedRun::Approvals => {
+                matches!(approval.use_, Use::SingleUse) && approval.binds_request_run
+            }
+            NamedRun::Elsewhere => false,
+        }
+    }
+
+    /// Whether this is the run that the single-use `approval` binds.
+    #[must_use]
+    pub const fn is_single_use_approvals(self, approval: Approval) -> bool {
+        match self {
+            NamedRun::Requests => approval.binds_request_run,
+            NamedRun::Approvals => true,
+            NamedRun::Elsewhere => false,
+        }
+    }
 }
 
 /// The event's `sequence` relative to the chain head.
@@ -352,9 +449,8 @@ pub enum NoLaunch {
 pub struct OccurrenceDisposition {
     /// Its kind.
     pub kind: NoLaunch,
-    /// Whether its occurrence and run are the request's own, which are also
-    /// those a single-use approval binds.
-    pub matches_approval: bool,
+    /// The occurrence and run it names.
+    pub names: NamedRun,
 }
 
 /// One lifecycle event, as the claims it makes.
@@ -377,8 +473,8 @@ pub struct Event {
     pub digest: DigestClaim,
     /// Whether approval evidence accompanies the event.
     pub approval_supplied: bool,
-    /// Whether the request the chain concerns accompanies the event.
-    pub request_supplied: bool,
+    /// The request that accompanies the event.
+    pub request: RequestClaim,
     /// `execution_phase`
     pub phase: Phase,
     /// `dispatch_disposition`
@@ -434,9 +530,11 @@ pub enum Reason {
     /// A no-launch disposition names another occurrence than the request or
     /// the single-use approval it is checked against.
     OccurrenceMismatch,
-    /// A request is ended before approval with neither the request nor a
-    /// single-use approval of it to name its run.
+    /// A request is ended before approval without that request to name its
+    /// run.
     RequestMissing,
+    /// The event binds another request than the one supplied.
+    RequestMismatch,
     /// The sequence is stale or skipped.
     Replay,
     /// The event changes the chain's subject.
@@ -459,13 +557,14 @@ pub enum Reason {
 
 impl Reason {
     /// Every reason.
-    pub const ALL: [Reason; 15] = [
+    pub const ALL: [Reason; 16] = [
         Reason::Shape,
         Reason::ApprovalMissing,
         Reason::ApprovalMismatch,
         Reason::ApprovalPremature,
         Reason::OccurrenceMismatch,
         Reason::RequestMissing,
+        Reason::RequestMismatch,
         Reason::Replay,
         Reason::SubjectMismatch,
         Reason::StateForged,
@@ -538,16 +637,20 @@ pub enum Variant {
     /// Terminal states are not absorbing: `revoke` is also accepted from
     /// `consumed`.
     RevokeAfterConsumed,
+    /// The first draft of erratum 5: without the request, a single-use
+    /// approval of it may stand in, and its run is compared instead.
+    ApprovalStandsInForRequest,
 }
 
 impl Variant {
     /// Every variant.
-    pub const ALL: [Variant; 5] = [
+    pub const ALL: [Variant; 6] = [
         Variant::Faithful,
         Variant::Erratum1ConsumeChecksTargetOnly,
         Variant::SingleUseCountNotChecked,
         Variant::RecurringBoundOffByOne,
         Variant::RevokeAfterConsumed,
+        Variant::ApprovalStandsInForRequest,
     ];
 }
 
@@ -631,8 +734,8 @@ pub const fn consume_target(use_: Use) -> State {
 }
 
 /// Appends `event` to `chain`, given `approval` when
-/// `event.approval_supplied` and its request when `event.request_supplied`,
-/// under `variant`.
+/// `event.approval_supplied` and the request `event.request` says, under
+/// `variant`.
 ///
 /// # Errors
 ///
@@ -668,26 +771,27 @@ pub fn apply(
         reasons.insert(Reason::ApprovalPremature);
     }
 
-    // A no-launch disposition must name the single-use approval's occurrence
-    // and, before approval, the request's. One of the two must then be there
-    // to compare with (erratum 5).
-    if matches!(event.kind, Kind::Reject | Kind::Expire) {
-        let single_use = matches!(
-            evidence,
-            Some(Approval {
-                use_: Use::SingleUse
-            })
-        );
-        let before_approval = event.from == State::Requested;
-        let compared = single_use || (before_approval && event.request_supplied);
-        let names_own_run = event
-            .occurrence_disposition
-            .is_some_and(|disposition| disposition.matches_approval);
-        if compared && !names_own_run {
+    // Every event binds the request supplied with it. A no-launch disposition
+    // must name a supplied single-use approval's run and, before approval, the
+    // request's, which only the request itself can show (erratum 5).
+    if event.request == RequestClaim::Other {
+        reasons.insert(Reason::RequestMismatch);
+    }
+    if let (Kind::Reject | Kind::Expire, Some(disposition)) =
+        (event.kind, event.occurrence_disposition)
+    {
+        let single_use = evidence.filter(|approval| approval.use_ == Use::SingleUse);
+        if single_use.is_some_and(|approval| !disposition.names.is_single_use_approvals(approval)) {
             reasons.insert(Reason::OccurrenceMismatch);
         }
-        if before_approval && !compared {
-            reasons.insert(Reason::RequestMissing);
+        if event.from == State::Requested {
+            let stands_in = variant == Variant::ApprovalStandsInForRequest && single_use.is_some();
+            if event.request == RequestClaim::Absent && !stands_in {
+                reasons.insert(Reason::RequestMissing);
+            }
+            if event.request == RequestClaim::Same && !disposition.names.is_requests(approval) {
+                reasons.insert(Reason::OccurrenceMismatch);
+            }
         }
     }
 
@@ -856,6 +960,15 @@ pub fn step_violation(
     }
     if event.kind == Kind::Reject && chain.state != State::Requested {
         return Some("rejection happens only from requested");
+    }
+    let names_requests_run = event
+        .occurrence_disposition
+        .is_some_and(|disposition| disposition.names.is_requests(approval));
+    if matches!(event.kind, Kind::Reject | Kind::Expire)
+        && chain.state == State::Requested
+        && !names_requests_run
+    {
+        return Some("a request ended before approval names its own run");
     }
     if !invariant(approval, next) {
         return Some("the reachable-state invariant is preserved");

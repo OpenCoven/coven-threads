@@ -312,10 +312,10 @@ function reference(operation, body, keys) {
         const state = lifecycleState(body, keyring);
         if (body.replay_last) {
           V.applyLifecycleEvent(state, body.events.at(-1), {
-      approval: body.approval,
-      request: body.request,
-      keyring,
-    });
+            approval: body.approval,
+            request: body.request,
+            keyring,
+          });
         }
         return { code: null, result: canonical(state) };
       }
