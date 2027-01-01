@@ -101,6 +101,7 @@ or to a vector updates the port in the same pull request.
 | `crates/coven-threads-core/tests/merkle_golden.rs` | Merkle roots against values computed by a separate BLAKE3 implementation. |
 | `crates/coven-threads-core/tests/audit_user_version.rs` | The v0.3.0 audit migration and rollback leave `PRAGMA user_version` alone. |
 | `crates/coven-threads-core/tests/closed_names.rs` | Unknown channel and hash-algorithm names are refused when read. |
+| `crates/coven-threads-core/tests/verdict_audit_record.rs` | Verdict audit records carry no `diff_hash`. |
 | `crates/coven-threads-core/examples/automation_authority_batch.rs` | Answers differential cases in one process, for `scripts/automation-authority-differential.mjs`. |
 | `crates/coven-threads-core/examples/automation_authority_keyring_batch.rs` | The ordered-keyring companion batch. |
 | `crates/coven-threads-core/examples/generate_phase5_retired_ward_corpus.rs` | Emits the retired-Ward corpus as canonical JSON. |
