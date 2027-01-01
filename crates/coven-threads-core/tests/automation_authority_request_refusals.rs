@@ -208,3 +208,45 @@ fn a_request_needs_a_known_key_and_algorithm() {
         );
     }
 }
+
+#[test]
+fn malformed_fields_are_refused_under_a_valid_signature() {
+    let valid = request();
+    assert_eq!(refusal(&valid), None);
+    let with = |change: &dyn Fn(&mut Value)| {
+        refusal(&altered(&valid, Domain::Request, |request| change(request)))
+    };
+    assert_eq!(
+        with(&|request| {
+            request["familiar"]
+                .as_object_mut()
+                .unwrap()
+                .remove("embodiment_digest");
+        }),
+        Some("schema_required")
+    );
+    for digest in ["33".repeat(32), format!("sha256:{}", "AB".repeat(32))] {
+        assert_eq!(
+            with(&|request| request["action"]["digest"] = json!(digest)),
+            Some("schema_digest"),
+            "{digest}"
+        );
+    }
+    for attempt in [json!(0), json!(-1), json!(1.5), json!("1")] {
+        assert_eq!(
+            with(&|request| request["execution"]["attempt"] = attempt.clone()),
+            Some("schema_integer"),
+            "{attempt}"
+        );
+    }
+    assert_eq!(
+        with(&|request| request["data"]["sensitivity"] = json!("secret")),
+        Some("schema_enum")
+    );
+    assert_eq!(
+        with(&|request| {
+            request["requested_capabilities"] = json!(["artifact.write", "artifact.write"]);
+        }),
+        Some("schema_duplicate_item")
+    );
+}
