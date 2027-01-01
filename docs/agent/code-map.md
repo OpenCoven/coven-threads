@@ -96,6 +96,7 @@ or to a vector updates the port in the same pull request.
 | `crates/coven-threads-core/tests/automation_authority_request_refusals.rs` | Request, decision and proposal refusals no vector reaches, each failing if its check is removed. |
 | `crates/coven-threads-core/tests/automation_authority_dispatch_refusals.rs` | Approval, consumption-snapshot and dispatch refusals no vector reaches, each failing if its check is removed. |
 | `crates/coven-threads-core/tests/automation_authority_lifecycle_refusals.rs` | Lifecycle chain, approval-binding, disposition and signer-role refusals, each failing if its check is removed. |
+| `crates/coven-threads-core/tests/automation_authority_evidence_refusals.rs` | Evidence-read refusals: reader, subject, sensitivity, retention, interval and time. |
 | `crates/coven-threads-core/tests/support/automation_authority.rs` | Test keyring and re-signing support for the refusal tests. |
 | `crates/coven-threads-core/tests/promotion_seam_conformance.rs` | [The promotion seam contract](../seam-promotion-write-contract.md) §§2–5 mapped to public contracts. |
 | `crates/coven-threads-core/tests/output_format_region.rs` | Closed output-format regions never confer authority over other content. |
