@@ -406,3 +406,25 @@ fn a_decision_carries_an_approval_profile_exactly_when_it_needs_approval() {
         Some("decision_recurring_approval_forbidden")
     );
 }
+
+#[test]
+fn requests_and_decisions_from_another_profile_version_are_refused() {
+    for version in ["1.0.1", "2.0.0", "1"] {
+        assert_eq!(
+            refusal(&altered(&request(), Domain::Request, |request| {
+                request["versions"]["profile"] = json!(version);
+            })),
+            Some("profile_version_unknown"),
+            "request at {version}"
+        );
+        let permit = vector("02-r1-narrow-recurring-permit")["decision"].clone();
+        assert_eq!(
+            decision_refusal(&permit, |decision| {
+                decision["producer"]["verifier_profile"] =
+                    json!(format!("automation-authority/{version}"));
+            }),
+            Some("profile_version_unknown"),
+            "decision verified at {version}"
+        );
+    }
+}
