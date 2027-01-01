@@ -94,6 +94,7 @@ or to a vector updates the port in the same pull request.
 | `crates/coven-threads-core/tests/automation_authority_vectors.rs` | All 133 profile vectors against the Rust port. |
 | `crates/coven-threads-core/tests/automation_authority_signer_checks.rs` | Request signer role and canonical signature encoding refusals, each failing if its check is removed. |
 | `crates/coven-threads-core/tests/automation_authority_request_refusals.rs` | Request, decision and proposal refusals no vector reaches, each failing if its check is removed. |
+| `crates/coven-threads-core/tests/automation_authority_dispatch_refusals.rs` | Approval, consumption-snapshot and dispatch refusals no vector reaches, each failing if its check is removed. |
 | `crates/coven-threads-core/tests/support/automation_authority.rs` | Test keyring and re-signing support for the refusal tests. |
 | `crates/coven-threads-core/tests/promotion_seam_conformance.rs` | [The promotion seam contract](../seam-promotion-write-contract.md) §§2–5 mapped to public contracts. |
 | `crates/coven-threads-core/tests/output_format_region.rs` | Closed output-format regions never confer authority over other content. |
