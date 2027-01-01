@@ -55,3 +55,21 @@ fn an_expired_request_is_not_adoptable() {
     // The expiry instant itself is already too late.
     assert_eq!(adopt("2026-09-03T14:00:00Z"), Some("request_expired"));
 }
+
+#[test]
+fn the_declared_risk_covers_every_requested_capability() {
+    let with = |capabilities: Value| {
+        altered(&request(), Domain::Request, |request| {
+            request["requested_capabilities"] = capabilities;
+        })
+    };
+    assert_eq!(
+        refusal(&with(json!(["analysis.read", "artifact.write"]))),
+        None
+    );
+    // `state.mutate` has an R2 floor; the request and its action are R1.
+    assert_eq!(
+        refusal(&with(json!(["artifact.write", "state.mutate"]))),
+        Some("capability_risk_underclassified")
+    );
+}
