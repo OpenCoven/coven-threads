@@ -73,3 +73,36 @@ fn the_declared_risk_covers_every_requested_capability() {
         Some("capability_risk_underclassified")
     );
 }
+
+fn with_scopes(scopes: Value) -> Value {
+    altered(&request(), Domain::Request, |request| {
+        request["scopes"] = scopes;
+    })
+}
+
+fn file_scope(root: &str, path: &str, recursive: bool) -> Value {
+    json!({
+        "kind": "filesystem",
+        "root": root,
+        "path": path,
+        "access": "write",
+        "recursive": recursive,
+    })
+}
+
+#[test]
+fn unknown_and_repeated_scopes_are_refused() {
+    let first = file_scope("workspace", "reports/a.md", false);
+    let second = file_scope("workspace", "reports/b.md", false);
+    assert_eq!(refusal(&with_scopes(json!([first, second]))), None);
+    assert_eq!(
+        refusal(&with_scopes(json!([first, second, first]))),
+        Some("scope_duplicate")
+    );
+    assert_eq!(
+        refusal(&with_scopes(
+            json!([first, {"kind": "database", "name": "reports"}])
+        )),
+        Some("scope_kind_unknown")
+    );
+}
