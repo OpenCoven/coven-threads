@@ -270,3 +270,55 @@ fn an_expired_request_is_not_evaluated() {
     policy["now"] = json!("2026-09-03T14:00:00Z");
     assert_eq!(evaluate(&request, &policy), Err("request_expired"));
 }
+
+#[test]
+fn a_recurring_grant_permits_only_what_it_was_issued_for() {
+    let request = request();
+    let policy = vector("02-r1-narrow-recurring-permit")["policy"].clone();
+    let permitted = evaluate(&request, &policy).unwrap();
+    assert_eq!(permitted["outcome"], "permit");
+    assert_eq!(permitted["granted_capabilities"], json!(["artifact.write"]));
+
+    let other_scope = file_scope("workspace", "reports/other.md", false);
+    for (field, value) in [
+        ("principal_id", json!("principal:bob")),
+        ("familiar_id", json!("familiar:other")),
+        ("automation_id", json!("automation:other")),
+        (
+            "definition_digest",
+            json!(format!("sha256:{}", "9".repeat(64))),
+        ),
+        ("action_type", json!("analysis.read")),
+        ("risk_classes", json!(["R0"])),
+        // Evaluation happens at 13:05:00; a grant ends at its expiry instant.
+        ("expires_at", json!("2026-09-03T13:05:00Z")),
+        ("uses", json!(31)),
+        ("scopes", json!([other_scope])),
+    ] {
+        let mut policy = policy.clone();
+        policy["recurring_grants"][0][field] = value;
+        let decision = evaluate(&request, &policy).unwrap();
+        assert_eq!(decision["outcome"], "degrade_to_proposal", "{field}");
+        assert_eq!(
+            decision["reason_codes"],
+            json!(["no_matching_authority"]),
+            "{field}"
+        );
+        assert_eq!(decision["scopes"], json!([]), "{field}");
+        // A grant for another scope still lists its capability, although the
+        // outcome confers nothing; only the other mismatches leave none.
+        if field != "scopes" {
+            assert_eq!(decision["granted_capabilities"], json!([]), "{field}");
+        }
+    }
+}
+
+#[test]
+fn a_grant_used_past_its_bound_is_refused() {
+    let mut policy = vector("02-r1-narrow-recurring-permit")["policy"].clone();
+    policy["recurring_grants"][0]["uses"] = json!(32);
+    assert_eq!(
+        evaluate(&request(), &policy),
+        Err("recurring_grant_usage_invalid")
+    );
+}
