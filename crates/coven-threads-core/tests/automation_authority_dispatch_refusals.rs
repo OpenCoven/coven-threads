@@ -7,7 +7,7 @@
 mod support;
 
 use coven_threads_core::automation_authority::{
-    evaluate_authorization, validate_approval, verify_dispatch, Domain,
+    consume_decision, evaluate_authorization, validate_approval, verify_dispatch, Domain,
 };
 use serde_json::{json, Value};
 use support::{
@@ -482,5 +482,40 @@ fn a_dispatch_is_refused_when_its_target_has_drifted_since_the_request() {
         assert_ne!(bundle["snapshot"][field], value);
         bundle["snapshot"][field] = value;
         assert_eq!(dispatch_refusal(&bundle), Some(refusal), "{field}");
+    }
+}
+
+#[test]
+fn a_rejected_or_proposal_only_decision_neither_dispatches_nor_is_consumed() {
+    let consumption_refusal = |bundle: &Value| {
+        code(consume_decision(
+            &bundle["decision"],
+            None,
+            &keyring(),
+            &Ring,
+        ))
+    };
+    for (proposal_safe, outcome, refusal) in [
+        (true, "degrade_to_proposal", "proposal_dispatch_forbidden"),
+        (false, "reject", "dispatch_rejected"),
+    ] {
+        let permitted = relinked(&permit(), |bundle| {
+            bundle["request"]["action"]["proposal_safe"] = json!(proposal_safe);
+        });
+        assert_eq!(permitted["decision"]["outcome"], "permit");
+        assert_eq!(dispatch_refusal(&permitted), None);
+        assert_eq!(consumption_refusal(&permitted), None);
+
+        // The same request, once the policy no longer grants it.
+        let ungranted = relinked(&permitted, |bundle| {
+            bundle["snapshot"]["policy_snapshot"]["recurring_grants"] = json!([]);
+        });
+        assert_eq!(ungranted["decision"]["outcome"], outcome);
+        assert_eq!(dispatch_refusal(&ungranted), Some(refusal));
+        assert_eq!(
+            consumption_refusal(&ungranted),
+            Some("decision_not_consumable"),
+            "{outcome}"
+        );
     }
 }
