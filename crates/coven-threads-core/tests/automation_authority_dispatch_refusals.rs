@@ -6,8 +6,11 @@
 #[path = "support/automation_authority.rs"]
 mod support;
 
+use std::collections::HashSet;
+
 use coven_threads_core::automation_authority::{
-    consume_decision, evaluate_authorization, validate_approval, verify_dispatch, Domain,
+    canonical_digest, consume_decision, evaluate_authorization, validate_approval, verify_dispatch,
+    Domain,
 };
 use serde_json::{json, Value};
 use support::{
@@ -572,5 +575,64 @@ fn a_consumption_snapshot_is_unambiguous_current_and_signed_by_threads() {
             Some("integrity_role_mismatch"),
             "signed by {key_id}"
         );
+    }
+}
+
+#[test]
+fn a_dispatch_binding_commits_to_the_request_decision_and_exact_snapshot() {
+    let valid = permit();
+    // Every one of these still dispatches.
+    let bundles = [
+        ("unchanged", valid.clone()),
+        (
+            "another dispatch time",
+            relinked(&valid, |bundle| {
+                bundle["snapshot"]["now"] = json!("2026-09-03T13:06:01Z");
+            }),
+        ),
+        (
+            "another consumption revision",
+            relinked(&valid, |bundle| {
+                bundle["snapshot"]["consumption_revision"] = json!(8);
+                bundle["consumption_snapshot"]["store_revision"] = json!(8);
+            }),
+        ),
+        (
+            "another use count, and the same decision",
+            relinked(&valid, |bundle| {
+                bundle["snapshot"]["policy_snapshot"]["recurring_grants"][0]["uses"] = json!(2);
+            }),
+        ),
+        (
+            "another decision on the same request",
+            relinked(&valid, |bundle| {
+                bundle["snapshot"]["policy_snapshot"]["now"] = json!("2026-09-03T13:04:59Z");
+            }),
+        ),
+        (
+            "another request under the same snapshot",
+            relinked(&valid, |bundle| {
+                bundle["request"]["principal"]["authorization_proof_ref"] = json!("proof:another");
+            }),
+        ),
+    ];
+    let mut seen = HashSet::new();
+    for (change, bundle) in &bundles {
+        let binding = verify_dispatch(bundle, &keyring(), &Ring)
+            .unwrap()
+            .dispatch_binding_digest;
+        // The snapshot repeats much of the request and fixes the decision, so
+        // only the exact preimage shows that each of the three is bound.
+        let expected = canonical_digest(
+            &json!({
+                "request_digest": digest(&bundle["request"], Domain::Request),
+                "decision_digest": digest(&bundle["decision"], Domain::Decision),
+                "snapshot": bundle["snapshot"],
+            }),
+            "opencoven:automation-dispatch-binding:v1",
+        )
+        .unwrap();
+        assert_eq!(binding, format!("sha256:{expected}"), "{change}");
+        assert!(seen.insert(binding), "{change} kept an earlier binding");
     }
 }
