@@ -384,3 +384,62 @@ fn a_single_use_approval_carries_no_recurring_grant() {
         );
     }
 }
+
+/// An R1 operation that a recurring policy grant permits without approval.
+/// The vector lacks only the adoption record, which `relink` writes.
+fn permit() -> Value {
+    bundle("10-dispatch-requires-request-adoption")
+}
+
+#[test]
+fn a_dispatch_carries_an_approval_exactly_when_its_decision_requires_one() {
+    let approved = bundle("03-human-per-run-principal-dispatch");
+    assert_eq!(dispatch_refusal(&approved), None);
+    let mut unapproved = approved.clone();
+    unapproved["approval"] = Value::Null;
+    assert_eq!(dispatch_refusal(&unapproved), Some("approval_required"));
+
+    let permitted = permit();
+    assert_eq!(dispatch_refusal(&permitted), None);
+    let source = recurring();
+    for field in [
+        "approval",
+        "approval_authorization_request",
+        "approval_authorization_decision",
+        "lifecycle_events",
+    ] {
+        let mut bundle = permitted.clone();
+        bundle[field] = source[field].clone();
+        assert_eq!(
+            dispatch_refusal(&bundle),
+            Some("approval_unexpected"),
+            "a permit with {field}"
+        );
+    }
+    let mut with_policy = permitted.clone();
+    with_policy["snapshot"]["approval_authorization_policy_snapshot"] =
+        source["snapshot"]["approval_authorization_policy_snapshot"].clone();
+    assert_eq!(dispatch_refusal(&with_policy), Some("approval_unexpected"));
+}
+
+#[test]
+fn an_approval_holds_only_under_the_policy_and_manifest_it_names() {
+    let valid = bundle("03-human-per-run-principal-dispatch");
+    assert_eq!(dispatch_refusal(&valid), None);
+    let other_digest = format!("sha256:{}", "7".repeat(64));
+    for (field, value) in [
+        ("policy", "policy:2026-09-02"),
+        ("policy_digest", &other_digest),
+        ("manifest", "manifest:0"),
+        ("manifest_digest", &other_digest),
+    ] {
+        let bundle = relinked(&valid, |bundle| {
+            bundle["approval"]["versions"][field] = json!(value);
+        });
+        assert_eq!(
+            dispatch_refusal(&bundle),
+            Some("approval_policy_changed"),
+            "{field}"
+        );
+    }
+}
