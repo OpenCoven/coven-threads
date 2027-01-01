@@ -143,3 +143,44 @@ fn filesystem_scopes_stay_inside_their_root() {
         );
     }
 }
+
+#[test]
+fn network_scopes_need_https_a_real_port_a_narrow_path_and_listed_methods() {
+    let valid = resign(
+        &vector("04-r3-publication-proposal-only")["request"],
+        Domain::Request,
+    );
+    assert_eq!(refusal(&valid), None);
+    let with = |field: &str, value: Value| {
+        refusal(&altered(&valid, Domain::Request, |request| {
+            request["scopes"][0][field] = value;
+        }))
+    };
+    assert_eq!(with("port", json!(65_535)), None);
+    assert_eq!(with("methods", json!(["GET", "POST", "PUT"])), None);
+
+    for scheme in ["http", "HTTPS", "ftp"] {
+        assert_eq!(
+            with("scheme", json!(scheme)),
+            Some("scope_insecure_network"),
+            "{scheme}"
+        );
+    }
+    for port in [0, 65_536] {
+        assert_eq!(with("port", json!(port)), Some("schema_integer"), "{port}");
+    }
+    for prefix in ["/", "v1/releases"] {
+        assert_eq!(
+            with("path_prefix", json!(prefix)),
+            Some("scope_too_broad"),
+            "{prefix}"
+        );
+    }
+    for method in ["DELETE", "*", "post"] {
+        assert_eq!(
+            with("methods", json!(["GET", method])),
+            Some("schema_enum"),
+            "{method}"
+        );
+    }
+}
