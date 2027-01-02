@@ -2,6 +2,7 @@
 
 Run python3 scripts/castle-census.py PATH_TO_COVEN FULL_COMMIT > census.json.
 Compare output between revisions and inspect all changed implementations.
+Binary blobs are retained separately; Rust source files must be valid UTF-8.
 Lexical groups are review leads only. This script cannot establish authority.
 """
 import io
@@ -44,6 +45,28 @@ def dispatch(source):
     return arms
 
 
+def decode_source(path, raw):
+    """Return (text, None) for UTF-8 text without NUL bytes, or (None, reason) for binary blobs.
+
+    Refuses non-UTF-8 or NUL-containing Rust source files so a `.rs` file cannot
+    masquerade as a binary asset to bypass lexical review.
+    """
+    reasons = []
+    if b"\x00" in raw:
+        reasons.append("nul_byte")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        text = None
+        reasons.append("invalid_utf8")
+    if reasons:
+        reason = "+".join(reasons)
+        if PurePosixPath(path).suffix.lower() == ".rs":
+            raise ValueError(f"Rust source file is not valid UTF-8 text ({reason}): {path}")
+        return None, reason
+    return text, None
+
+
 def census(repo, rev):
     if not re.fullmatch("[0-9a-f]{40}", rev):
         raise ValueError("Provide a full commit ID")
@@ -52,35 +75,75 @@ def census(repo, rev):
         return subprocess.check_output(["git", "-C", repo, *args])
 
     commit, tree = git("show", "-s", "--format=%H %T", rev).decode().split()
-    files = {}
+    tracked = {}
     listing = git("ls-tree", "-rz", rev, "--", ROOT).decode().split("\0")
     for entry in filter(None, listing):
         meta, path = entry.split("\t", 1)
-        files[path.removeprefix(ROOT)] = dict(blob=meta.split()[2])
+        tracked[path.removeprefix(ROOT)] = meta.split()[2]
+    files = {}
+    binary_files = {}
+    arms = None
     archive = git("archive", "--format=tar", rev, ROOT)
     with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
         for member in bundle:
             if not member.isfile():
                 continue
             key = member.name.removeprefix(ROOT)
-            source = bundle.extractfile(member).read().decode()
-            hits = {}
+            if key not in tracked:
+                raise ValueError(f"Archive contained untracked file: {key}")
+            if key in files or key in binary_files:
+                raise ValueError(f"Archive contained duplicate file: {key}")
+            raw = bundle.extractfile(member).read()
+            source, binary_reason = decode_source(key, raw)
+            if binary_reason is not None:
+                ext = PurePosixPath(key).suffix.lower() or "(none)"
+                binary_files[key] = dict(
+                    blob=tracked[key],
+                    bytes=len(raw),
+                    extension=ext,
+                    reason=binary_reason,
+                )
+                continue
+            lines = source.splitlines()
+            hits = dict(blob=tracked[key])
             for name, pattern in (("authority", AUTHORITY), ("castle", CASTLE), ("mutation", MUTATION)):
-                hits[name] = [i for i, line in enumerate(source.splitlines(), 1) if pattern.search(line)]
-            hits["audit_insert"] = [i for i, line in enumerate(source.splitlines(), 1)
+                hits[name] = [i for i, line in enumerate(lines, 1) if pattern.search(line)]
+            hits["audit_insert"] = [i for i, line in enumerate(lines, 1)
                                     if "INSERT INTO ward_audit" in line]
-            files[key].update(hits)
+            files[key] = hits
             if key == "api.rs":
                 arms = dispatch(source)
-    if any("authority" not in row for row in files.values()):
+    if set(files) | set(binary_files) != set(tracked):
         raise ValueError("Archive omitted tracked files. Inspect attributes or non-regular entries.")
+    if arms is None:
+        raise ValueError(f"Missing {ROOT}api.rs")
+    files = dict(sorted(files.items()))
+    binary_files = dict(sorted(binary_files.items()))
+    binary_extensions = {}
+    for row in binary_files.values():
+        ext = row["extension"]
+        binary_extensions[ext] = binary_extensions.get(ext, 0) + 1
+    binary_extensions = dict(sorted(binary_extensions.items()))
     summary = {name: sum(bool(row[name]) for row in files.values())
                for name in ("authority", "castle", "mutation")}
     summary["audit_lines"] = sum(len(row["audit_insert"]) for row in files.values())
     summary["api_audit_lines"] = sum(len(row["audit_insert"]) for path, row in files.items()
                                      if path == "api.rs" or PurePosixPath(path).parent == PurePosixPath("api"))
-    summary.update(files=len(files), headers=len(arms) - 1, default=1)
-    return dict(commit=commit, tree=tree, summary=summary, dispatch=arms, files=files)
+    summary.update(
+        files=len(files),
+        binary_files=len(binary_files),
+        binary_extensions=binary_extensions,
+        headers=len(arms) - 1,
+        default=1,
+    )
+    return dict(
+        commit=commit,
+        tree=tree,
+        summary=summary,
+        dispatch=arms,
+        files=files,
+        binary_files=binary_files,
+    )
 
 
 if __name__ == "__main__":
