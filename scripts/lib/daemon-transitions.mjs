@@ -105,6 +105,10 @@ export function profile(sha, platform) {
     ]);
   }
   if (sha === publicationRecovery) {
+    // Only the helper visibility changed so the new post-COMMIT barrier test
+    // can reuse its existing quiescent-store baseline.
+    fixtures["crates/coven-cli/tests/support/threads_ward_power_loss_cases.rs"] =
+      "cba234a8b5aa14d6bcd9b0d0a781ba7f160be04b363212896e4eac0136f84b21";
     names.push(...publicationNames);
     const restored = { terminal: null, disposition: "owner-action", route: "veto-or-supersede",
       restore: true, rationale: "Review the verified original" };

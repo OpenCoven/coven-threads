@@ -191,6 +191,8 @@ test("publication recovery binds eighteen source-reviewed journeys to the exact 
   assert.equal(p.tree, "fa59f38df3d6c868a26cf71bfe711902aeaa8020");
   assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs"],
     "26df8d0fa63e3a27ff968d4a2a0e9433248da90474462c7e1e7729a8acd47419");
+  assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_ward_power_loss_cases.rs"],
+    "cba234a8b5aa14d6bcd9b0d0a781ba7f160be04b363212896e4eac0136f84b21");
   assert.equal(p.names.length, profile("5b1f712d15a82fe7e61ddb6d8b3f9ed6d8053829", "macos").names.length + 18);
   assert.deepEqual(p.rules.get("restore-global-stage-capacity-expansion").map(r => !!r.restore), [false, true]);
   assert.deepEqual(p.rules.get("transaction-db-recheck-contradictory-opening").map(r => r.openings), [2]);
