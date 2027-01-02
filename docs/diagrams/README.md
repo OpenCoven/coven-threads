@@ -2,7 +2,7 @@
 
 Which file should you change? Edit the [Mermaid source](src/) and its article together. Regenerate both exports. Each illustration explains a contract. Use [Architecture](../architecture.md) to follow the code and the [delivery ledger](../phases.md#current-decision) to check what actually ran.
 
-The current guide follows the [compatibility manifest](../../e2e/compatibility.toml) at Coven `36ca01e9`. Earlier enforcement drawings described `a88b603d`. The [December release evidence](../phase-5-readiness.md#what-ran) used `f2cba788`. A newer drawing or source link does not extend those results.
+The current guide follows the [compatibility manifest](../../e2e/compatibility.toml) at Coven `91777baf`. Earlier enforcement drawings described `a88b603d`. The [December release evidence](../phase-5-readiness.md#what-ran) used `f2cba788`. A newer drawing or source link does not extend those results.
 
 | Source | What to check in the drawing and surrounding text | Contract or reading path |
 |---|---|---|

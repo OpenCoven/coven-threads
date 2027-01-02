@@ -74,7 +74,7 @@ Making every region a thread on day one would proliferate threads detached from 
 
 ## Where does the Phase-5 scheduler live?
 
-The [Coven scheduler](https://github.com/OpenCoven/coven/blob/36ca01e9d428585f371782d4c00d48aebb5c6624/crates/coven-cli/src/proposal_scheduler.rs) runs inside the daemon.
+The [Coven scheduler](https://github.com/OpenCoven/coven/blob/91777baf244f41028c58e661c1ebe1eee71d156d/crates/coven-cli/src/proposal_scheduler.rs) runs inside the daemon.
 
 Threads defines the typed approval paths and their wire labels, veto windows, proposal classifications, evidence hashes, close reasons, surface regions and identity predicates. Version 0.3.0 adds the [owner-attested close](architecture.md#the-audit-lifecycle) for a held window whose outcome is unknown. Coven authenticates the owner, classifies incoming proposals, runs the scheduler, revalidates before apply and persists audit records in `coven.sqlite3`. Cave displays the result and forwards decisions.
 

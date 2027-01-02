@@ -11,7 +11,7 @@ Threads checks authority over protected familiar surfaces. The Coven daemon auth
 
 ## Current status
 
-The [compatibility manifest](../e2e/compatibility.toml) selects Coven `36ca01e9` with Threads `5a4f2321`. Phases 0–4 retain their freezes. Phase 5 still needs evidence at a common set of revisions and Val’s [two decisions](phases.md#current-decision).
+The [compatibility manifest](../e2e/compatibility.toml) selects Coven `91777baf` with Threads `78318f9c` (0.4.0). Phases 0–4 retain their freezes. Phase 5 still needs evidence at a common set of revisions and Val’s [two decisions](phases.md#current-decision).
 
 Earlier checkpoints are under [History](#history).
 
@@ -40,10 +40,12 @@ Earlier checkpoints are under [History](#history).
 | [Native daemon reliability](testing/native-daemon-reliability.md) | The scheduled three-OS real-daemon matrix (#107) and what its artifacts do and do not establish. |
 | [Native daemon evidence retention](testing/daemon-evidence-retention.md) | The read-only collector that archives exact native attempts for #110. |
 | [Daemon evidence replay](testing/daemon-evidence-replay.md) | Counts the windows and typed closes inside a retained native attempt, offline. |
+| [Recovery comparison](testing/recovery-comparison.md) | Compare reviewed committed daemon revisions offline and trace the next step for each window. |
 | [Requalification runbook](testing/requalification-runbook.md) | How to rebuild the eight Phase 5 coherence rows at one chosen source combination for #91: entry conditions, tuple, runs, replay and record. |
 | [Native daemon 30-day ledger](testing/native-daemon-window.md) | The #111 window ledger: qualification, census replay, and declaration limits. |
 | [Core Nextest retention](testing/nextest-evidence-retention.md) | Retained core CI telemetry for #110, separate from the native window. |
 | [Rust coverage baseline](testing/rust-coverage-baseline.md) | The source-bound coverage measurement for #109 and why it sets no floor. |
+| [Memory provenance evaluation](testing/memory-provenance-evals.md) | Offline ClickBench-style dynamic-memory provenance evaluation (D1–D6, 3 baselines, 12 mutation kills) and cross-repo benchmark integration blueprint. |
 | [Dated reviews and evidence](reviews/README.md) | Index of every dated review, decision record, handoff and coherence packet. These records are immutable. |
 | [Plans and design specs](superpowers/README.md) | Implementation plans and design specs, with their delivery status. |
 | [Diagrams](diagrams/README.md) | What each architecture diagram shows, its sources, and how to regenerate it. |

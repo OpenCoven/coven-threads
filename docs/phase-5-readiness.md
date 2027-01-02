@@ -2,7 +2,7 @@
 
 Which Phase 5 claims does the 0.3.0 release support? The Linux run covers a specific daemon and core. Writer coverage, recovery and live Cave review still need evidence together before Val can accept coherence.
 
-The [current manifest](../e2e/compatibility.toml) selects Coven `36ca01e9`. Read the results below at `f2cba788`. Use the [delivery ledger](phases.md#current-decision) to compare the pins and the [runbook](testing/requalification-runbook.md) to repeat the assessment.
+The [current manifest](../e2e/compatibility.toml) selects Coven `91777baf`. Read the results below at `f2cba788`. Use the [delivery ledger](phases.md#current-decision) to compare the pins and the [runbook](testing/requalification-runbook.md) to repeat the assessment.
 
 **December 12, 2026.** [Threads v0.3.0](https://github.com/OpenCoven/coven-threads/releases/tag/v0.3.0) adds a way to close an eligible veto window when the outcome cannot be determined. **The target may have been written.** The owner can record that uncertainty through Coven. Recovery cannot make this decision automatically. The release leaves three questions open for [#91](https://github.com/OpenCoven/coven-threads/issues/91). Can every writer be accounted for? Does every opened window reach one valid terminal? Can a person see and veto a pending change in time?
 

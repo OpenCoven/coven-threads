@@ -47,13 +47,22 @@ print(json.dumps({'cases': len(rows)}))
 `;
 
 export function qualifyJourneys(root, expected) {
+  return checkJourneyFiles(root, expected.expected_scenarios, m =>
+    m.local_threads_override_active === true && m.threads_dirty === false &&
+    m.coven_commit === expected.coven_sha && m.threads_commit === expected.threads_sha &&
+    m.coven_lock_sha256 === expected.coven_lock_overlay_sha256 && m.platform === expected.platform);
+}
+
+// Share only the file, inventory and XML checks. The reliability gate above
+// always requires its checkout override, independent of offline comparisons.
+export function checkJourneyFiles(root, scenarios, matches) {
   if (!lstatSync(root).isDirectory()) throw new Error("journey root must be a regular directory");
   const entries = readdirSync(root).sort();
   if (entries.length === 0) throw new Error("no journey evidence captured");
   const rows = [];
   const runIds = new Set();
-  if (!Array.isArray(expected.expected_scenarios) || expected.expected_scenarios.length === 0 ||
-      new Set(expected.expected_scenarios).size !== expected.expected_scenarios.length) {
+  if (!Array.isArray(scenarios) || scenarios.length === 0 ||
+      new Set(scenarios).size !== scenarios.length) {
     throw new Error("an explicit unique pinned scenario inventory is required");
   }
   for (const name of entries) {
@@ -63,9 +72,7 @@ export function qualifyJourneys(root, expected) {
     if (m.run_id !== basename(directory) || runIds.has(m.run_id) ||
         typeof m.scenario !== "string" || !m.scenario || m.result !== "passed" ||
         m.setup_completed !== true || m.fixture_evidence_captured !== true ||
-        m.local_threads_override_active !== true || m.threads_dirty !== false ||
-        m.coven_commit !== expected.coven_sha || m.threads_commit !== expected.threads_sha ||
-        m.coven_lock_sha256 !== expected.coven_lock_overlay_sha256 || m.platform !== expected.platform) {
+        !matches(m)) {
       throw new Error(`journey ${name} has incomplete, failed or mismatched provenance`);
     }
     runIds.add(m.run_id);
@@ -78,8 +85,12 @@ export function qualifyJourneys(root, expected) {
     rows.push({ scenario: m.scenario, xml: regularFile(join(directory, "junit.xml")).toString("utf8") });
   }
   const actualScenarios = rows.map(row => row.scenario).sort();
-  if (JSON.stringify(actualScenarios) !== JSON.stringify([...expected.expected_scenarios].sort())) {
-    throw new Error("captured journeys differ from the complete pinned platform scenario inventory");
+  if (JSON.stringify(actualScenarios) !== JSON.stringify([...scenarios].sort())) {
+    const missing = scenarios.filter(n => !actualScenarios.includes(n));
+    const unclassified = actualScenarios.filter(n => !scenarios.includes(n));
+    const repeated = actualScenarios.filter((n,i) => n === actualScenarios[i-1]);
+    throw new Error("captured journeys differ from the complete pinned platform scenario inventory " +
+      JSON.stringify({ missing, unclassified, repeated }));
   }
   const parsed = spawnSync("python3", ["-I", "-c", verifyXml], {
     input: JSON.stringify(rows), encoding: "utf8", maxBuffer: 16 * 1024 * 1024,

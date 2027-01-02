@@ -9,8 +9,8 @@ use std::time::{Duration, Instant};
 
 use crate::lifecycle::{
     apply, invariant, shape_ok, step_violation, Approval, Binding, Chain, DigestClaim, Disposition,
-    Event, Kind, NoLaunch, OccurrenceDisposition, Phase, PreviousClaim, SequenceClaim, State,
-    SubjectClaim, Variant,
+    Event, Kind, NamedRun, NoLaunch, OccurrenceDisposition, Phase, PreviousClaim, RequestClaim,
+    SequenceClaim, State, SubjectClaim, Variant,
 };
 
 /// The `(phase, disposition)` pair that is well formed for `kind`.
@@ -30,25 +30,32 @@ pub const INCONSISTENT_DISPOSITION: (Phase, Disposition) =
     (Phase::Running, Disposition::CancelBeforeLaunch);
 
 /// The no-launch dispositions an event may carry, including none.
-const OCCURRENCE_DISPOSITIONS: [Option<OccurrenceDisposition>; 5] = [
-    None,
-    Some(OccurrenceDisposition {
-        kind: NoLaunch::Rejected,
-        matches_approval: true,
-    }),
-    Some(OccurrenceDisposition {
-        kind: NoLaunch::Rejected,
-        matches_approval: false,
-    }),
-    Some(OccurrenceDisposition {
-        kind: NoLaunch::Expired,
-        matches_approval: true,
-    }),
-    Some(OccurrenceDisposition {
-        kind: NoLaunch::Expired,
-        matches_approval: false,
-    }),
-];
+#[must_use]
+pub fn occurrence_dispositions() -> Vec<Option<OccurrenceDisposition>> {
+    let mut all = vec![None];
+    for kind in [NoLaunch::Rejected, NoLaunch::Expired] {
+        all.extend(NamedRun::ALL.map(|names| Some(OccurrenceDisposition { kind, names })));
+    }
+    all
+}
+
+/// Whether the approval accompanies an event of `kind`, and which request
+/// does. Only a rejection or expiry needs the request. For the others this
+/// leaves out the request the events bind, which changes nothing, and another
+/// request without the approval, which is refused as it is with the approval.
+fn supplied(kind: Kind) -> Vec<(bool, RequestClaim)> {
+    if !matches!(kind, Kind::Reject | Kind::Expire) {
+        return vec![
+            (false, RequestClaim::Absent),
+            (true, RequestClaim::Absent),
+            (true, RequestClaim::Other),
+        ];
+    }
+    [false, true]
+        .into_iter()
+        .flat_map(|approval| RequestClaim::ALL.map(|request| (approval, request)))
+        .collect()
+}
 
 /// The event space the explorer enumerates: every combination of the
 /// authority-relevant claims, with the kind's consistent `(phase,
@@ -58,6 +65,7 @@ const OCCURRENCE_DISPOSITIONS: [Option<OccurrenceDisposition>; 5] = [
 #[must_use]
 pub fn authority_core_space() -> Vec<Event> {
     let mut events = Vec::new();
+    let occurrence_dispositions = occurrence_dispositions();
     for kind in Kind::ALL {
         for dispositions in [consistent_disposition(kind), INCONSISTENT_DISPOSITION] {
             for from in State::ALL {
@@ -72,11 +80,12 @@ pub fn authority_core_space() -> Vec<Event> {
                                 for digest in
                                     [DigestClaim::Null, DigestClaim::Matching, DigestClaim::Other]
                                 {
-                                    for approval_supplied in [false, true] {
+                                    for (approval_supplied, request) in supplied(kind) {
                                         for consumption in
                                             std::iter::once(None).chain(Binding::ALL.map(Some))
                                         {
-                                            for occurrence_disposition in OCCURRENCE_DISPOSITIONS {
+                                            for &occurrence_disposition in &occurrence_dispositions
+                                            {
                                                 events.push(Event {
                                                     kind,
                                                     from,
@@ -86,6 +95,7 @@ pub fn authority_core_space() -> Vec<Event> {
                                                     subject,
                                                     digest,
                                                     approval_supplied,
+                                                    request,
                                                     phase: dispositions.0,
                                                     disposition: dispositions.1,
                                                     consumption,
@@ -207,7 +217,7 @@ pub fn explore(variant: Variant, approval: Approval, space: &[Event]) -> Explora
 #[must_use]
 pub fn describe(event: Event) -> String {
     format!(
-        "{} {}->{} seq={:?} prev={:?} subject={:?} digest={:?} approval={} phase={} disposition={} consumption={:?} occurrence_disposition={:?}",
+        "{} {}->{} seq={:?} prev={:?} subject={:?} digest={:?} approval={} request={:?} phase={} disposition={} consumption={:?} occurrence_disposition={:?}",
         event.kind.as_str(),
         event.from.as_str(),
         event.to.as_str(),
@@ -216,12 +226,13 @@ pub fn describe(event: Event) -> String {
         event.subject,
         event.digest,
         if event.approval_supplied { "supplied" } else { "absent" },
+        event.request,
         event.phase.as_str(),
         event.disposition.as_str(),
         event.consumption.map(|b| b.occurrence),
         event
             .occurrence_disposition
-            .map(|d| (d.kind, d.matches_approval)),
+            .map(|d| (d.kind, d.names)),
     )
 }
 

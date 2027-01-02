@@ -70,7 +70,7 @@ The [Phase 0 design](specs/PHASE-0-DESIGN.md) §3.3 connects four requirements. 
 
 ## Phase plan
 
-Phases 0–4 retain their freezes. Phase 5 is active. The [current compatibility manifest](e2e/compatibility.toml) selects Coven `36ca01e9` with committed Threads `5a4f2321`. See the [delivery ledger](docs/phases.md#current-decision) for evidence and the decisions reserved to Val.
+Phases 0–4 retain their freezes. Phase 5 is active. The [current compatibility manifest](e2e/compatibility.toml) selects Coven `91777baf` with committed Threads `78318f9c` (0.4.0). See the [delivery ledger](docs/phases.md#current-decision) for evidence and the decisions reserved to Val.
 
 - **Phase 0 — design doc + beads scaffolding + repo skeleton.** ✅ **FROZEN v0.2** (2026-07-14, tag `v0.2-phase0-design`). Nova sign-off; RFC-0001 §5 round-trip verified. No enforcement code, by design.
 - **Phase 1: core crate.** `[FROZEN; IN RELEASE TAG]`. `coven-threads-core` provides typed validation and conformance vectors. Coven `v0.4.3` imports revision `c102844`; `v0.4.4` imports `0021fd2`. Neither automatically tests this checkout. `threads-986.18` is closed.

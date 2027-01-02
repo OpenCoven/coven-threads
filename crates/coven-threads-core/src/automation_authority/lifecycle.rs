@@ -291,6 +291,20 @@ fn validate_lifecycle_event(
                     "$",
                 );
             }
+            if phase == "completed" && dispatch != "external_effects_not_rolled_back" {
+                return fail(
+                    ErrorCode::RevocationDispositionInvalid,
+                    "a completed run can only keep its external effects",
+                    "$",
+                );
+            }
+            if phase == "not_applicable" && dispatch != "not_applicable" {
+                return fail(
+                    ErrorCode::RevocationDispositionInvalid,
+                    "revocation without a run has no dispatch to dispose of",
+                    "$",
+                );
+            }
         }
         "consume" => {
             if !has_consumption {
@@ -361,10 +375,64 @@ fn use_kind(approval: Option<&Value>) -> AuthorityResult<Option<&Value>> {
     )
 }
 
+/// Erratum 5: a request that is given must be the one the event binds, and an
+/// event that `ends_before_approval` needs it, to name its run. An approval is
+/// no substitute: nothing has validated it by then, and the run it names is
+/// the approver's claim.
+fn check_request(
+    event: &Value,
+    request: Option<&Value>,
+    ends_before_approval: bool,
+) -> AuthorityResult<()> {
+    let Some(request) = request else {
+        if ends_before_approval {
+            return fail(
+                ErrorCode::LifecycleRequestMissing,
+                "ending a request before approval requires that request",
+                "$",
+            );
+        }
+        return Ok(());
+    };
+    let digest = format!(
+        "sha256:{}",
+        canonical_digest(request, Domain::Request.as_str())?
+    );
+    if event["request_digest"].as_str() != Some(digest.as_str()) {
+        return fail(
+            ErrorCode::LifecycleRequestMismatch,
+            "lifecycle event binds a different request",
+            "$",
+        );
+    }
+    if !ends_before_approval {
+        return Ok(());
+    }
+    let execution = request.get("execution");
+    let disposition = &event["occurrence_disposition"];
+    for name in ["occurrence_id", "run_id"] {
+        if !shape::strict_equal(
+            disposition.get(name),
+            execution.and_then(|execution| execution.get(name)),
+        ) {
+            return fail(
+                ErrorCode::LifecycleOccurrenceMismatch,
+                "no-launch disposition names another run",
+                "$",
+            );
+        }
+    }
+    Ok(())
+}
+
 /// `applyLifecycleEvent`: `event` validated and appended to the chain whose
 /// head is `state` (`None` before the first event). A transition that needs
 /// approval evidence, `approve` or anything from `approved`, validates
 /// `approval` and requires the event to bind it exactly.
+///
+/// This form supplies no request, so it refuses a `reject` or `expire` from
+/// `requested`, whose run only the request can confirm. Use
+/// [`apply_lifecycle_event_for_request`] for those.
 ///
 /// # Errors
 ///
@@ -377,6 +445,29 @@ pub fn apply_lifecycle_event(
     state: Option<&LifecycleState>,
     event: &Value,
     approval: Option<&Value>,
+    keyring: &Keyring,
+    verifier: &dyn SignatureVerifier,
+) -> AuthorityResult<LifecycleState> {
+    apply_lifecycle_event_for_request(state, event, approval, None, keyring, verifier)
+}
+
+/// [`apply_lifecycle_event`], given the `request` the chain concerns, which
+/// every event must bind. Before approval only the request names the run that
+/// will not launch, so a `reject` or `expire` from `requested` needs it and
+/// must name its occurrence and run (erratum 5). The signed event binds the
+/// request's digest, so its own signature is not checked again here.
+///
+/// # Errors
+///
+/// As [`apply_lifecycle_event`], and `lifecycle_request_mismatch` when the
+/// event binds another request. A `reject` or `expire` from `requested` is
+/// `lifecycle_request_missing` without the request, and
+/// `lifecycle_occurrence_mismatch` when it names another run.
+pub fn apply_lifecycle_event_for_request(
+    state: Option<&LifecycleState>,
+    event: &Value,
+    approval: Option<&Value>,
+    request: Option<&Value>,
     keyring: &Keyring,
     verifier: &dyn SignatureVerifier,
 ) -> AuthorityResult<LifecycleState> {
@@ -434,6 +525,11 @@ pub fn apply_lifecycle_event(
             );
         }
     }
+    check_request(
+        event,
+        request.filter(|request| !request.is_null()),
+        matches!(kind, "reject" | "expire") && from_state == "requested",
+    )?;
     let sequence = event["sequence"].as_f64().unwrap_or(f64::NAN);
     let expected_sequence = state.map_or(1, |state| state.sequence + 1);
     if sequence != expected_sequence as f64 {
@@ -602,7 +698,8 @@ pub fn apply_lifecycle_event(
 }
 
 /// `verifyLifecycleChain`: a non-empty chain of events applied in order from
-/// the start, against `approval` validated at `now` when given.
+/// the start, against `approval` validated at `now` when given. Like
+/// [`apply_lifecycle_event`], it refuses a chain that ends before approval.
 ///
 /// # Errors
 ///
@@ -615,14 +712,32 @@ pub fn verify_lifecycle_chain(
     verifier: &dyn SignatureVerifier,
     now: Option<&Value>,
 ) -> AuthorityResult<LifecycleState> {
+    verify_lifecycle_chain_for_request(events, approval, None, keyring, verifier, now)
+}
+
+/// [`verify_lifecycle_chain`], given the `request` the chain concerns, as
+/// [`apply_lifecycle_event_for_request`] takes it.
+///
+/// # Errors
+///
+/// As [`verify_lifecycle_chain`], with that function's event refusals.
+pub fn verify_lifecycle_chain_for_request(
+    events: &Value,
+    approval: Option<&Value>,
+    request: Option<&Value>,
+    keyring: &Keyring,
+    verifier: &dyn SignatureVerifier,
+    now: Option<&Value>,
+) -> AuthorityResult<LifecycleState> {
     let events = shape::array(Some(events), "$.lifecycle_events", true, false)?;
     validate_approval(approval.unwrap_or(&Value::Null), keyring, verifier, now)?;
     let mut state: Option<LifecycleState> = None;
     for event in events {
-        state = Some(apply_lifecycle_event(
+        state = Some(apply_lifecycle_event_for_request(
             state.as_ref(),
             event,
             approval,
+            request,
             keyring,
             verifier,
         )?);

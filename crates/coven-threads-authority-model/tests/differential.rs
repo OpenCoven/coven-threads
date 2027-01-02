@@ -17,16 +17,17 @@ use std::path::Path;
 use std::time::Instant;
 
 use coven_threads_authority_model::explore::{
-    authority_core_space, consistent_disposition, describe, explore,
+    authority_core_space, consistent_disposition, describe, explore, occurrence_dispositions,
 };
 use coven_threads_authority_model::lifecycle::{
-    apply, Approval, Binding, Chain, DigestClaim, Disposition, Event, Kind, NoLaunch,
-    OccurrenceDisposition, Phase, PreviousClaim, Reason, Reasons, SequenceClaim, State,
-    SubjectClaim, Use, Variant, MAX_USES_BOUND,
+    apply, Approval, Binding, Chain, DigestClaim, Disposition, Event, Kind, NamedRun, NoLaunch,
+    OccurrenceDisposition, Phase, PreviousClaim, Reason, Reasons, RequestClaim, SequenceClaim,
+    State, SubjectClaim, Use, Variant, SINGLE_USE_BINDING,
 };
 use coven_threads_core::automation_authority::{
-    apply_lifecycle_event, canonical_digest, canonicalize, sign_artifact, strict_parse_json,
-    ArtifactSigner, AuthorityError, Domain, ErrorCode, Keyring, LifecycleState, SignatureVerifier,
+    apply_lifecycle_event_for_request, canonical_digest, canonicalize, sign_artifact,
+    strict_parse_json, ArtifactSigner, AuthorityError, Domain, ErrorCode, Keyring, LifecycleState,
+    SignatureVerifier,
 };
 use ring::rand::SystemRandom;
 use ring::signature::{Ed25519KeyPair, KeyPair, UnparsedPublicKey, ED25519};
@@ -101,12 +102,20 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
-/// The keys, keyring and signed approvals one run uses.
+/// The keys and keyring one run uses.
 struct Fixture {
     authority: Signer,
+    principal: Signer,
     keyring: Keyring,
-    single_use: Value,
-    recurring: Vec<Value>,
+}
+
+/// A signed approval, the request it answers and another request that names the
+/// same run.
+struct Evidence {
+    model: Approval,
+    approval: Value,
+    request: Value,
+    other_request: Value,
 }
 
 fn vector_approval(file: &str) -> Value {
@@ -135,35 +144,58 @@ impl Fixture {
         ]);
         keyring.validate().unwrap();
 
-        let mut single = vector_approval("10-single-use-approval-consumed.json");
-        single["approval_id"] = json!("approval:pilot");
-        single["occurrence_id"] = json!(occurrence_id(Binding { occurrence: 0 }));
-        single["run_id"] = json!(run_id(Binding { occurrence: 0 }));
-        let single_use = sign_artifact(&single, Domain::Approval, &principal).unwrap();
-
-        let recurring = (1..=MAX_USES_BOUND)
-            .map(|max_uses| {
-                let mut approval =
-                    vector_approval("10-recurring-approval-reuses-bounded-authority.json");
-                approval["approval_id"] = json!("approval:pilot");
-                approval["use"]["max_uses"] = json!(max_uses);
-                approval["use"]["occurrence_prefix"] = json!("occ:daily:");
-                sign_artifact(&approval, Domain::Approval, &principal).unwrap()
-            })
-            .collect();
         Self {
             authority,
+            principal,
             keyring,
-            single_use,
-            recurring,
         }
     }
 
-    fn approval(&self, approval: Approval) -> &Value {
-        match approval.use_ {
-            Use::SingleUse => &self.single_use,
-            Use::Recurring { max_uses } => &self.recurring[usize::from(max_uses) - 1],
+    fn evidence(&self, model: Approval) -> Evidence {
+        // The port reads only the digest and the run of the request, so the
+        // rest is left out.
+        let run = requests_run(model);
+        let request = json!({
+            "execution": {"occurrence_id": occurrence_id(run), "run_id": run_id(run)},
+        });
+        let mut other_request = request.clone();
+        other_request["request_id"] = json!("request:other");
+
+        let mut approval = vector_approval(match model.use_ {
+            Use::SingleUse => "10-single-use-approval-consumed.json",
+            Use::Recurring { .. } => "10-recurring-approval-reuses-bounded-authority.json",
+        });
+        approval["approval_id"] = json!("approval:pilot");
+        approval["request_digest"] = json!(format!(
+            "sha256:{}",
+            canonical_digest(&request, Domain::Request.as_str()).unwrap()
+        ));
+        match model.use_ {
+            Use::SingleUse => {
+                approval["occurrence_id"] = json!(occurrence_id(SINGLE_USE_BINDING));
+                approval["run_id"] = json!(run_id(SINGLE_USE_BINDING));
+            }
+            Use::Recurring { max_uses } => {
+                approval["use"]["max_uses"] = json!(max_uses);
+                approval["use"]["occurrence_prefix"] = json!("occ:daily:");
+            }
         }
+        Evidence {
+            model,
+            approval: sign_artifact(&approval, Domain::Approval, &self.principal).unwrap(),
+            request,
+            other_request,
+        }
+    }
+}
+
+/// The run the request names: the one a single-use approval binds, unless the
+/// model says that they differ.
+fn requests_run(approval: Approval) -> Binding {
+    if approval.binds_request_run {
+        SINGLE_USE_BINDING
+    } else {
+        Binding { occurrence: 1 }
     }
 }
 
@@ -186,11 +218,12 @@ fn other_digest(c: char) -> String {
 /// The concrete signed event for model `event` appended to concrete `head`.
 fn concretize(
     fixture: &Fixture,
-    approval: &Value,
+    evidence: &Evidence,
     head: Option<&LifecycleState>,
     event: Event,
     serial: u64,
 ) -> Value {
+    let approval = &evidence.approval;
     let sequence = head.map_or(0, |h| h.sequence);
     let request_digest = approval["request_digest"].clone();
     let decision_digest = approval["decision_digest"].clone();
@@ -208,17 +241,7 @@ fn concretize(
             "fence_generation": 4,
         })
     };
-    let (own_occurrence, own_run) = if approval["use"]["kind"] == "single_use" {
-        (
-            approval["occurrence_id"].clone(),
-            approval["run_id"].clone(),
-        )
-    } else {
-        (
-            json!(occurrence_id(Binding { occurrence: 0 })),
-            json!(run_id(Binding { occurrence: 0 })),
-        )
-    };
+    let named = |binding: Binding| (occurrence_id(binding), run_id(binding));
     let unsigned = json!({
         "schema_version": "opencoven.automation-approval-event/v1",
         "event_id": format!("event:pilot:{serial}"),
@@ -252,10 +275,10 @@ fn concretize(
         "dispatch_disposition": event.disposition.as_str(),
         "consumption": event.consumption.map_or(Value::Null, binding_json),
         "occurrence_disposition": event.occurrence_disposition.map_or(Value::Null, |d| {
-            let (occurrence, run) = if d.matches_approval {
-                (own_occurrence.clone(), own_run.clone())
-            } else {
-                (json!("occ:elsewhere"), json!("run:elsewhere"))
+            let (occurrence, run) = match d.names {
+                NamedRun::Requests => named(requests_run(evidence.model)),
+                NamedRun::Approvals => named(SINGLE_USE_BINDING),
+                NamedRun::Elsewhere => ("occ:elsewhere".into(), "run:elsewhere".into()),
             };
             json!({
                 "occurrence_id": occurrence,
@@ -272,14 +295,19 @@ fn concretize(
 
 fn run(
     fixture: &Fixture,
-    approval: &Value,
+    evidence: &Evidence,
     head: Option<&LifecycleState>,
     event: Event,
     serial: u64,
 ) -> Result<LifecycleState, AuthorityError> {
-    let concrete = concretize(fixture, approval, head, event, serial);
-    let evidence = event.approval_supplied.then_some(approval);
-    apply_lifecycle_event(head, &concrete, evidence, &fixture.keyring, &Ring)
+    let concrete = concretize(fixture, evidence, head, event, serial);
+    let approval = event.approval_supplied.then_some(&evidence.approval);
+    let request = match event.request {
+        RequestClaim::Absent => None,
+        RequestClaim::Same => Some(&evidence.request),
+        RequestClaim::Other => Some(&evidence.other_request),
+    };
+    apply_lifecycle_event_for_request(head, &concrete, approval, request, &fixture.keyring, &Ring)
 }
 
 /// The implementation's first codes each model reason may surface as.
@@ -303,6 +331,8 @@ fn codes(reason: Reason) -> &'static [ErrorCode] {
         Reason::ApprovalMismatch => &[ErrorCode::LifecycleApprovalMismatch],
         Reason::ApprovalPremature => &[ErrorCode::LifecycleApprovalPremature],
         Reason::OccurrenceMismatch => &[ErrorCode::LifecycleOccurrenceMismatch],
+        Reason::RequestMissing => &[ErrorCode::LifecycleRequestMissing],
+        Reason::RequestMismatch => &[ErrorCode::LifecycleRequestMismatch],
         Reason::Replay => &[ErrorCode::LifecycleReplay],
         Reason::SubjectMismatch => &[ErrorCode::LifecycleSubjectMismatch],
         Reason::StateForged => &[ErrorCode::LifecycleStateForged],
@@ -415,27 +445,21 @@ fn perturbations(event: Event) -> Vec<Event> {
         approval_supplied: !event.approval_supplied,
         ..event
     });
+    for request in RequestClaim::ALL {
+        out.push(Event { request, ..event });
+    }
     for consumption in std::iter::once(None).chain(Binding::ALL.map(Some)) {
         out.push(Event {
             consumption,
             ..event
         });
     }
-    for kind in [NoLaunch::Rejected, NoLaunch::Expired] {
-        for matches_approval in [true, false] {
-            out.push(Event {
-                occurrence_disposition: Some(OccurrenceDisposition {
-                    kind,
-                    matches_approval,
-                }),
-                ..event
-            });
-        }
+    for occurrence_disposition in occurrence_dispositions() {
+        out.push(Event {
+            occurrence_disposition,
+            ..event
+        });
     }
-    out.push(Event {
-        occurrence_disposition: None,
-        ..event
-    });
     for phase in Phase::ALL {
         for disposition in Disposition::ALL {
             out.push(Event {
@@ -479,17 +503,18 @@ fn well_formed(kind: Kind, chain: Chain, approval: Approval) -> Event {
             DigestClaim::Null
         },
         approval_supplied: true,
+        request: RequestClaim::Same,
         phase,
         disposition,
         consumption: (kind == Kind::Consume).then_some(fresh),
         occurrence_disposition: match kind {
             Kind::Reject => Some(OccurrenceDisposition {
                 kind: NoLaunch::Rejected,
-                matches_approval: true,
+                names: NamedRun::Requests,
             }),
             Kind::Expire => Some(OccurrenceDisposition {
                 kind: NoLaunch::Expired,
-                matches_approval: true,
+                names: NamedRun::Requests,
             }),
             _ => None,
         },
@@ -527,14 +552,8 @@ fn differential(variant: Variant, samples_per_chain: usize) -> Report {
     };
     let mut serial = 0;
     let mut rng = XorShift(0x9e37_79b9_7f4a_7c15);
-    let approvals = std::iter::once(Approval {
-        use_: Use::SingleUse,
-    })
-    .chain((1..=MAX_USES_BOUND).map(|max_uses| Approval {
-        use_: Use::Recurring { max_uses },
-    }));
-    for approval in approvals {
-        let concrete_approval = fixture.approval(approval);
+    for approval in Approval::all() {
+        let evidence = fixture.evidence(approval);
         // The faithful exploration supplies the reachable chains and their
         // witnesses; a broken variant is then compared from each of them.
         let exploration = explore(Variant::Faithful, approval, &space);
@@ -544,10 +563,9 @@ fn differential(variant: Variant, samples_per_chain: usize) -> Report {
             let mut model_chain = Chain::EMPTY;
             for event in witness {
                 serial += 1;
-                let state = run(&fixture, concrete_approval, head.as_ref(), *event, serial)
-                    .unwrap_or_else(|error| {
-                        panic!("witness step refused: {error}\n  {}", describe(*event))
-                    });
+                let state = run(&fixture, &evidence, head.as_ref(), *event, serial).unwrap_or_else(
+                    |error| panic!("witness step refused: {error}\n  {}", describe(*event)),
+                );
                 model_chain = apply(Variant::Faithful, model_chain, approval, *event).unwrap();
                 head = Some(state);
             }
@@ -574,7 +592,7 @@ fn differential(variant: Variant, samples_per_chain: usize) -> Report {
             for event in cases {
                 serial += 1;
                 let model = apply(variant, *chain, approval, event);
-                let implementation = run(&fixture, concrete_approval, head.as_ref(), event, serial);
+                let implementation = run(&fixture, &evidence, head.as_ref(), event, serial);
                 report.cases += 1;
                 match &implementation {
                     Ok(_) => report.accepted += 1,
@@ -583,11 +601,9 @@ fn differential(variant: Variant, samples_per_chain: usize) -> Report {
                     }
                 }
                 if let Some(mismatch) =
-                    compare(concrete_approval, *chain, event, model, &implementation)
+                    compare(&evidence.approval, *chain, event, model, &implementation)
                 {
-                    report
-                        .mismatches
-                        .push(format!("{:?}: {mismatch}", approval.use_));
+                    report.mismatches.push(format!("{approval:?}: {mismatch}"));
                 }
             }
         }
@@ -663,13 +679,28 @@ fn differential_detects_a_broken_model() {
 }
 
 #[test]
+fn differential_detects_an_approval_standing_in_for_the_request() {
+    // The first draft of erratum 5 let a single-use approval stand in for a
+    // request that was not supplied. The differential must tell it apart.
+    let report = differential(Variant::ApprovalStandsInForRequest, 0);
+    assert!(
+        report
+            .mismatches
+            .iter()
+            .any(|m| m.contains("model accepts") && m.contains("lifecycle_request_missing")),
+        "no mismatch detected among {} cases",
+        report.cases
+    );
+}
+
+#[test]
 fn consume_on_an_empty_chain_is_refused() {
     // Owner-local regression for the model's shortest erratum-1
     // counterexample: a recurring consume as the first event, with no
     // request or approve. The pre-erratum reference (f5dc609^) accepted it;
     // erratum 1's vector covers only a consume after revocation.
     let fixture = Fixture::new();
-    let approval = &fixture.recurring[1];
+    let evidence = &fixture.evidence(Approval::recurring(2));
     let event = Event {
         kind: Kind::Consume,
         from: State::Required,
@@ -679,17 +710,18 @@ fn consume_on_an_empty_chain_is_refused() {
         subject: SubjectClaim::Same,
         digest: DigestClaim::Null,
         approval_supplied: true,
+        request: RequestClaim::Absent,
         phase: Phase::Dispatching,
         disposition: Disposition::LaunchAuthorized,
         consumption: Some(Binding { occurrence: 0 }),
         occurrence_disposition: None,
     };
-    let error = run(&fixture, approval, None, event, 1).unwrap_err();
+    let error = run(&fixture, evidence, None, event, 1).unwrap_err();
     assert_eq!(error.code, ErrorCode::LifecycleTransitionInvalid);
     // The same event with the approval digest claimed is premature.
     let error = run(
         &fixture,
-        approval,
+        evidence,
         None,
         Event {
             digest: DigestClaim::Matching,
