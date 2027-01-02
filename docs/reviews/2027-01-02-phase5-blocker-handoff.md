@@ -39,7 +39,7 @@ cargo test --locked --workspace
 git diff --exit-code -- Cargo.lock
 ```
 
-Observed result on `core-hardener` commit `75f255bf`: `443 passed, 0 failed, 1 ignored doctest` (`phase5_coherence_trace`: 13/13, `promotion_seam_conformance`: 18/18, `core_api_coverage`: 6/6), zero Clippy warnings, `Cargo.lock` unchanged.
+Observed result on integrated commit `0a9af6f` (verified on `feat/91-eval-and-blocker-advancement` `e724251`): `444 passed, 0 failed, 1 ignored doctest` (`phase5_coherence_trace`: 13/13, `promotion_seam_conformance`: 18/18, `core_api_coverage`: 6/6), zero Clippy warnings, `Cargo.lock` unchanged.
 
 ## 2. Criterion-1 specification diff note for Val (`specs/` untouched)
 
