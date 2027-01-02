@@ -129,3 +129,17 @@ test("reviewed December 31 recovery follow-up keeps each new hold and terminal d
   assert.ok(verdict.matrix.find(x => x.scenario === "restore-total-loss").right.findings.includes("sequence"));
   assert.ok(verdict.matrix.find(x => x.scenario === "transaction-inventory-claim").right.findings.includes("sequence"));
 });
+
+test("delivered capacity-only main has a distinct reviewed scenario inventory", () => {
+  const sha = "510dcfe127b555d89e3b3f014aa5089cbdf3c770";
+  const p = profile(sha, "macos");
+  assert.equal(p.tree, "68e57f579acade3a9386125c79f426f824921125");
+  assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs"],
+    "640b5ad28dbc9d12856d50e4b879152e76e6461f9cc6941154363f4fa7648831");
+  assert.equal(p.names.length, 198);
+  assert.equal(profile(sha, "linux").names.length, 199);
+  assert.equal(profile(sha, "windows").names.length, 171);
+  assert.equal(p.rules.get("probe-capacity")[0].terminal, null);
+  assert.equal(p.rules.has("untrusted-diverged"), false);
+  assert.equal(p.rules.has("transaction-live-recheck"), false);
+});

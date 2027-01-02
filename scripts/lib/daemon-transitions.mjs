@@ -4,6 +4,7 @@ import { isDeepStrictEqual as equal } from "node:util";
 import { cases, inventory, captureKind } from "./daemon-recovery-cases.mjs";
 
 const candidate = "3b86e014b447ed615bc728d3bced9889d7682ad7";
+const deliveredCapacity = "510dcfe127b555d89e3b3f014aa5089cbdf3c770";
 const followup = "8f906af6e5fb77adaaebb7c764a290a0e9f5bef1";
 const trees = new Map([
   [inventory.coven_ref, "9cb775080f770235bdd5f96d1922aadcb2b8aa40"],
@@ -11,6 +12,7 @@ const trees = new Map([
   ["33fbded518c544c35ec2679432f5ed7a2c7a946b", "fd2430204bcf304f728d4e0e68357c5deb11c3e3"],
   ["db1430e981ae210ff166f88afd8193b8d279f748", "aa349860e7dc184dd62bc267fa21abdc1c2bdc40"],
   [candidate, "b82ef794713f28f53e00ef3d9531f07ca3323558"],
+  [deliveredCapacity, "68e57f579acade3a9386125c79f426f824921125"],
   [followup, "6ced092f7b85cbf3788f347a48a03aeb217375d4"],
 ]);
 const oldName = "untrusted-with-copy-held", newName = "untrusted-diverged";
@@ -28,6 +30,11 @@ export function profile(sha, platform) {
   const names = [...inventory.common, ...(platform === "windows" ? [] : inventory.unix),
     ...(platform === "linux" ? inventory.linux : [])];
   rules.get(oldName)[0].verifyWard = true;
+  if (sha === deliveredCapacity) {
+    fixtures[lifecycle] = "640b5ad28dbc9d12856d50e4b879152e76e6461f9cc6941154363f4fa7648831";
+    names.push("probe-capacity");
+    rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
+  }
   if (sha === candidate || sha === followup) {
     fixtures[lifecycle] = "996ca981eea360dcfbbf99080379a0df5a34380fac841f8ea805f0e6184d3edb";
     names[names.indexOf(oldName)] = newName;
