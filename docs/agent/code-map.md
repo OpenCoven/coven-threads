@@ -30,6 +30,7 @@ Use the [writer inventory](../reviews/2026-12-16-castle-writers.json) and [rehea
 | `e2e/` | The pinned Coven revision and native daemon scenarios. | protected |
 | `scripts/` | Gates, guards, differentials and evidence tooling, with tests in `scripts/tests/`. | ordinary review |
 | `comparison/` | An executable comparison of the owner-attested close contract with Open Policy Agent and Cedar (#144). Not a workspace member and not a production dependency. | ordinary review |
+| `evals/memory-provenance/` | Offline ClickBench-style dynamic-memory provenance and authority evaluation (42 synthetic cases across D1–D6, 3 baselines, 12 mutation-kill controls). Not a workspace member and not a production dependency. | ordinary review |
 | `website/` | The documentation site rendered from `docs/`. | ordinary review |
 | `slides/` | The community explainer deck and the pinned Mermaid toolchain. | ordinary review |
 | `.github/workflows/` | CI. | protected |
@@ -107,10 +108,13 @@ or to a vector updates the port in the same pull request.
 | `crates/coven-threads-core/tests/audit_user_version.rs` | The v0.3.0 audit migration and rollback leave `PRAGMA user_version` alone. |
 | `crates/coven-threads-core/tests/closed_names.rs` | Unknown channel and hash-algorithm names are refused when read. |
 | `crates/coven-threads-core/tests/verdict_audit_record.rs` | Verdict audit records carry no `diff_hash`. |
+| `crates/coven-threads-core/tests/phase5_coherence_trace.rs` | Phase-5 coherence criteria 1, 2, 5, 7 and 8: all eight §6 design defaults, descriptor-ignored enforcement, reachable/stale/unreachable Gate-4 approval-path matrix, four-region replay-hash and 6×3 close-reason rules, 4×4 label/variant cross-product and side-by-side advisory-probe isolation. |
+| `crates/coven-threads-core/tests/core_api_coverage.rs` | Public API, `Display`/`Debug`/`Default` trait implementations and refusal-rule helpers across `ids`, `fray`, `weave`, `manifest`, `surface_regions`, `approval` and `audit` (#109). |
 | `crates/coven-threads-core/examples/automation_authority_batch.rs` | Answers differential cases in one process, for `scripts/automation-authority-differential.mjs`. |
 | `crates/coven-threads-core/examples/automation_authority_keyring_batch.rs` | The ordered-keyring companion batch. |
 | `crates/coven-threads-core/examples/generate_phase5_retired_ward_corpus.rs` | Emits the retired-Ward corpus as canonical JSON. |
 | `crates/coven-threads-core/examples/owner_attested_close_eval.rs` | The Threads adapter for the engine comparison: evaluates each case in the validator and in a fresh v0.3.0 store, for `node comparison/run.mjs`. |
+| `crates/coven-threads-core/examples/memory_provenance_eval.rs` | Offline Threads adapter for `evals/memory-provenance/`: evaluates D1–D6 dynamic-memory provenance scenarios against `validate_fail_closed`, `HashManifest`, `.weave` C7 portability, Gate-4 replay/identity invariants, and disposable v0.3.0 `ward_audit` SQLite triggers, for `node evals/memory-provenance/run.mjs`. |
 
 Unit tests live beside the code in each module (`#[cfg(test)]`).
 
