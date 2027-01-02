@@ -244,3 +244,15 @@ test("Windows pause-lock test repair preserves the reviewed macOS publication tr
   assert.throws(() => profile(sha, "linux"), /unreviewed producer platform/);
   assert.throws(() => profile(sha, "windows"), /unreviewed producer platform/);
 });
+
+test("post-crash stage attribution review keeps the publication contract", () => {
+  const sha = "d79c8561a9e9fef74aa410bed5c2793bd231d4c1";
+  const p = profile(sha, "macos");
+  assert.equal(p.tree, "f1cf0810f02ecf30eb04adb91c292bbd2de5ed03");
+  assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs"],
+    "e556346e93758d5cb52a46faff3b7796063b19899b6385ffab2de8d733af3290");
+  assert.deepEqual(p.names, profile("cf970e4b91057f9b5217c505ba823c8b1cdd81fd", "macos").names);
+  assert.deepEqual(p.rules, profile("cf970e4b91057f9b5217c505ba823c8b1cdd81fd", "macos").rules);
+  assert.throws(() => profile(sha, "linux"), /unreviewed producer platform/);
+  assert.throws(() => profile(sha, "windows"), /unreviewed producer platform/);
+});

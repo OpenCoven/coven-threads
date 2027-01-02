@@ -22,6 +22,7 @@ export function committedFields(p) {
   const publication = ["25d6c4507f0acabfbfa77e84c1c2530dec3c2515",
     "df2bae16cbc8fb23b71b284842b05a34c18d8ca9",
     "cf970e4b91057f9b5217c505ba823c8b1cdd81fd",
+    "d79c8561a9e9fef74aa410bed5c2793bd231d4c1",
     "8181bc7e223c572a60a53401fc50fb5959f5754c"].includes(p.sha);
   return {
     platform: p.platform, coven_commit: p.sha, coven_dirty: false, coven_state_sha256: hash(""),
