@@ -41,7 +41,8 @@ pub fn occurrence_dispositions() -> Vec<Option<OccurrenceDisposition>> {
 
 /// Whether the approval accompanies an event of `kind`, and which request
 /// does. Only a rejection or expiry needs the request. For the others this
-/// leaves out combinations that differ only in an accepted request.
+/// leaves out the request the events bind, which changes nothing, and another
+/// request without the approval, which is refused as it is with the approval.
 fn supplied(kind: Kind) -> Vec<(bool, RequestClaim)> {
     if !matches!(kind, Kind::Reject | Kind::Expire) {
         return vec![

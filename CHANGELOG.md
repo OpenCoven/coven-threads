@@ -4,6 +4,11 @@ All notable changes to `coven-threads-core` are documented here.
 
 ## [Unreleased]
 
+Compatibility note: callers compile unchanged, but `apply_lifecycle_event` and
+`verify_lifecycle_chain` now refuse chains they used to accept. A `^0.3`
+requirement would pick that up without notice, so this belongs on the `0.4.x`
+line rather than in a `0.3.x` patch release.
+
 ### Changed
 
 - Automation-authority profile errata 3 to 5 (#174), with the wire version
@@ -21,7 +26,9 @@ All notable changes to `coven-threads-core` are documented here.
     `apply_lifecycle_event` and `verify_lifecycle_chain` take no request, so
     they now always refuse it with `lifecycle_request_missing`; a caller that
     replays such a chain must use the new functions below. `verify_dispatch`
-    supplies the request itself.
+    supplies the request itself. The run that an expiry names after a recurring
+    approval is still not verified, nor, outside `verify_dispatch`, whether a
+    single-use approval names its request's run.
 
 ### Added
 

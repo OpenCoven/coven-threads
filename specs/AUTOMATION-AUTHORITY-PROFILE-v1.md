@@ -354,9 +354,11 @@ this, and refuses the event without it. An approval does not replace the
 request: the run it names is its approver's claim. A request supplied to the
 verifier MUST be the one that every event in the chain binds.
 
-After approval, an expiry names the run that a single-use approval binds. A
-recurring approval binds no single run, so the run its expiry names is not
-verified.
+After approval, an expiry names the run that a single-use approval binds. That
+run is still its approver's claim: lifecycle verification does not compare it
+with the request's, even when the request is supplied. Dispatch verification
+does, and refuses an approval that names another run. A recurring approval binds
+no single run, so the run its expiry names is not verified.
 
 > **Errata 4 and 5 (2027-01-01, #174, decided by Val):** the two revocation
 > phases after `running` and the two paragraphs above were added. Before, any

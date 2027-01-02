@@ -70,6 +70,10 @@ specification and both validators changed together.
    `11-expiry-cannot-end-another-request` and
    `11-revocation-cannot-end-another-request`.
 
+   Not verified: the run that an expiry names after a recurring approval, and,
+   outside `verifyDispatch`, whether a single-use approval names its request's
+   run.
+
 Two validators that both implement `1.0.0` can therefore differ on these points
 until both have the errata.
 

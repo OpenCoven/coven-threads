@@ -147,16 +147,22 @@ test("a request that is given must be the one every event binds (erratum 5)", ()
     "11-requested-revoked",
     "16-revocation-queued",
   ]) {
-    const length = vector(name).events.length;
-    for (let taken = 1; taken <= length; taken += 1) {
-      replay(name, undefined, { request, length: taken });
+    const base = vector(name);
+    const approval = sign("approval", base.approval);
+    let state = null;
+    for (const event of chain(base.events, approval)) {
+      // The events before this one were given the right request, so only this
+      // one can refuse the wrong one.
+      const apply = (given) =>
+        applyLifecycleEvent(state, event, { approval, request: given, keyring });
       for (const [index, wrong] of [other, { hello: 1 }, [], "request", 0, false].entries()) {
         refuses(
           "lifecycle_request_mismatch",
-          () => replay(name, undefined, { request: wrong, length: taken }),
-          `${name}, ${taken} events, wrong request ${index}`,
+          () => apply(wrong),
+          `${name}, event ${event.sequence}, wrong request ${index}`,
         );
       }
+      state = apply(request);
     }
   }
 });
@@ -183,28 +189,37 @@ test("an approved single-use approval names the run its expiry ends", () => {
 });
 
 test("dispatch checks a chain against the request its approval was made for (erratum 5)", () => {
-  // A recurring approval names no run, so only its own request can.
-  const bundle = dispatchBundle("10-recurring-approval-reuses-bounded-authority");
-  assert.equal(verifyDispatch(bundle, { keyring }).ok, true);
-  const { execution } = bundle.approval_authorization_request;
-  const reject = {
-    ...vector("11-requested-rejected").events.at(-1),
-    approval_id: bundle.approval.approval_id,
-    occurrence_disposition: {
-      occurrence_id: execution.occurrence_id,
-      run_id: execution.run_id,
-      disposition: "rejected_no_launch",
-    },
-  };
-  const rejected = (changeLast) => ({
-    ...bundle,
-    lifecycle_events: chain([bundle.lifecycle_events[0], reject], bundle.approval, changeLast),
-  });
-  refuses("approval_lifecycle_head_mismatch", () => verifyDispatch(rejected(), { keyring }));
-  refuses("lifecycle_occurrence_mismatch", () =>
-    verifyDispatch(
-      rejected((e) => (e.occurrence_disposition.run_id = "run:other")),
-      { keyring },
-    ),
-  );
+  // A recurring approval answers the grant request, and a single-use one the
+  // dispatch's own. The head mismatch shows that the whole chain was accepted.
+  for (const [name, answered] of [
+    ["10-recurring-approval-reuses-bounded-authority", "approval_authorization_request"],
+    ["03-human-per-run-principal-dispatch", "request"],
+  ]) {
+    const bundle = dispatchBundle(name);
+    assert.equal(verifyDispatch(bundle, { keyring }).ok, true, name);
+    const { execution } = bundle[answered];
+    const reject = {
+      ...vector("11-requested-rejected").events.at(-1),
+      approval_id: bundle.approval.approval_id,
+      occurrence_disposition: {
+        occurrence_id: execution.occurrence_id,
+        run_id: execution.run_id,
+        disposition: "rejected_no_launch",
+      },
+    };
+    const dispatch = (changeLast) =>
+      verifyDispatch(
+        {
+          ...bundle,
+          lifecycle_events: chain([bundle.lifecycle_events[0], reject], bundle.approval, changeLast),
+        },
+        { keyring },
+      );
+    refuses("approval_lifecycle_head_mismatch", () => dispatch(), name);
+    refuses(
+      "lifecycle_occurrence_mismatch",
+      () => dispatch((e) => (e.occurrence_disposition.run_id = "run:other")),
+      name,
+    );
+  }
 });
