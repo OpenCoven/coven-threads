@@ -44,6 +44,7 @@ Earlier checkpoints are under [History](#history).
 | [Native daemon 30-day ledger](testing/native-daemon-window.md) | The #111 window ledger: qualification, census replay, and declaration limits. |
 | [Core Nextest retention](testing/nextest-evidence-retention.md) | Retained core CI telemetry for #110, separate from the native window. |
 | [Rust coverage baseline](testing/rust-coverage-baseline.md) | The source-bound coverage measurement for #109 and why it sets no floor. |
+| [Memory provenance evaluation](testing/memory-provenance-evals.md) | Offline ClickBench-style dynamic-memory provenance evaluation (D1–D6, 3 baselines, 12 mutation kills) and cross-repo benchmark integration blueprint. |
 | [Dated reviews and evidence](reviews/README.md) | Index of every dated review, decision record, handoff and coherence packet. These records are immutable. |
 | [Plans and design specs](superpowers/README.md) | Implementation plans and design specs, with their delivery status. |
 | [Diagrams](diagrams/README.md) | What each architecture diagram shows, its sources, and how to regenerate it. |
