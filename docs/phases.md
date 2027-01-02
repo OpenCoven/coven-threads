@@ -562,7 +562,7 @@ checks and failure evidence; reverting documentation cannot change enforcement.
 ### Automation Authority Profile v1
 
 The profile merged in #35 (`c3bd46b`). Profile version `1.0.0` is separate
-from the Rust package's `0.3.0` version. Its schemas, Node-core reference
+from the Rust package's `0.4.0` version. Its schemas, Node-core reference
 validator, exact conformance manifest, and vectors live under
 `profiles/automation-authority/v1/`. It answers operation-specific automation
 authority questions with four outcomes, separately from the Rust gate's three
