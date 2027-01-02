@@ -3,7 +3,9 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-export const inventoryPath = new URL("../../e2e/native-daemon-scenarios.json", import.meta.url);
+// The inventory these fixtures were reviewed against, kept byte for byte. The
+// live one in e2e/ moves with the compatibility pin; this one does not.
+export const inventoryPath = new URL("./daemon-recovery-inventory-36ca01e9.json", import.meta.url);
 export const inventoryDigest = "7a94c837ff01b6c26459d991d691c9545956542293eaaa0c852bd361aab46719";
 const bytes = readFileSync(inventoryPath);
 if (createHash("sha256").update(bytes).digest("hex") !== inventoryDigest) {

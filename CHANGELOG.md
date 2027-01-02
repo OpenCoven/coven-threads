@@ -2,7 +2,7 @@
 
 All notable changes to `coven-threads-core` are documented here.
 
-## [0.4.0] — unreleased (#174)
+## [0.4.0] — 2027-01-02 (#174)
 
 Compatibility note: callers compile unchanged, but `apply_lifecycle_event` and
 `verify_lifecycle_chain` now refuse chains they used to accept. That is why
