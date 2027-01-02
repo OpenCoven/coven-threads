@@ -4,12 +4,14 @@ import { isDeepStrictEqual as equal } from "node:util";
 import { cases, inventory, captureKind } from "./daemon-recovery-cases.mjs";
 
 const candidate = "3b86e014b447ed615bc728d3bced9889d7682ad7";
+const followup = "8f906af6e5fb77adaaebb7c764a290a0e9f5bef1";
 const trees = new Map([
   [inventory.coven_ref, "9cb775080f770235bdd5f96d1922aadcb2b8aa40"],
   ["31af0f7105395466d2b50821bc0da99794f8e43a", "20fbda457f71911e41bb9e7d509f442fa72665e8"],
   ["33fbded518c544c35ec2679432f5ed7a2c7a946b", "fd2430204bcf304f728d4e0e68357c5deb11c3e3"],
   ["db1430e981ae210ff166f88afd8193b8d279f748", "aa349860e7dc184dd62bc267fa21abdc1c2bdc40"],
   [candidate, "b82ef794713f28f53e00ef3d9531f07ca3323558"],
+  [followup, "6ced092f7b85cbf3788f347a48a03aeb217375d4"],
 ]);
 const oldName = "untrusted-with-copy-held", newName = "untrusted-diverged";
 const added = "restore-untrusted-interrupt-diverged";
@@ -23,7 +25,7 @@ export function profile(sha, platform) {
   const names = [...inventory.common, ...(platform === "windows" ? [] : inventory.unix),
     ...(platform === "linux" ? inventory.linux : [])];
   rules.get(oldName)[0].verifyWard = true;
-  if (sha === candidate) {
+  if (sha === candidate || sha === followup) {
     fixtures[lifecycle] = "996ca981eea360dcfbbf99080379a0df5a34380fac841f8ea805f0e6184d3edb";
     names[names.indexOf(oldName)] = newName;
     names.push(added);
@@ -35,6 +37,28 @@ export function profile(sha, platform) {
     for (const windows of rules.values()) {
       for (const rule of windows) if (rule.restore) rule.rationale = "Review the verified original";
     }
+  }
+  if (sha === followup) {
+    fixtures[lifecycle] = "b5ae228e973bd178fa8f031fe30f59b840545e6e36fe4194f17629d36ca36211";
+    const newNames = ["probe-capacity", "mismatch-no-artifact", "mismatch-retained-damage",
+      "restore-total-loss", "restore-capacity-measure", "restore-capacity-exact", "restore-capacity-short",
+      "transaction-live-recheck", "transaction-inventory-unknown", "transaction-inventory-claim"];
+    names.push(...newNames);
+    rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
+    for (const name of ["mismatch-no-artifact", "mismatch-retained-damage"]) {
+      rules.set(name, [{ terminal: null, disposition: "integrity-hold", route: "wrong-replay-bytes" }]);
+    }
+    rules.set("restore-total-loss", [{ terminal: "revalidation_failed", disposition: "recorded",
+      restore: true, rationale: "Review the verified original" }]);
+    for (const suffix of ["measure", "exact", "short"]) {
+      rules.set("restore-capacity-" + suffix, [{ terminal: null, disposition: "owner-action",
+        route: "veto-or-supersede", restore: true, rationale: "Review the verified original" }]);
+    }
+    for (const name of ["transaction-live-recheck", "transaction-inventory-unknown"]) {
+      rules.set(name, [{ terminal: "evidence_diverged", disposition: "recorded" }]);
+    }
+    rules.set("transaction-inventory-claim", [{ terminal: null, disposition: "ambiguous-claim",
+      route: "investigate-claim" }]);
   }
   if (new Set(names).size !== names.length || names.some(n => !rules.has(n))) throw new Error("incomplete matrix");
   return { sha, tree: trees.get(sha), fixtures, names: names.sort(), rules, platform };

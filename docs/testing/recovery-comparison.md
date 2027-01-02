@@ -109,4 +109,5 @@ Use this table with the JSON matrix and [original per-fixture trace](../reviews/
 | `finish-supersession` | Retry using the same intake identity and verify the original close and replacement separately. |
 | `independent-window` | Respect the replacement's own deadline and veto opportunity. |
 | `wrong-replay-bytes` | Val must decide whether a readable mismatch with no artifacts permits the existing failure path. Preserve the mismatch and refuse unsafe restoration. |
+| `veto-or-supersede` | A restored pending proposal remains open for the original veto opportunity or an explicitly authorized replacement; restoration itself is not terminal. |
 | `retry-read` | Retry the unavailable read after recovery. Require a determinate replay verdict before classifying divergence. |

@@ -65,6 +65,7 @@ export function verifyTargets(p, log, binaries, target) {
     const counts = parseTestCounts(section);
     const expected = [p.platform === "linux" ? 168 : 167, 45, 39, 34];
     if (p.rules.has("untrusted-diverged")) expected[0]++;
+    if (p.rules.has("probe-capacity")) expected[0] += 6;
     if (match?.[1] !== name || !section.startsWith(name + ".rs (" + join(target, "debug/deps", match[2]) + ")") || !new RegExp("^" + name + "-[0-9a-f]{16}$").test(match[2]) ||
         !binaries.includes(match[2]) || counts.passed !== expected[i]) throw new Error("inconsistent target or executable " + name);
     return { name, binary: match[2], passed: counts.passed };

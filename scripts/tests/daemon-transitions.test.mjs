@@ -97,3 +97,31 @@ test("December 30 main retains the reviewed pre-settlement daemon and fixtures",
   });
   assert.throws(() => profile(sha.slice(0, -1) + "9", "macos"), /unreviewed/);
 });
+
+test("reviewed December 31 recovery follow-up keeps each new hold and terminal distinct", () => {
+  const sha = "8f906af6e5fb77adaaebb7c764a290a0e9f5bef1";
+  const p = profile(sha, "macos");
+  assert.equal(p.tree, "6ced092f7b85cbf3788f347a48a03aeb217375d4");
+  assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs"],
+    "b5ae228e973bd178fa8f031fe30f59b840545e6e36fe4194f17629d36ca36211");
+  assert.equal(p.names.length, after.names.length + 10);
+  assert.equal(profile(sha, "linux").names.length, 209);
+  assert.equal(profile(sha, "windows").names.length, 181);
+  assert.equal(p.rules.get("probe-capacity")[0].terminal, null);
+  for (const name of ["mismatch-no-artifact", "mismatch-retained-damage"]) {
+    assert.equal(p.rules.get(name)[0].terminal, null);
+    assert.equal(p.rules.get(name)[0].route, "wrong-replay-bytes");
+  }
+  assert.deepEqual(p.rules.get("restore-total-loss").map(r => [r.terminal, r.restore]),
+    [["revalidation_failed", true]]);
+  for (const suffix of ["measure", "exact", "short"]) {
+    assert.deepEqual(p.rules.get("restore-capacity-" + suffix).map(r => [r.terminal, r.restore]),
+      [[null, true]]);
+  }
+  for (const name of ["transaction-live-recheck", "transaction-inventory-unknown"]) {
+    assert.equal(p.rules.get(name)[0].terminal, "evidence_diverged");
+  }
+  assert.equal(p.rules.get("transaction-inventory-claim")[0].terminal, null);
+  assert.deepEqual(after.rules.get("restore-untrusted-interrupt-diverged"),
+    p.rules.get("restore-untrusted-interrupt-diverged"));
+});
