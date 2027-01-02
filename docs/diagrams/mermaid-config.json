@@ -33,14 +33,21 @@
     "errorBkgColor": "#321517",
     "errorTextColor": "#f7f3fa",
     "fontFamily": "Inter, \"SF Pro Text\", system-ui, sans-serif",
-    "fontSize": "15px"
+    "fontSize": "18px"
   },
+  "themeCSS": ".nodeLabel:has(strong) { display: block; width: 180px; } .flowchart-link { stroke-width: 1.8px; } .node rect, .cluster rect { rx: 8px; ry: 8px; stroke-width: 1.5px; } .nodeLabel b, .cluster-label { font-weight: 600; }",
   "flowchart": {
     "htmlLabels": true,
-    "curve": "basis",
-    "padding": 12,
-    "nodeSpacing": 40,
-    "rankSpacing": 48
+    "useMaxWidth": false,
+    "curve": "monotoneY",
+    "padding": 9,
+    "nodeSpacing": 18,
+    "rankSpacing": 48,
+    "diagramPadding": 10,
+    "subGraphTitleMargin": {
+      "top": 8,
+      "bottom": 12
+    }
   },
   "state": {
     "useMaxWidth": false

@@ -2,12 +2,13 @@
 
 All notable changes to `coven-threads-core` are documented here.
 
-## [Unreleased]
+## [0.4.0] — 2027-01-02 (#174)
 
 Compatibility note: callers compile unchanged, but `apply_lifecycle_event` and
-`verify_lifecycle_chain` now refuse chains they used to accept. A `^0.3`
-requirement would pick that up without notice, so this belongs on the `0.4.x`
-line rather than in a `0.3.x` patch release.
+`verify_lifecycle_chain` now refuse chains they used to accept. That is why
+this is `0.4.0` and not a `0.3.x` patch release: a `^0.3` requirement does not
+accept it, so a consumer moves deliberately. The `ward_audit` contract stays
+`current_v030`, and there is no migration.
 
 ### Changed
 

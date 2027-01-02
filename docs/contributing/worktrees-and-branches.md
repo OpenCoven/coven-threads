@@ -1,15 +1,8 @@
 # Worktrees and branches
 
-Several people and agent sessions work in this repository at once, often on
-the same machine. This page sets the conventions that keep their work from
-colliding, and the read-only audit that shows what can be cleaned up.
+Start a change in a fresh worktree from `origin/main`. Before cleanup, run the [read-only audit](#the-audit) and confirm who owns the worktree.
 
-Removing a worktree or deleting a branch destroys work if the classification
-is wrong. So the audit only reports. There is one exception to "ask first": a
-session may remove a clean worktree and local branch **it created itself**
-once the audit classes it `merged-safe-to-remove`. A maintainer approves every
-other removal, by name, before anyone runs it. That includes every remote
-branch.
+Removing a worktree or deleting a branch destroys work if the classification is wrong. So the audit only reports. There is one exception to "ask first": a session may remove a clean worktree and local branch **it created itself** once the audit classes it `merged-safe-to-remove`. A maintainer approves every other removal, by name, before anyone runs it. That includes every remote branch.
 
 ## Branch names
 
@@ -24,11 +17,9 @@ branch.
 | `slug` | two to five lowercase words joined by `-` |
 | `YYYYMMDD` | optional; use it when the same issue gets successive attempts |
 
-Examples: `fix/116-macos-intel-candidate`, `docs/91-durability-addendum`,
-`echo/124-empty-chain`, `chore/140-worktree-hygiene-20261206`.
+Examples: `fix/116-macos-intel-candidate`, `docs/91-durability-addendum`, `echo/124-empty-chain`, `chore/140-worktree-hygiene-20261206`.
 
-The base is always `origin/main`. Branch from a fresh fetch:
-`git fetch origin && git worktree add -b <branch> .worktrees/<name> origin/main`.
+The base is always `origin/main`. Branch from a fresh fetch: `git fetch origin && git worktree add -b <branch> .worktrees/<name> origin/main`.
 
 ## Where worktrees live
 
@@ -38,25 +29,17 @@ The base is always `origin/main`. Branch from a fresh fetch:
 | `.claude/worktrees/<name>` | Claude Code sessions | Created by the agent harness. Ignored by `.gitignore`. Treat as owned by the session that made it. |
 | outside the repository (for example under `~/.codex/`) | the creating tool or session | Never remove it from here. Its owner manages it, and it may be collecting evidence bound to an exact revision. |
 
-Keep evidence, logs, receipts and downloaded artifacts outside the repository
-or in an ignored directory. Never commit them as a side effect of a worktree.
-Mutable operational history is not protocol source; see
-[AGENTS.md § Work tracking](../../AGENTS.md#work-tracking).
+Keep evidence, logs, receipts and downloaded artifacts outside the repository or in an ignored directory. Never commit them as a side effect of a worktree. Mutable operational history is not protocol source; see [AGENTS.md § Work tracking](../../AGENTS.md#work-tracking).
 
 ## Locks and ownership
 
-- A locked worktree (`git worktree lock --reason "<who and why>"`) belongs to
-  another session. Do not unlock, move, or remove it. Lock your own long-running
-  worktrees with a reason that names the session and the issue.
+- A locked worktree (`git worktree lock --reason "<who and why>"`) belongs to another session. Do not unlock, move, or remove it. Lock your own long-running worktrees with a reason that names the session and the issue.
 - A worktree with uncommitted changes is never stale, whoever made it.
-- A branch whose commits are not on `main` is never stale. Ask its owner on
-  the issue before removing it, even if the last commit is old.
+- A branch whose commits are not on `main` is never stale. Ask its owner on the issue before removing it, even if the last commit is old.
 
 ## How merges show up
 
-Most pull requests here are squash-merged. After a squash merge the branch tip
-is not an ancestor of `main`, so `git branch -d` refuses it and ahead/behind
-counts look unmerged. The audit recognizes four kinds of merge:
+Most pull requests here are squash-merged. After a squash merge the branch tip is not an ancestor of `main`, so `git branch -d` refuses it and ahead/behind counts look unmerged. The audit recognizes four kinds of merge:
 
 | Merge state | Meaning | Delete with |
 |---|---|---|
@@ -65,8 +48,7 @@ counts look unmerged. The audit recognizes four kinds of merge:
 | `squash-equivalent` | the combined diff from the merge base equals one commit on base | `git branch -D` |
 | merged pull request (`--github` only) | a merged PR's recorded head is exactly this tip | `git branch -D` |
 
-A merged pull request does not cover commits pushed to its branch after the
-merge. The audit compares the exact head.
+A merged pull request does not cover commits pushed to its branch after the merge. The audit compares the exact head.
 
 ## The audit
 
@@ -78,12 +60,9 @@ node scripts/worktree-audit.mjs --json          # machine-readable
 node scripts/worktree-audit.mjs --base main --stale-days 30
 ```
 
-The default mode reads only local git state, so it fits the manifest's
-`network_policy: bootstrap-only`. It writes no ref, object, or worktree
-metadata. `scripts/tests/worktree-audit.test.mjs` checks that.
+The default mode reads only local git state, so it fits the manifest's `network_policy: bootstrap-only`. It writes no ref, object, or worktree metadata. `scripts/tests/worktree-audit.test.mjs` checks that.
 
-Every worktree, local branch and remote-tracking branch gets one class. The
-first matching rule wins:
+Every worktree, local branch and remote-tracking branch gets one class. The first matching rule wins:
 
 | Class | Rule | Action |
 |---|---|---|
@@ -96,24 +75,16 @@ first matching rule wins:
 | `merged-safe-to-remove` | clean and merged (see above) | approve the printed commands |
 | `unmerged-needs-owner` | unmerged and older than `--stale-days`, or its PR closed unmerged | ask the owner on the issue |
 
-A local branch checked out in a protected worktree inherits that worktree's
-class. A merged branch that is checked out is removed through its worktree row.
+A local branch checked out in a protected worktree inherits that worktree's class. A merged branch that is checked out is removed through its worktree row.
 
 ## Cleaning up
 
-Your own merged worktree and branch: run the printed commands yourself. For
-everything else:
+Your own merged worktree and branch: run the printed commands yourself. For everything else:
 
 1. Run the audit with `--github` after a fresh fetch.
-2. Post the `merged-safe-to-remove` rows and their printed commands on the
-   tracking issue, together with every `prunable` and `unmerged-needs-owner`
-   row and a proposed disposition.
-3. Run only the commands the maintainer approves by name, then re-run the
-   audit and post the result.
+2. Post the `merged-safe-to-remove` rows and their printed commands on the tracking issue, together with every `prunable` and `unmerged-needs-owner` row and a proposed disposition.
+3. Run only the commands the maintainer approves by name, then re-run the audit and post the result.
 
-Deleting a remote branch, and enabling automatic deletion of merged head
-branches, change shared state, so they need the same named approval.
+Deleting a remote branch, and enabling automatic deletion of merged head branches, change shared state, so they need the same named approval.
 
-During a declared native-reliability window, a merge to `main` starts a new
-source series. Read [AGENTS.md § Before any merge to main](../../AGENTS.md#before-any-merge-to-main)
-before merging anything a cleanup produced.
+During a declared native-reliability window, a merge to `main` starts a new source series. Read [AGENTS.md § Before any merge to main](../../AGENTS.md#before-any-merge-to-main) before merging anything a cleanup produced.

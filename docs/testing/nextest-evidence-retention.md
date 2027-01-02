@@ -1,5 +1,7 @@
 # Retaining core Nextest telemetry
 
+Use this guide for test timing and flake evidence from the Rust workspace. For real daemon journeys, follow [native evidence retention](daemon-evidence-retention.md).
+
 Issue [#110](https://github.com/OpenCoven/coven-threads/issues/110) owns this additive core CI evidence profile. It is separate from [native daemon retention](daemon-evidence-retention.md) and the declared #111 window. A Nextest pass cannot qualify a daemon journey. These commands only consume existing completed GitHub Actions evidence; they never dispatch, retry, change a workflow or modify a runtime audit store.
 
 Use Node 24.22.0, Python 3.11+ and an existing authenticated GitHub CLI. Supply an explicit run and attempt and a new dedicated core archive outside tracked source:

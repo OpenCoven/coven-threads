@@ -1,28 +1,14 @@
 # Authority model
 
-The frozen [Phase 0 design](../specs/PHASE-0-DESIGN.md) defines three typed verdicts and the thread tension state machine. Coven applies those contracts inside its own request and commit paths. The [delivery ledger](phases.md#current-decision) records the scope of daemon evidence.
+Can a write proceed? Threads returns `Permit`, `DegradeToProposal` or `Reject`. Only Coven can carry a permitted request through its final checks and commit it.
 
-Vocabulary (bound in [concepts.md](concepts.md)): a **Thread** is an authority relationship *surface → writer*; a **Weave** is the enforced pattern of threads; a **Strand** is a fiber inside a thread; a **Channel** is the axis of load a thread must hold under.
+A [Thread](concepts.md) binds a surface to a writer. Its strands carry commitments such as content hashes. Its channels specify which kinds of change it covers. The Weave groups those bindings under an enforcing predicate.
 
 ## Fail-closed is a conformance requirement, not a feature
 
-This is the first substantive sentence of the frozen design doc, and it belongs first here too.
+The [Phase 0 design](../specs/PHASE-0-DESIGN.md) starts with RFC-0001 §5.4. Immediately before applying a proposal, Coven checks the canonical diff against the live Ward. A newly protected target stops the change even if every earlier check passed.
 
-RFC-0001 §5.4 defines four enforcement gates. Gate 4 — the final canonical diff check immediately before a proposal is applied — is *the real security boundary*; Gates 1–3 are defense-in-depth. And the RFC is explicit:
-
-> *"Gate 4 MUST NOT be skippable. An implementation that allows Gate 4 to be bypassed DOES NOT conform to this RFC."*
-
-So fail-closed is not a hardening milestone coven-threads reaches in some later phase, and it is not a feature you can toggle. **An implementation with a bypassable Gate 4 is not a nonconforming-but-working implementation; it is not an implementation of RFC-0001 at all.** The design doc states this at line one (§1), by Nova non-negotiable, precisely so nobody schedules it as "Phase-1 hardening."
-
-Concretely, fail-closed means every *unknown* resolves to rejection (design doc §5):
-
-- Unknown surface path → **Reject**.
-- A protected surface with no thread bound to it → **Reject**. (All protected surfaces MUST have threads; a missing thread is a configuration failure, not permission.)
-- Unknown channel → **Reject**.
-- A panicking predicate becomes **Reject** with a diagnostic through [`validate_fail_closed`](../crates/coven-threads-core/src/validate.rs).
-- Any path that would bypass a gate → non-conformant, and rejected at compile time via the type system where possible.
-
-There is no code path from "the validator doesn't know what this is" to "the write happens."
+The [validator](../crates/coven-threads-core/src/validate.rs) rejects an unknown surface, an unbound writer or a channel the thread does not cover. The `validate_fail_closed` wrapper converts a panicking predicate into a typed rejection with a diagnostic.
 
 ## The three verdicts
 
@@ -36,12 +22,7 @@ The writer is bound to the surface, the thread holds under the request's channel
 
 The thread reports a **fray**, either from its stored tension or from a missing structural strand requirement. No write occurs on this verdict. For proposal-eligible targets, the daemon may stage a proposal in the selected daemon home’s pending state and surface the required ceremony. Proposals touching protected surfaces MUST instead be rejected; principal-authorized protected updates use a separate audited authority path.
 
-Two properties worth stating plainly:
-
-- Degradation is *graceful refusal*, not partial permission. Nothing is written to the protected surface, ever, on this path.
-- A staged proposal is **data, not authority**. Replaying it later still goes back through `validate_fail_closed`; staging never becomes a bypass around Gate 4. If the thread has snapped in the meantime, the replay is rejected like anything else.
-
-**Phase 5 adds typed approval semantics** (active, not frozen; decision record: `specs/PHASE-5-APPROVAL-SEMANTICS.md`). At intake, daemon classification assigns an **`ApprovalPath`** to proposal-eligible targets. Windowed proposals remain pending until the deadline and minimum-visible floor are satisfied, then require matching live evidence replay and no veto before apply. `AutoRegression { veto: None }` has no veto period. `HumanApproval` and `HumanApprovalWithRationale` wait for explicit approval rather than a window deadline. Every path still requires final live revalidation; these are contract requirements, not a claim that the outstanding daemon findings are closed. See [the approval flow and audit lifecycle](architecture.md#phase-5-approval-semantics-and-delayed-apply).
+For example, a missing hash can lead to degradation on a covered mutation channel. If the target is protected `MEMORY.md`, the proposal route still refuses it. If a separate eligible formatting change enters review, the daemon takes it through the [approval path and final Gate 4](architecture.md#the-delayed-apply-flow). Staged bytes grant no authority.
 
 ### Reject
 
@@ -49,11 +30,19 @@ The validator returns a typed reason, such as an unknown surface, uncovered chan
 
 ## The thread tension state machine
 
-![Thread tension state machine](diagrams/thread-tension-state.png)
+![Holds and Frayed allow an explicit snap. Only Frayed has a repair path.](diagrams/thread-tension-state.png)
 
-*Tension transitions: Holds ↔ Frayed → Snapped. The sketch is not the complete verdict rule; writer binding, channel coverage, required strands, and weave coherence also matter. Frayed is repairable in place; Snapped requires a fresh authority ceremony.*
+*A verified repair can restore a frayed thread. A snap ends that binding.* [Full-size diagram](diagrams/thread-tension-state.png)
 
-A thread's **tension** is its current standing under load. Three states:
+[`Thread::holds_under(channel)`](../crates/coven-threads-core/src/thread.rs) reads the stored state without changing it. The first matching row supplies the answer.
+
+| Stored tension | Channel and strands | Answer |
+| --- | --- | --- |
+| `Snapped` | Any, even uncovered | `Snapped` |
+| `Holds` or `Frayed` | Uncovered | `NotCovered` |
+| `Frayed` | Covered | `Frayed` |
+| `Holds` | Covered, required kind missing | `Frayed` |
+| `Holds` | Covered, all required kinds present | `Ok(())` |
 
 ### Holds
 
@@ -61,34 +50,23 @@ The thread has no recorded fray or snap. `Permit` still requires writer binding,
 
 ### Frayed
 
-One strand failed, but the thread has not snapped. Fraying is the deliberately-engineered *intermediate* state — it exists so that failure is legible and gradual rather than binary and opaque. A frayed thread records which strand failed, on which channel, why, and when — so the operator sees *"thread frayed at strand `ContentHash` — SOUL.md hash mismatch, detected on channel `Forced`"* rather than a bare alarm.
+A verifier records which strand failed, the channel, the reason and the time. The failure must be visible to the operator. A stored fray affects every covered channel. Repeated `fray` calls never snap the thread automatically.
 
-Two hard requirements attach to fraying:
-
-- **Frayed threads MUST surface to the operator** (design doc §2.3). Fraying is never silent.
-- A frayed thread yields **`DegradeToProposal`** on a covered channel. An uncovered channel rejects. Proposal eligibility and the required approval ceremony remain separate daemon checks; protected targets cannot enter the proposal pipeline.
-
-**Repair path:** a fray is repairable *in place*. The daemon must restore and verify the failed commitment through the applicable authority path before recording **Holds**. For example, it may restore a tampered surface from authoritative source or recommit a hash after a legitimate authorized write. Repair I/O is daemon-owned; the crate does not automatically restore bytes or clear tension when a hash matches.
+To repair in place, the daemon must restore and verify the commitment under the applicable authority before recording `Holds`. A later matching hash by itself cannot clear the stored state.
 
 ### Snapped
 
-Terminal severance. The thread no longer carries authority, and mutations against it yield **Reject**. When a thread snaps:
+An explicit snap ends the authority relationship. The affected surface becomes read-only. Restoring authority requires a fresh ceremony and a new thread with fresh commitments. Calling `fray` on a snapped thread cannot revive it.
 
-- The weave is marked **degraded at that thread's surface** — and it reports *which* surface, not just "something is wrong."
-- The broken surface becomes **read-only until repair**.
-- The familiar **continues operating on its other surfaces**. A snapped thread on one surface does not brick the familiar; it quarantines the one surface whose authority state is no longer trustworthy.
-
-**Repair path:** unlike a fray, a snap cannot be repaired in place. Recovering a snapped thread requires a **fresh authority ceremony** — deliberately re-establishing the authority relationship (new thread construction with new strand commitments), under principal authority, rather than patching the old one. The asymmetry is intentional: if a thread's authority contract failed badly enough to snap, "quietly fix it and resume" is exactly the wrong affordance.
-
-The daemon verifier records a fray or explicitly snaps the thread according to its failure policy. The core does not count strand failures or turn repeated `fray` calls into a snap. Once snapped, the thread cannot be restored by `fray`.
+Check the predicate’s scope before drawing conclusions about other surfaces. Degradation can be local to one surface. A broken weave rejects across the weave.
 
 ## How tension contributes to the verdict
 
-Tension contributes to the verdict but does not determine it alone:
+Check the surface and writer first. Only an `Ok(())` answer proceeds to the contextual weave predicate. The predicate can reject the whole weave or just the requested surface.
 
 | Condition | Verdict on mutation | Next step |
 |---|---|---|
-| Bound writer, covered channel, required strands present, thread holds, predicate accepts | `Permit` | Daemon performs the authorized write and audits |
+| Bound writer, covered channel, required strands present, thread holds, predicate accepts | `Permit` | Daemon checks the final binding before writing and auditing |
 | Bound writer and covered channel, with a fray or missing required strand kind | `DegradeToProposal` | Daemon checks proposal eligibility and required ceremony; no direct write |
 | Snapped, unbound writer, unknown surface, uncovered channel, or failed predicate | `Reject` | Resolve the named failure through the applicable authority path |
 
