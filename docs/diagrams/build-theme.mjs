@@ -112,7 +112,7 @@ export function themeVariables(tokens) {
   return {
     ...variables,
     fontFamily: tokens.fonts["--oc-font-reading"],
-    fontSize: "15px",
+    fontSize: "18px",
   };
 }
 
@@ -120,7 +120,18 @@ export function mermaidConfig(tokens) {
   return {
     theme: "base",
     themeVariables: themeVariables(tokens),
-    flowchart: { htmlLabels: true, curve: "basis", padding: 12, nodeSpacing: 40, rankSpacing: 48 },
+    themeCSS: [
+      // Strong labels identify comparison cells. Give them a common measure.
+      ".nodeLabel:has(strong) { display: block; width: 180px; }",
+      ".flowchart-link { stroke-width: 1.8px; }",
+      ".node rect, .cluster rect { rx: 8px; ry: 8px; stroke-width: 1.5px; }",
+      ".nodeLabel b, .cluster-label { font-weight: 600; }",
+    ].join(" "),
+    flowchart: {
+      htmlLabels: true, useMaxWidth: false, curve: "monotoneY",
+      padding: 9, nodeSpacing: 18, rankSpacing: 48, diagramPadding: 10,
+      subGraphTitleMargin: { top: 8, bottom: 12 },
+    },
     state: { useMaxWidth: false },
     securityLevel: "loose",
     // Notes are drawn with rough paths whose control points are random unless
@@ -166,6 +177,7 @@ export function contrastPairs(tokens) {
   for (const [border, fill] of [["primaryBorderColor", "primaryColor"], ["clusterBorder", "clusterBkg"], ["noteBorderColor", "noteBkgColor"]]) {
     add(`base ${border} on ${fill}`, v[border], v[fill], GRAPHIC_MINIMUM);
   }
+  add("connector inside a group", v.lineColor, v.clusterBkg, GRAPHIC_MINIMUM);
   // Lines and any unowned text sit on the page itself.
   const onPage = { lineColor: v.lineColor, transitionColor: v.transitionColor, textColor: v.textColor };
   for (const [link, spec] of Object.entries(LINKS)) onPage[`link ${link}`] = resolveToken(tokens, spec.stroke);

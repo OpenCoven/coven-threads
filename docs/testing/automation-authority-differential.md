@@ -1,5 +1,7 @@
 # Automation-authority differential evidence
 
+Use the differential to check whether the Rust port and Node reference agree on identical input. For the limits of that comparison, see [profile conformance](../automation-authority-profile.md#check-the-implementation).
+
 The mandatory [profile manifest](../../profiles/automation-authority/v1/manifest.json) owns the 146 vectors and their operation/outcome contracts. The general differential compares the Rust production validator with the Node reference over those vectors, all existing structural mutants, raw strict-JSON rewrites, and bounded seeded combinations. The keyring companion adds synthetic role, exact principal, PEM, algorithm, signature, record-order, and duplicate-constructor coverage. Test reports are execution evidence; they are not an authority store, runtime acceptance, or human approval.
 
 ## Reproduction and toolchain

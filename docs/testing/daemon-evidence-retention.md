@@ -1,5 +1,7 @@
 # Retaining native daemon CI evidence
 
+Archive a specific completed run and attempt before inspecting its journeys. To count opened windows and closes in an existing archive, use [offline replay](daemon-evidence-replay.md).
+
 This collector implements the native evidence-retention tooling slice of [#110](https://github.com/OpenCoven/coven-threads/issues/110), using [#107 / PR #108](https://github.com/OpenCoven/coven-threads/pull/108)'s exact-attempt artifacts. It is a read-only GitHub Actions evidence consumer. Coven still owns runtime effects and audit persistence; this archive is not another runtime audit store, authority service or human acceptance record.
 
 ## Collect one completed attempt

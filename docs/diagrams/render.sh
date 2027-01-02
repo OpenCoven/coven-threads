@@ -45,17 +45,4 @@ if [ -z "$CHROMIUM" ]; then
   exit 1
 fi
 
-PUPPETEER_CONFIG="$(mktemp -t coven-diagrams-puppeteer.XXXXXX.json)"
-trap 'rm -f "$PUPPETEER_CONFIG"' EXIT
-printf '{ "executablePath": %s, "args": ["--no-sandbox"] }\n' \
-  "$(printf '%s' "$CHROMIUM" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')" \
-  > "$PUPPETEER_CONFIG"
-
-echo "chromium: $CHROMIUM"
-for src in src/*.mmd; do
-  name="$(basename "$src" .mmd)"
-  echo "render: $name"
-  "$MMDC" -i "$src" -o "$name.svg" -b transparent -c mermaid-config.json -p "$PUPPETEER_CONFIG" --quiet
-  "$MMDC" -i "$src" -o "$name.png" -b transparent -s 2 -c mermaid-config.json -p "$PUPPETEER_CONFIG" --quiet
-done
-echo "done: $(ls -1 ./*.svg | wc -l | tr -d ' ') svg, $(ls -1 ./*.png | wc -l | tr -d ' ') png"
+node render.mjs "$CHROMIUM"

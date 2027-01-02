@@ -1,17 +1,12 @@
 # Code map
 
-Where things are, what owns them, and the narrowest check that proves a change.
-Read [`AGENTS.md`](../../AGENTS.md) first for ownership, normative precedence
-and the R4 rules. This page is a map, not a contract: when it disagrees with a
-spec, a public type or a test, those win. Fix the map.
+Which test exercises the change you are making? Find the public type below, then follow the [change recipes](#change-recipes) to the narrowest check.
 
-`node scripts/code-map-check.mjs` fails when this map drifts. It checks that
-every Rust source, test and example, every script, and every protected path
-in [`agent/manifest.yaml`](../../agent/manifest.yaml) is listed here, and that
-every path listed here exists.
+Read [`AGENTS.md`](../../AGENTS.md) first for ownership, normative precedence and the R4 rules. This page is a map, not a contract: when it disagrees with a spec, a public type or a test, those win. Fix the map.
 
-Section references written as a bare `§` point into
-[`specs/PHASE-0-DESIGN.md`](../../specs/PHASE-0-DESIGN.md).
+`node scripts/code-map-check.mjs` fails when this map drifts. It checks that every Rust source, test and example, every script, and every protected path in [`agent/manifest.yaml`](../../agent/manifest.yaml) is listed here, and that every path listed here exists.
+
+Section references written as a bare `§` point into [`specs/PHASE-0-DESIGN.md`](../../specs/PHASE-0-DESIGN.md).
 
 ## Castle writer coverage
 
@@ -38,8 +33,7 @@ Use the [writer inventory](../reviews/2026-12-16-castle-writers.json) and [rehea
 
 ## `coven-threads-core`
 
-The crate root, [`lib.rs`](../../crates/coven-threads-core/src/lib.rs), states
-the line-one property: Gate 4 fails closed (RFC-0001 §5.4).
+The crate root, [`lib.rs`](../../crates/coven-threads-core/src/lib.rs), states the line-one property: Gate 4 fails closed (RFC-0001 §5.4).
 
 | Module | Purpose | Key public items | Spec | Protected |
 |---|---|---|---|---|
@@ -62,10 +56,7 @@ the line-one property: Gate 4 fails closed (RFC-0001 §5.4).
 
 ### `automation_authority`
 
-A port of the profile's reference validator,
-[`validator.mjs`](../../profiles/automation-authority/v1/validator.mjs). Each
-module names the reference function it ports. A change to a reference function
-or to a vector updates the port in the same pull request.
+A port of the profile's reference validator, [`validator.mjs`](../../profiles/automation-authority/v1/validator.mjs). Each module names the reference function it ports. A change to a reference function or to a vector updates the port in the same pull request.
 
 | Module | Ports |
 |---|---|
@@ -143,8 +134,7 @@ Unit tests live beside the code in each module (`#[cfg(test)]`).
 | `profiles/automation-authority/v1/tools/generate-vectors.mjs` | Regenerates vectors. |
 | `profiles/automation-authority/v1/tests/` | Node tests for the profile. |
 
-The contract is [`specs/AUTOMATION-AUTHORITY-PROFILE-v1.md`](../../specs/AUTOMATION-AUTHORITY-PROFILE-v1.md),
-explained in [automation-authority-profile.md](../automation-authority-profile.md).
+The contract is [`specs/AUTOMATION-AUTHORITY-PROFILE-v1.md`](../../specs/AUTOMATION-AUTHORITY-PROFILE-v1.md), explained in [automation-authority-profile.md](../automation-authority-profile.md).
 
 ## Scripts
 
@@ -175,8 +165,7 @@ explained in [automation-authority-profile.md](../automation-authority-profile.m
 | `scripts/docs-check.mjs` | Fails on broken links, anchors or unindexed docs. | the gates, through `scripts/tests/docs-check.test.mjs` |
 | `scripts/worktree-audit.mjs` | Read-only worktree and branch inventory. | you; see [worktrees and branches](../contributing/worktrees-and-branches.md) |
 
-Shared helpers live in `scripts/lib/`, and every script's tests in
-`scripts/tests/`. The gates run `node --test scripts/tests/*.test.mjs`.
+Shared helpers live in `scripts/lib/`, and every script's tests in `scripts/tests/`. The gates run `node --test scripts/tests/*.test.mjs`.
 
 ## Documentation tooling
 
@@ -185,10 +174,9 @@ Shared helpers live in `scripts/lib/`, and every script's tests in
 | `docs/design/coven-tokens.json` | Pinned snapshot of the OpenCoven brand tokens (`--oc-*`); the only source of color for diagrams, website and deck. | read by the two tools below and `scripts/tests/coven-design.test.mjs` |
 | `docs/design/extract-tokens.mjs` | Rewrites the snapshot from an `OpenCoven/ui` commit. | you, when adopting a newer upstream profile |
 | `docs/diagrams/build-theme.mjs` | Writes `docs/diagrams/mermaid-config.json` and each source's generated `classDef` block; `--check` fails on drift, color literals or contrast. | you; the gates through `scripts/tests/coven-design.test.mjs` |
-| `docs/diagrams/render.sh` | Renders every `docs/diagrams/src/*.mmd` to SVG and 2x PNG with the pinned Mermaid CLI. | you, after `build-theme.mjs` |
+| `docs/diagrams/render.sh` | Calls `docs/diagrams/render.mjs` to render every `docs/diagrams/src/*.mmd` to SVG and 2x PNG with the pinned Mermaid CLI. | you, after `build-theme.mjs` |
 
-See the [design tokens README](../design/README.md) for the role table and the
-refresh procedure.
+See the [design tokens README](../design/README.md) for the role table and the refresh procedure.
 
 ## End-to-end and daemon evidence
 
@@ -197,8 +185,7 @@ refresh procedure.
 | `e2e/compatibility.toml` | The full-SHA Coven pin for the required pinned-daemon check. |
 | `e2e/native-daemon-scenarios.json` | Scenarios for the native reliability matrix. |
 
-Start with the [E2E contract](../testing/e2e-contract.md). Calling
-`gate_protected_edits` directly is not E2E.
+Start with the [E2E contract](../testing/e2e-contract.md). Calling `gate_protected_edits` directly is not E2E.
 
 ## Change recipes
 
@@ -231,18 +218,13 @@ Start with the [E2E contract](../testing/e2e-contract.md). Calling
 | `docs/**`, `README.md`, `AGENTS.md` | `node scripts/docs-check.mjs` | the website steps for listed pages |
 | `website/**` | `npm test --prefix website` | `npm run check --prefix website` |
 
-To check the port under `serde_json/arbitrary_precision` alone (Coven builds
-with it), add the feature to the targeted commands:
-`cargo test --locked -p coven-threads-core --features serde_json/arbitrary_precision --test automation_authority_vectors`.
-The matrix script runs both configurations and the differentials in each.
+To check the port under `serde_json/arbitrary_precision` alone (Coven builds with it), add the feature to the targeted commands: `cargo test --locked -p coven-threads-core --features serde_json/arbitrary_precision --test automation_authority_vectors`. The matrix script runs both configurations and the differentials in each.
 
-`cargo test --locked --workspace` is the compatibility source of truth. Nextest
-adds telemetry and does not redefine test semantics.
+`cargo test --locked --workspace` is the compatibility source of truth. Nextest adds telemetry and does not redefine test semantics.
 
 ## Protected paths
 
-These come from [`agent/manifest.yaml`](../../agent/manifest.yaml). A change to
-any of them is R4:
+These come from [`agent/manifest.yaml`](../../agent/manifest.yaml). A change to any of them is R4:
 
 - `crates/coven-threads-core/src/approval.rs`
 - `crates/coven-threads-core/src/audit.rs`
