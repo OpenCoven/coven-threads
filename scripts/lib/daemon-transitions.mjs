@@ -12,7 +12,8 @@ const qualifiedRecovery = "43c317afd1ab785238ccac76c6204176693e21e4";
 const privacyFixedRecovery = "5b1f712d15a82fe7e61ddb6d8b3f9ed6d8053829";
 const publicationRecovery = "25d6c4507f0acabfbfa77e84c1c2530dec3c2515";
 const publicationQualified = "df2bae16cbc8fb23b71b284842b05a34c18d8ca9";
-const publicationSources = [publicationRecovery, publicationQualified];
+const publicationWindowsFixed = "cf970e4b91057f9b5217c505ba823c8b1cdd81fd";
+const publicationSources = [publicationRecovery, publicationQualified, publicationWindowsFixed];
 const trees = new Map([
   [inventory.coven_ref, "9cb775080f770235bdd5f96d1922aadcb2b8aa40"],
   ["31af0f7105395466d2b50821bc0da99794f8e43a", "20fbda457f71911e41bb9e7d509f442fa72665e8"],
@@ -27,6 +28,7 @@ const trees = new Map([
   [privacyFixedRecovery, "b3a4621c122a75598a373730a3d690e9483d1b60"],
   [publicationRecovery, "fa59f38df3d6c868a26cf71bfe711902aeaa8020"],
   [publicationQualified, "56a5e6316ca64b847aab3bd7113bfb02c22c0cbb"],
+  [publicationWindowsFixed, "1d658d20e0ab2bf374687d20729b349ea6f7fcf0"],
 ]);
 const oldName = "untrusted-with-copy-held", newName = "untrusted-diverged";
 const added = "restore-untrusted-interrupt-diverged";
@@ -100,7 +102,9 @@ export function profile(sha, platform) {
           ? "bc26c6b3834b20f6732efb39398e8375de47d4f2568c2b454d2a85a4418b4c3f"
           : sha === publicationRecovery
             ? "26df8d0fa63e3a27ff968d4a2a0e9433248da90474462c7e1e7729a8acd47419"
-            : "c6b6820a4c3e85504f8b89116e2d9992788aa84db9b40e20619936a4dea78d4a";
+            : sha === publicationWindowsFixed
+              ? "ab4c07c6724a410dc8b3919ada1469f6d05d45636c78a5e16ec7407583b4ca4e"
+              : "c6b6820a4c3e85504f8b89116e2d9992788aa84db9b40e20619936a4dea78d4a";
     names.push(...finalNames);
     rules.set("terminal-capacity-hold-retry", [{ terminal: "evidence_diverged", disposition: "recorded" }]);
     rules.set("restore-stage-unrelated-liveness", [
