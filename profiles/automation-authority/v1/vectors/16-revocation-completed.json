@@ -1,0 +1,265 @@
+{
+  "request": {
+    "schema_version": "opencoven.automation-authorization-request/v1",
+    "request_id": "request:recurring-approval-grant",
+    "principal": {
+      "id": "principal:alice",
+      "authorization_proof_ref": "proof:recurring-approval-grant"
+    },
+    "replay": {
+      "nonce": "nonce:recurring-approval-grant",
+      "adoption_key": "adopt:recurring-approval-grant",
+      "issued_at": "2026-09-03T13:00:00Z",
+      "expires_at": "2026-09-03T14:00:00Z"
+    },
+    "familiar": {
+      "id": "familiar:sage",
+      "embodiment_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "automation": {
+      "id": "automation:daily-report",
+      "definition_revision": 7,
+      "definition_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "execution": {
+      "occurrence_id": "occ:daily:0001",
+      "run_id": "run:daily:0001",
+      "attempt": 1,
+      "fence_generation": 4
+    },
+    "action": {
+      "type": "state.migrate",
+      "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "risk_class": "R2",
+      "proposal_safe": false
+    },
+    "requested_capabilities": [
+      "state.mutate"
+    ],
+    "scopes": [
+      {
+        "kind": "filesystem",
+        "root": "workspace",
+        "path": "state/schema-v2.sqlite",
+        "access": "write",
+        "recursive": false
+      }
+    ],
+    "context": {
+      "project_id": "project:coven",
+      "workspace_id": "workspace:main",
+      "runtime": {
+        "id": "runtime:node",
+        "descriptor_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "capabilities": [
+          "state.mutate"
+        ]
+      }
+    },
+    "versions": {
+      "profile": "1.0.0",
+      "policy": "policy:2026-09-03",
+      "policy_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "manifest": "manifest:1",
+      "manifest_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    },
+    "previous_approval_digest": null,
+    "conditions": [
+      "deterministic_validation",
+      "rollback_plan"
+    ],
+    "data": {
+      "sensitivity": "internal",
+      "retention": "authority_evidence_90d"
+    },
+    "integrity": {
+      "alg": "ed25519",
+      "key_id": "key:principal:alice",
+      "signed_digest": "03361556b5ab29e86558400ea83651651653d4e0cf5ff9fd91683f385295fb3b",
+      "signature_b64": "fYF8E6KrmEzrtkH24JcD3+/Y0RmMcRnyd2cZ1oK4zPh7RWv2svNxoBueIls9fo49u7OlIVZrn/JTHI85q8fICg=="
+    }
+  },
+  "approval": {
+    "schema_version": "opencoven.automation-approval/v1",
+    "approval_id": "approval:request:recurring-approval-grant",
+    "approving_principal": {
+      "id": "principal:alice",
+      "key_ref": "key:principal:alice"
+    },
+    "request_digest": "sha256:03361556b5ab29e86558400ea83651651653d4e0cf5ff9fd91683f385295fb3b",
+    "decision_digest": "sha256:bd05497975b6b66d9be62f55e7979cab8d47e9d196ee4d09107cf3064882821c",
+    "familiar_id": "familiar:sage",
+    "familiar_embodiment_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "automation": {
+      "id": "automation:daily-report",
+      "definition_revision": 7,
+      "definition_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "authorized_principal_id": "principal:alice",
+    "occurrence_id": null,
+    "run_id": null,
+    "attempt": null,
+    "fence_generation": null,
+    "action_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "capabilities": [
+      "state.mutate"
+    ],
+    "scopes": [
+      {
+        "kind": "filesystem",
+        "root": "workspace",
+        "path": "state/schema-v2.sqlite",
+        "access": "write",
+        "recursive": false
+      }
+    ],
+    "project_id": "project:coven",
+    "workspace_id": "workspace:main",
+    "runtime_id": "runtime:node",
+    "runtime_descriptor_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "runtime_capabilities": [
+      "state.mutate"
+    ],
+    "versions": {
+      "profile": "1.0.0",
+      "policy": "policy:2026-09-03",
+      "policy_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "manifest": "manifest:1",
+      "manifest_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    },
+    "use": {
+      "kind": "recurring",
+      "grant_id": "recurring-approval:daily-state",
+      "max_uses": 2,
+      "occurrence_prefix": "occ:daily:"
+    },
+    "issued_at": "2026-09-03T13:05:00Z",
+    "expires_at": "2026-09-03T14:00:00Z",
+    "nonce": "approval-nonce:request:recurring-approval-grant",
+    "rationale": {
+      "text": "Approve this exact operation.",
+      "privacy": "internal"
+    },
+    "integrity": {
+      "alg": "ed25519",
+      "key_id": "key:principal:alice",
+      "signed_digest": "32b49e5713b11db8cd698f233f7e6aea8e7093d979f0e388c212a176eb39cdbe",
+      "signature_b64": "4QkQ3VCIwKEsGbsGQuCbTmYAfoQgmeBzPCS4IN79KsnecjMJH24OtL3qo7Z9ha86+EOI1cIBMbLcD4haKJlOAg=="
+    }
+  },
+  "events": [
+    {
+      "schema_version": "opencoven.automation-approval-event/v1",
+      "event_id": "event:approval:request:recurring-approval-grant:1:request",
+      "approval_id": "approval:request:recurring-approval-grant",
+      "request_digest": "sha256:03361556b5ab29e86558400ea83651651653d4e0cf5ff9fd91683f385295fb3b",
+      "decision_digest": "sha256:bd05497975b6b66d9be62f55e7979cab8d47e9d196ee4d09107cf3064882821c",
+      "approval_digest": null,
+      "sequence": 1,
+      "previous_event_digest": null,
+      "from_state": "required",
+      "to_state": "requested",
+      "event": "request",
+      "occurred_at": "2026-09-03T13:01:00Z",
+      "actor": "threads_authority",
+      "execution_phase": "not_applicable",
+      "dispatch_disposition": "not_applicable",
+      "consumption": null,
+      "occurrence_disposition": null,
+      "integrity": {
+        "alg": "ed25519",
+        "key_id": "key:threads:test-authority",
+        "signed_digest": "61683923ad781d85c9947c29c6b1b60dcd19dd5ad8de868597e575f13ad82191",
+        "signature_b64": "EoWZoqUwrW4ZRV+FtdvK7gv2dykRdvh5xYqZ1YbYfNdBxX6+3RxLZkp386cAF6ZX3vTAC4VDFCvJSdi64aHTDA=="
+      }
+    },
+    {
+      "schema_version": "opencoven.automation-approval-event/v1",
+      "event_id": "event:approval:request:recurring-approval-grant:2:approve",
+      "approval_id": "approval:request:recurring-approval-grant",
+      "request_digest": "sha256:03361556b5ab29e86558400ea83651651653d4e0cf5ff9fd91683f385295fb3b",
+      "decision_digest": "sha256:bd05497975b6b66d9be62f55e7979cab8d47e9d196ee4d09107cf3064882821c",
+      "approval_digest": "sha256:32b49e5713b11db8cd698f233f7e6aea8e7093d979f0e388c212a176eb39cdbe",
+      "sequence": 2,
+      "previous_event_digest": "sha256:61683923ad781d85c9947c29c6b1b60dcd19dd5ad8de868597e575f13ad82191",
+      "from_state": "requested",
+      "to_state": "approved",
+      "event": "approve",
+      "occurred_at": "2026-09-03T13:02:00Z",
+      "actor": "threads_authority",
+      "execution_phase": "not_applicable",
+      "dispatch_disposition": "not_applicable",
+      "consumption": null,
+      "occurrence_disposition": null,
+      "integrity": {
+        "alg": "ed25519",
+        "key_id": "key:threads:test-authority",
+        "signed_digest": "f9b2e374b7aa49acb902a1345879ae0138e83ccaec46234948bc270255fd4436",
+        "signature_b64": "eWKNwQe7NsE36p/o8hQYguz+G0Y9F0DEMcRe2H95bnmWwwrHwGApWq718gRzIpJ+G5Pb/TDI1dj52crvBNtFDA=="
+      }
+    },
+    {
+      "schema_version": "opencoven.automation-approval-event/v1",
+      "event_id": "event:approval:request:recurring-approval-grant:3:consume",
+      "approval_id": "approval:request:recurring-approval-grant",
+      "request_digest": "sha256:03361556b5ab29e86558400ea83651651653d4e0cf5ff9fd91683f385295fb3b",
+      "decision_digest": "sha256:bd05497975b6b66d9be62f55e7979cab8d47e9d196ee4d09107cf3064882821c",
+      "approval_digest": "sha256:32b49e5713b11db8cd698f233f7e6aea8e7093d979f0e388c212a176eb39cdbe",
+      "sequence": 3,
+      "previous_event_digest": "sha256:f9b2e374b7aa49acb902a1345879ae0138e83ccaec46234948bc270255fd4436",
+      "from_state": "approved",
+      "to_state": "approved",
+      "event": "consume",
+      "occurred_at": "2026-09-03T13:03:00Z",
+      "actor": "threads_authority",
+      "execution_phase": "dispatching",
+      "dispatch_disposition": "launch_authorized",
+      "consumption": {
+        "request_digest": "sha256:03361556b5ab29e86558400ea83651651653d4e0cf5ff9fd91683f385295fb3b",
+        "decision_digest": "sha256:bd05497975b6b66d9be62f55e7979cab8d47e9d196ee4d09107cf3064882821c",
+        "occurrence_id": "occ:daily:0001",
+        "run_id": "run:daily:0001",
+        "attempt": 1,
+        "fence_generation": 4
+      },
+      "occurrence_disposition": null,
+      "integrity": {
+        "alg": "ed25519",
+        "key_id": "key:threads:test-authority",
+        "signed_digest": "c05f81095c7f0398a49e8da66025083c2545e7125e2f9e7758103ae4c1b892cb",
+        "signature_b64": "yGB0YIllu0T4b6oNsgqlEJhNmbGPmyAzRDiFsNh7TaIi6fXTi6ha7sNxUB7ptpi/Iuk9Ii23kFOIvMb+whUvDw=="
+      }
+    },
+    {
+      "schema_version": "opencoven.automation-approval-event/v1",
+      "event_id": "event:approval:request:recurring-approval-grant:4:revoke",
+      "approval_id": "approval:request:recurring-approval-grant",
+      "request_digest": "sha256:03361556b5ab29e86558400ea83651651653d4e0cf5ff9fd91683f385295fb3b",
+      "decision_digest": "sha256:bd05497975b6b66d9be62f55e7979cab8d47e9d196ee4d09107cf3064882821c",
+      "approval_digest": "sha256:32b49e5713b11db8cd698f233f7e6aea8e7093d979f0e388c212a176eb39cdbe",
+      "sequence": 4,
+      "previous_event_digest": "sha256:c05f81095c7f0398a49e8da66025083c2545e7125e2f9e7758103ae4c1b892cb",
+      "from_state": "approved",
+      "to_state": "revoked",
+      "event": "revoke",
+      "occurred_at": "2026-09-03T13:04:00Z",
+      "actor": "threads_authority",
+      "execution_phase": "completed",
+      "dispatch_disposition": "external_effects_not_rolled_back",
+      "consumption": null,
+      "occurrence_disposition": null,
+      "integrity": {
+        "alg": "ed25519",
+        "key_id": "key:threads:test-authority",
+        "signed_digest": "aebcaa8406c61e6089f8c41b1b1247ecfc721a99e3a6792b7bef9447918f45d9",
+        "signature_b64": "cDJegTcVavG+pTXw5UP9stJgyw+TSTNtzV3C7DBmCIgZRnv7f45xpNj7j9y95layDJ2ObvSRlbKbNy5ZkbCVDg=="
+      }
+    }
+  ],
+  "keyring_mutation": {
+    "key_id": "key:threads:test-authority",
+    "set": {
+      "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAv+YLGMvJxhxLlP9xS8nYUdgUhwNjH0WtmbHKyQn4wD4=\n-----END PUBLIC KEY-----\n"
+    }
+  }
+}

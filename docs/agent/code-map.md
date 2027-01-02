@@ -23,7 +23,7 @@ Use the [writer inventory](../reviews/2026-12-16-castle-writers.json) and [rehea
 |---|---|---|
 | `crates/coven-threads-core` | The validator crate the Coven daemon imports. | R4: see [AGENTS.md § R4 change rules](../../AGENTS.md#r4-change-rules) |
 | `crates/coven-threads-authority-model` | Bounded verification pilot of the automation-authority lifecycle (#95). Not imported by Coven. | ordinary review |
-| `profiles/automation-authority/v1` | The portable Automation Authority Profile v1: schemas, the Node reference validator, and 133 conformance vectors. | protected; any change also updates the Rust port |
+| `profiles/automation-authority/v1` | The portable Automation Authority Profile v1: schemas, the Node reference validator, and 146 conformance vectors. | protected; any change also updates the Rust port |
 | `specs/` | Frozen or active decision records. Normative. | protected; change control (see the recipe below) |
 | `rfcs/` | Proposals that have not been adopted as specs. | ordinary review |
 | `docs/` | Explanatory documentation, dated records, plans. Descriptive, never normative. | ordinary review; `docs/reviews/` records are immutable |
@@ -91,7 +91,7 @@ or to a vector updates the port in the same pull request.
 | `crates/coven-threads-core/tests/c7_roundtrip.rs` | The C7 `.weave` round trip (Phase 3, §3.3 invariant 4). |
 | `crates/coven-threads-core/tests/phase5_retired_ward_corpus.rs` | The public synthetic retired-Ward corpus generator. |
 | `crates/coven-threads-core/tests/support/phase5_retired_ward_corpus.rs` | Shared corpus support for the test above and its generator. |
-| `crates/coven-threads-core/tests/automation_authority_vectors.rs` | All 133 profile vectors against the Rust port. |
+| `crates/coven-threads-core/tests/automation_authority_vectors.rs` | All 146 profile vectors against the Rust port. |
 | `crates/coven-threads-core/tests/automation_authority_signer_checks.rs` | Request signer role and canonical signature encoding refusals, each failing if its check is removed. |
 | `crates/coven-threads-core/tests/automation_authority_request_refusals.rs` | Request, decision and proposal refusals no vector reaches, each failing if its check is removed. |
 | `crates/coven-threads-core/tests/automation_authority_dispatch_refusals.rs` | Approval, consumption-snapshot and dispatch refusals no vector reaches, each failing if its check is removed. |
@@ -133,7 +133,7 @@ Unit tests live beside the code in each module (`#[cfg(test)]`).
 | `profiles/automation-authority/v1/manifest.json` | Operations, outcomes and the vector list. |
 | `profiles/automation-authority/v1/validator.mjs` | The Node reference validator. |
 | `profiles/automation-authority/v1/schemas/` | JSON Schemas for each artifact. |
-| `profiles/automation-authority/v1/vectors/` | The 133 conformance vectors. |
+| `profiles/automation-authority/v1/vectors/` | The 146 conformance vectors. |
 | `profiles/automation-authority/v1/keyring.json` | The synthetic test keyring. |
 | `profiles/automation-authority/v1/run-vectors.mjs` | Runs every vector against the reference validator. |
 | `profiles/automation-authority/v1/tools/generate-vectors.mjs` | Regenerates vectors. |

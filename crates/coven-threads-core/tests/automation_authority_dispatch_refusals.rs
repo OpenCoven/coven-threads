@@ -219,6 +219,41 @@ fn a_recurring_approval_covers_only_occurrences_under_its_prefix() {
 }
 
 #[test]
+fn a_dispatch_checks_a_rejection_against_the_request_the_approval_answers() {
+    // A recurring approval answers the grant request, and a single-use one the
+    // dispatch's own. The invalid state shows that the whole chain was accepted.
+    for (bundle, answered) in [
+        (recurring(), "approval_authorization_request"),
+        (per_run(&recurring()), "request"),
+    ] {
+        assert_eq!(dispatch_refusal(&bundle), None, "{answered}");
+        let execution = bundle[answered]["execution"].clone();
+        let rejected = |run_id: &Value| {
+            relinked(&bundle, |bundle| {
+                let mut reject = vector("11-requested-rejected")["events"][1].clone();
+                reject["approval_id"] = bundle["approval"]["approval_id"].clone();
+                reject["occurrence_disposition"]["occurrence_id"] =
+                    execution["occurrence_id"].clone();
+                reject["occurrence_disposition"]["run_id"] = run_id.clone();
+                let request = bundle["lifecycle_events"][0].clone();
+                bundle["lifecycle_events"] = json!([request, reject]);
+                bundle["consumption_snapshot"]["approval_heads"][0]["usage_count"] = json!(0);
+            })
+        };
+        assert_eq!(
+            dispatch_refusal(&rejected(&execution["run_id"])),
+            Some("approval_state_invalid"),
+            "{answered}"
+        );
+        assert_eq!(
+            dispatch_refusal(&rejected(&json!("run:other"))),
+            Some("lifecycle_occurrence_mismatch"),
+            "{answered}"
+        );
+    }
+}
+
+#[test]
 fn a_recurring_approval_names_no_single_run() {
     let valid = recurring()["approval"].clone();
     assert_eq!(approval_refusal(&valid), None);

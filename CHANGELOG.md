@@ -2,6 +2,41 @@
 
 All notable changes to `coven-threads-core` are documented here.
 
+## [Unreleased]
+
+Compatibility note: callers compile unchanged, but `apply_lifecycle_event` and
+`verify_lifecycle_chain` now refuse chains they used to accept. A `^0.3`
+requirement would pick that up without notice, so this belongs on the `0.4.x`
+line rather than in a `0.3.x` patch release.
+
+### Changed
+
+- Automation-authority profile errata 3 to 5 (#174), with the wire version
+  still `1.0.0`. Callers compile unchanged, but three results
+  differ:
+  - a `degrade_to_proposal` or `reject` decision lists no
+    `granted_capabilities`. The digest of an affected decision changes, so
+    `verify_decision_bundle` refuses one signed earlier, including one that a
+    caller stored and checks again. Neither kind could be dispatched or
+    consumed;
+  - a revocation in phase `completed` or `not_applicable` accepts one
+    disposition each, and refuses the rest with
+    `revocation_disposition_invalid`;
+  - a rejection or expiry from `requested` must name the run of its request.
+    `apply_lifecycle_event` and `verify_lifecycle_chain` take no request, so
+    they now always refuse it with `lifecycle_request_missing`; a caller that
+    replays such a chain must use the new functions below. `verify_dispatch`
+    supplies the request itself. The run that an expiry names after a recurring
+    approval is still not verified, nor, outside `verify_dispatch`, whether a
+    single-use approval names its request's run.
+
+### Added
+
+- `apply_lifecycle_event_for_request` and `verify_lifecycle_chain_for_request`,
+  which take the request the chain concerns and check that every event binds
+  it, and the error codes
+  `lifecycle_request_missing` and `lifecycle_request_mismatch`.
+
 ## [0.3.0] — 2026-12-12 (#144)
 
 Compatibility note: this release adds `WindowCloseReason::RecoveryUnresolved`
