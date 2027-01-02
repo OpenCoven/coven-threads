@@ -187,7 +187,7 @@ Recommended default:
 ```rust
 pub enum ApprovalPath {
     AutoRegression { veto: Option<VetoWindow> },
-    FamiliarCoherence { veto: Option<VetoWindow> },
+    FamiliarCoherence { veto: VetoWindow },
     HumanApproval,
     HumanApprovalWithRationale,
 }
@@ -199,6 +199,12 @@ pub struct ProposalClassification {
     pub approval_path: ApprovalPath,
 }
 ```
+
+*Wording alignment (`P5-019`, v0.3.0):* `ApprovalPath::FamiliarCoherence`
+requires a non-optional `veto: VetoWindow` (tightened from the initial
+`Option<VetoWindow>` proposal sketch): familiar-coherence review always carries
+a veto window and fails closed if one is omitted
+(`crates/coven-threads-core/src/approval.rs`).
 
 Path tier remains a floor only for proposal-eligible targets. RFC-0001 Gates 1,
 2, and 4 reject every proposal whose declared or materialized diff touches the
@@ -300,6 +306,14 @@ Delayed apply needs audit moments:
 Deadline expiry is a trigger for revalidation, not a successful or failed
 terminal state by itself. There is no `proposal_expired` terminal event.
 
+The five standard `WindowCloseReason` values (`applied`, `vetoed`,
+`evidence_diverged`, `revalidation_failed`, `superseded`) serialize as
+`ProposalWindowCloseAuditDetail` (nested in
+`ProposalApprovalAuditDetail::window_close` on `proposal_approved`, and
+directly on `proposal_rejected` and `proposal_vetoed`). The sixth reason,
+`recovery_unresolved`, rides exclusively on `proposal_outcome_unresolved` and
+serializes as `OwnerAttestedCloseAuditDetail` (see §6 decisions #2 and #8).
+
 **Owner-attested close for undeterminable outcomes (Val, 2026-11-30, decision
 4.2 option B; 0.3.0).** `recovery_unresolved` exists only for what option A
 cannot prove. A valid record:
@@ -379,11 +393,16 @@ author field, or a trailer cannot satisfy or simulate that gate.
    decisions." Provisional apply + rollback is a distinct threat model; not
    opening that door in Phase 5.
    *Audit implication: the veto window close event needs an explicit reason
-   field — `applied | vetoed | evidence_diverged | revalidation_failed |
-   superseded`. Without it, delayed-apply is a post-hoc audit black hole.
-   The landed mapping stores `ProposalWindowCloseAuditDetail` on the terminal
-   `proposal_approved`, `proposal_rejected`, or `proposal_vetoed` event;
-   `ApplyAudit` remains separate write metadata. (Echo 2026-07-18)*
+   field (`WindowCloseReason`) — `applied | vetoed | evidence_diverged |
+   revalidation_failed | superseded | recovery_unresolved` (the sixth reason,
+   `recovery_unresolved`, was added in 0.3.0 under Val's 2026-11-30 decision
+   4.2 option B; see §4). Without it, delayed-apply is a post-hoc audit black
+   hole. The landed v0.3.0 mapping pairs the window with one of four terminal
+   events: `ProposalWindowCloseAuditDetail` on `proposal_approved` (via
+   `ProposalApprovalAuditDetail::window_close`), `proposal_rejected`, or
+   `proposal_vetoed`, and `OwnerAttestedCloseAuditDetail` on the owner-attested
+   `proposal_outcome_unresolved` event; `ApplyAudit` remains separate write
+   metadata. (Echo 2026-07-18; aligned with §4 v0.3.0)*
 
 3. **Harness regions: classify ceremony or become threads? → CLASSIFY FIRST.**
    Region → thread promotion only when a stable source-authoritative projection
@@ -424,10 +443,14 @@ author field, or a trailer cannot satisfy or simulate that gate.
 
 8. **Add `proposal_window_opened` audit event? → YES, LANDED.**
    Minimal ledger entry for auditable veto windows. `ward_audit` pairs it with
-   one terminal proposal event carrying `ProposalWindowCloseAuditDetail`;
-   `ApplyAudit` records only the committed write's prior hash and byte count.
-   *The close event carries the reason field from decision #2. The window is a
-   first-class audit interval, not a gap.*
+   one terminal proposal event — `proposal_approved`, `proposal_rejected`, or
+   `proposal_vetoed` carrying `ProposalWindowCloseAuditDetail` (via
+   `ProposalApprovalAuditDetail::window_close` on `proposal_approved`), or the
+   owner-attested `proposal_outcome_unresolved` event carrying
+   `OwnerAttestedCloseAuditDetail` (§4, 0.3.0); `ApplyAudit` records only the
+   committed write's prior hash and byte count.
+   *The close event carries the `WindowCloseReason` field from decision #2.
+   The window is a first-class audit interval, not a gap.*
 
 ---
 
