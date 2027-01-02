@@ -15,6 +15,9 @@ const trees = new Map([
 ]);
 const oldName = "untrusted-with-copy-held", newName = "untrusted-diverged";
 const added = "restore-untrusted-interrupt-diverged";
+const followupNames = ["probe-capacity", "mismatch-no-artifact", "mismatch-retained-damage",
+  "restore-total-loss", "restore-capacity-measure", "restore-capacity-exact", "restore-capacity-short",
+  "transaction-live-recheck", "transaction-inventory-unknown", "transaction-inventory-claim"];
 const lifecycle = "crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs";
 
 export function profile(sha, platform) {
@@ -40,10 +43,7 @@ export function profile(sha, platform) {
   }
   if (sha === followup) {
     fixtures[lifecycle] = "b5ae228e973bd178fa8f031fe30f59b840545e6e36fe4194f17629d36ca36211";
-    const newNames = ["probe-capacity", "mismatch-no-artifact", "mismatch-retained-damage",
-      "restore-total-loss", "restore-capacity-measure", "restore-capacity-exact", "restore-capacity-short",
-      "transaction-live-recheck", "transaction-inventory-unknown", "transaction-inventory-claim"];
-    names.push(...newNames);
+    names.push(...followupNames);
     rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
     for (const name of ["mismatch-no-artifact", "mismatch-retained-damage"]) {
       rules.set(name, [{ terminal: null, disposition: "integrity-hold", route: "wrong-replay-bytes" }]);
@@ -74,6 +74,17 @@ export function processId({ scenario, run_id }) {
 const key = scenario => scenario === oldName ? newName : scenario;
 
 function experimentEvents(name) {
+  if (followupNames.includes(name)) {
+    const events = [[0, "proposal_submitted", "staged:scheduled"], [0, "proposal_window_opened", "window-opened"]];
+    if (name === "restore-total-loss" || name.startsWith("restore-capacity-")) {
+      events.push([0, "validation_verdict", "proposal-restore"]);
+    }
+    if (name === "restore-total-loss") events.push([0, "proposal_rejected", "revalidation_failed"]);
+    if (["transaction-live-recheck", "transaction-inventory-unknown"].includes(name)) {
+      events.push([0, "proposal_rejected", "evidence_diverged"]);
+    }
+    return events;
+  }
   if (![oldName, newName, added].includes(name)) return null;
   const events = [[0, "proposal_submitted", "staged:scheduled"], [0, "proposal_window_opened", "window-opened"]];
   if (name === added) events.push([0, "validation_verdict", "proposal-restore"]);

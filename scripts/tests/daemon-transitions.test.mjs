@@ -124,4 +124,8 @@ test("reviewed December 31 recovery follow-up keeps each new hold and terminal d
   assert.equal(p.rules.get("transaction-inventory-claim")[0].terminal, null);
   assert.deepEqual(after.rules.get("restore-untrusted-interrupt-diverged"),
     p.rules.get("restore-untrusted-interrupt-diverged"));
+  const results = p.names.map(scenario => ({ scenario, findings: [], events: [], windows: [] }));
+  const verdict = compare(p, results, p, results);
+  assert.ok(verdict.matrix.find(x => x.scenario === "restore-total-loss").right.findings.includes("sequence"));
+  assert.ok(verdict.matrix.find(x => x.scenario === "transaction-inventory-claim").right.findings.includes("sequence"));
 });
