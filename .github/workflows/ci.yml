@@ -73,10 +73,9 @@ jobs:
     runs-on: ubuntu-latest
     # The gate runs the automation-authority differential twice, once per
     # serde_json configuration. Each pass compares about 190,000 cases and
-    # has taken from 3.5 to 6.5 minutes on this runner label for the same
-    # code, so the budget holds two slow passes and a cold cache
-    # (coven-threads#92).
-    timeout-minutes: 20
+    # has taken from 3.5 to 9.5 minutes on this runner label, so the budget
+    # holds two slow passes and a cold cache (coven-threads#92).
+    timeout-minutes: 30
     outputs:
       general_input_sha256: ${{ steps.debug.outputs.general_input_sha256 }}
       keyring_input_sha256: ${{ steps.debug.outputs.keyring_input_sha256 }}

@@ -20,9 +20,9 @@ Use the [ledger](phases.md#current-decision) for the current compatibility pin a
 
 ## Historical delivery sequence
 
-### December release at the previous pin
+### January 2027 release
 
-**December 12, 2026 · Threads 0.3.0.** [PR #148](https://github.com/OpenCoven/coven-threads/pull/148) landed as [`5a4f2321`](https://github.com/OpenCoven/coven-threads/commit/5a4f2321419b079ce97f822b7ed3bf97d7b25017), tagged `v0.3.0`. The pinned daemon at Coven `f2cba788` uses the same core via `9484d5b6`. An authenticated owner can now close an eligible window with an unknown outcome when the target may have been written. **Phase 5 remains active.** The [eight-criterion assessment](phase-5-readiness.md) separates release evidence from the [earlier pin replay](reviews/2026-12-11-t-main-pin-addendum.md) and [candidate rehearsal](reviews/2026-12-10-requalification-rehearsal.md). Writer coverage, recovery and live Cave evidence remain open before Val’s coherence and freeze decisions. See the [delivery ledger](phases.md#current-decision).
+**January 2, 2027 · Threads 0.4.0.** [PR #176](https://github.com/OpenCoven/coven-threads/pull/176) landed as [`8107232e`](https://github.com/OpenCoven/coven-threads/commit/8107232e1970860007523671663f456f4fd41daa), tagged `v0.4.0`. The pinned daemon at Coven `91777baf` uses the same library source via `78318f9c`. Three automation-authority results are stricter: a rejected or degraded decision grants nothing, a revocation that has no run or a completed one accepts a single disposition, and a rejection or expiry before approval must name its request's run. The audit schema stays `current_v030`. **Phase 5 remains active**, and this release closes none of its criteria. The [eight-criterion assessment](phase-5-readiness.md) was made at 0.3.0. It separates release evidence from the [earlier pin replay](reviews/2026-12-11-t-main-pin-addendum.md) and [candidate rehearsal](reviews/2026-12-10-requalification-rehearsal.md). Writer coverage, recovery and live Cave evidence remain open before Val’s coherence and freeze decisions. See the [delivery ledger](phases.md#current-decision).
 
 ### September planning record
 
@@ -115,7 +115,7 @@ Present the eight-item coherence mapping, accepted commits, remaining exceptions
 
 The [adopted solo-maintainer Phase-5 policy](../specs/PHASE-5-SOLO-MAINTAINER-REVIEW.md) records Val's approval under #59 of the self-review model. Val may author and self-review without inventing a second human reviewer. This adoption changes review ownership only; it does not accept the implementation, reaffirm the historical #14 freeze for new revisions, or close an engineering gate.
 
-Before publishing a crate, reconcile the license texts and package metadata through an explicit maintainer decision. The `0.2.0` changelog describes untagged work. The `v0.3.0` tag identifies a source revision. It establishes neither crate publication nor installation. Preserve frozen decisions and account for exhaustive API changes when assessing compatibility.
+Before publishing a crate, reconcile the license texts and package metadata through an explicit maintainer decision. The `0.2.0` changelog describes untagged work. The `v0.3.0` and `v0.4.0` tags identify source revisions. They establish neither crate publication nor installation. Preserve frozen decisions and account for exhaustive API changes when assessing compatibility.
 
 ## Keep adjacent work separate
 
