@@ -82,6 +82,8 @@ export function checkCaptures(name, rows, captures, platform, rules = cases) {
     // The overflow journey reuses the intake filename for its second proposal.
     const intake = stages.intake, first = stagedFourWindows
       ? rows.filter(r => r.event_type === "proposal_submitted")[3]
+      : name === "restore-global-stage-capacity-expansion"
+        ? rows.filter(r => r.event_type === "proposal_submitted")[1]
       : name === "quarantine-inventory-overflow-liveness" ? rows[2] : submit;
     check(intake?.provenance === "supported_owner_ipc_daemon_intake" && intake.response?.status === 202 &&
       intake.response.body?.proposalId === first?.proposal_id &&
@@ -207,6 +209,16 @@ export function checkCaptures(name, rows, captures, platform, rules = cases) {
   } else if (name.startsWith("restore-capacity-")) {
     const final = stages["capacity-final"];
     check(stateRows(final).length === 3 && replayCopy(final, submit, "bound", true), "replay-copy");
+  } else if (stagedFourWindows && rule.publicationStage) {
+    const paused = stages["publication-stage-paused"];
+    const restarted = stages["publication-stage-restarted"];
+    const independent = stages["publication-stage-independent-b"];
+    const final = stages["publication-stage-final"];
+    const own = state => ({ window_replay_copies: state?.window_replay_copies?.filter(copy => copy[0] === id) });
+    check(stateRows(paused).length === 9 && replayCopy(own(paused), submit, "bound", true), "replay-copy");
+    check(stateRows(restarted).length === 9 && replayCopy(own(restarted), submit, "absent"), "replay-copy");
+    check(stateRows(independent).length === 14 && replayCopy(own(independent), submit, "absent"), "replay-copy");
+    check(stateRows(final).length === 14 && replayCopy(own(final), submit, "absent"), "replay-copy");
   } else if (stagedFourWindows) {
     const paused = stages["publication-stage-paused"];
     const restarted = stages["publication-stage-restarted"];
@@ -218,6 +230,23 @@ export function checkCaptures(name, rows, captures, platform, rules = cases) {
     check(stateRows(restarted).length === 9 && ownCopy(restarted), "replay-copy");
     check(stateRows(blocked).length === 13 && ownCopy(blocked), "replay-copy");
     check(stateRows(final).length === 15, "snapshot");
+  } else if (rule.publicationReview) {
+    const direct = {
+      "restore-publication-identities": [["first-publication", 3], ["later-publication", 3]],
+      "restore-concurrent-owner": [["owner-lock-contention", 3]],
+      "restore-lost-success-response": [["published-no-response", 3]],
+      "restore-prepared-total-loss": [["prepared-total-loss", 3], ["prepared-total-loss-closed", 4]],
+      "restore-stage-owner-retry": [["stage-owner-retry", 3]],
+      "restore-own-stage-capacity-retry": [["own-stage-capacity-retry", 3]],
+      "restore-global-stage-capacity-expansion": [["global-stage-capacity-held", 4], ["global-stage-capacity-expanded", 5]],
+      "restore-publication-row-limit": [["publication-row-limit", 2], ["publication-row-expanded", 3]],
+      "restore-automatic-stage-retry": [["automatic-stage-restarted", 2], ["automatic-stage-retry", 2]],
+      "restore-postcommit-store-barrier": [["postcommit-barrier", 3], ["postcommit-barrier-retry", 3]],
+    }[name] ?? (name.startsWith("transaction-db-recheck-") ? [
+      ["between-decisions", ["malformed-receipt", "preexisting-terminal-row", "contradictory-opening"].some(s => name.endsWith(s)) ? 3 : 2],
+      ["after-restart", rows.length],
+    ] : []);
+    for (const [label, count] of direct) check(stateRows(stages[label]).length === count, "snapshot");
   } else if (rule.restore) {
     check(replayCopy(requireStage("held", 2).state, submit, "bound", false), "replay-copy");
     requireStage("original");

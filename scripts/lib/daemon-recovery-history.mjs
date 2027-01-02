@@ -144,7 +144,9 @@ export function inspectHistory(name, rows, rules = cases) {
       JSON.stringify(detail(submit).classification?.affected_surfaces) === submit.files_touched, "submission");
     check(submit?.approver === null && opening.approver === null && opening.decision === "window-opened" && own.every(r =>
       (rule?.injected && r === intents[0]) || sameScope(r, opening)), "scope");
-    check(submit && timing(submit, opening, close, name), "deadline");
+    check(submit && (rule?.injectedPrematureTerminal ? close?.decided_at === opening.decided_at &&
+      close?.event_type === "proposal_rejected" && terminal === "evidence_diverged" &&
+      timing(submit, opening, null, name) : timing(submit, opening, close, name)), "deadline");
     check(intents.length === Number(!!(rule?.intent || rule?.injected)) &&
       intents.every(r => rule?.injected ? r.detail === null && r.id > opening.id && r.event_type === "validation_verdict"
         : validIntent(r, opening, close)), "intent");

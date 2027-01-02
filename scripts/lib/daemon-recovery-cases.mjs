@@ -116,6 +116,8 @@ for (const restart of ["false", "true"]) {
 export function captureKind(name, rules = cases) {
   const windows = rules.get(name);
   if (!windows?.length) return "none";
+  if (windows[0].snapshotOnly) return "snapshot";
+  if (windows[0].captureJsonl) return "jsonl";
   if (windows[0].terminal === "recovery_unresolved") return "snapshot";
   if (windows[0].terminal || name.startsWith("final-commit-release-") ||
       name === "restored-fresh-intake-lost-reply" || name === "quarantine-inventory-overflow-liveness") return "jsonl";

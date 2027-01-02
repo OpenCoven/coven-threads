@@ -195,6 +195,8 @@ test("publication recovery binds eighteen source-reviewed journeys to the exact 
     "cba234a8b5aa14d6bcd9b0d0a781ba7f160be04b363212896e4eac0136f84b21");
   assert.equal(p.names.length, profile("5b1f712d15a82fe7e61ddb6d8b3f9ed6d8053829", "macos").names.length + 18);
   assert.deepEqual(p.rules.get("restore-global-stage-capacity-expansion").map(r => !!r.restore), [false, true]);
+  assert.deepEqual(p.rules.get("restore-stage-unrelated-liveness").map(r => r.terminal),
+    [null, "revalidation_failed", "applied", "vetoed"]);
   assert.deepEqual(p.rules.get("transaction-db-recheck-contradictory-opening").map(r => r.openings), [2]);
   assert.deepEqual(p.rules.get("transaction-db-recheck-malformed-receipt").map(r => !!r.injectedMalformedReceipt), [true]);
   assert.throws(() => profile(sha, "linux"), /unreviewed producer platform/);

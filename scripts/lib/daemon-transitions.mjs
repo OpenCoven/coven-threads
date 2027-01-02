@@ -113,18 +113,28 @@ export function profile(sha, platform) {
     const restored = { terminal: null, disposition: "owner-action", route: "veto-or-supersede",
       restore: true, rationale: "Review the verified original" };
     for (const name of ["restore-publication-identities", "restore-concurrent-owner",
-      "restore-lost-success-response", "restore-prepared-exact-name-directory",
+      "restore-lost-success-response",
       "restore-stage-owner-retry", "restore-own-stage-capacity-retry", "restore-publication-row-limit",
       "restore-postcommit-store-barrier"]) rules.set(name, [restored]);
+    // The test asserts this hold internally but retains no Ward export.
+    rules.set("restore-prepared-exact-name-directory", []);
     rules.set("restore-prepared-total-loss", [{ terminal: "revalidation_failed", disposition: "recorded",
       restore: true, rationale: "Review the verified original" }]);
     rules.set("restore-global-stage-capacity-expansion", [
       { terminal: null, disposition: "in-window", route: "independent-window" }, restored,
     ]);
+    rules.set("restore-stage-unrelated-liveness", [
+      { terminal: null, disposition: "unproven-authority", route: "missing-binding",
+        restore: true, rationale: "Review the verified original", captureJsonl: true, publicationStage: true },
+      { terminal: "revalidation_failed", disposition: "recorded" },
+      { terminal: "applied", disposition: "recorded", intent: true, applyAudit: true },
+      { terminal: "vetoed", disposition: "recorded" },
+    ]);
     rules.set("restore-automatic-stage-retry", [{ terminal: null, disposition: "owner-action",
       route: "veto-or-supersede" }]);
     for (const suffix of ["replay-removed", "replay-replaced", "same-close-reason"]) {
-      rules.set("transaction-db-recheck-" + suffix, [{ terminal: "evidence_diverged", disposition: "recorded" }]);
+      rules.set("transaction-db-recheck-" + suffix, [{ terminal: "evidence_diverged", disposition: "recorded",
+        ...(suffix === "same-close-reason" ? {} : { snapshotOnly: true }) }]);
     }
     for (const suffix of ["reservation", "malformed-receipt", "contradictory-opening"]) {
       rules.set("transaction-db-recheck-" + suffix, [{ terminal: null, disposition: "integrity-hold",
@@ -134,8 +144,12 @@ export function profile(sha, platform) {
       }]);
     }
     rules.set("transaction-db-recheck-preexisting-terminal-row", [
-      { terminal: "evidence_diverged", disposition: "recorded" },
+      { terminal: "evidence_diverged", disposition: "contradiction", route: "invalid-intent",
+        snapshotOnly: true, injectedPrematureTerminal: true },
     ]);
+    for (const name of publicationNames) {
+      rules.set(name, rules.get(name).map(rule => ({ ...rule, publicationReview: true })));
+    }
   }
   if (new Set(names).size !== names.length || names.some(n => !rules.has(n))) throw new Error("incomplete matrix");
   return { sha, tree: trees.get(sha), fixtures, names: names.sort(), rules, platform };
@@ -169,9 +183,10 @@ function experimentEvents(name) {
   return events;
 }
 
-function finalEventTypes(name) {
+function finalEventTypes(name, p) {
   const opening = ["proposal_submitted", "proposal_window_opened"];
   if (publicationNames.includes(name)) {
+    if (name === "restore-prepared-exact-name-directory") return null;
     const receipt = "validation_verdict", rejected = "proposal_rejected";
     if (name === "restore-global-stage-capacity-expansion") return [opening, [...opening, receipt]];
     if (name === "restore-prepared-total-loss") return [[...opening, receipt, rejected]];
@@ -185,6 +200,12 @@ function finalEventTypes(name) {
     return [[...opening, receipt]];
   }
   if (name === "terminal-capacity-hold-retry") return [[...opening, "proposal_rejected"]];
+  if (name === "restore-stage-unrelated-liveness" && p.sha === publicationRecovery) return [
+    [...opening, "validation_verdict"],
+    [...opening, "proposal_rejected"],
+    [...opening, "validation_verdict", "apply_audit", "proposal_approved"],
+    [...opening, "proposal_vetoed"],
+  ];
   if (name === "restore-stage-unrelated-liveness") return [
     [...opening, "validation_verdict", "proposal_rejected"],
     [...opening, "proposal_rejected"],
@@ -201,7 +222,7 @@ function index(p, results) {
     if (entries.has(key(scenario))) throw new Error("ambiguous inventory alias");
     const findings = [...issues], sequence = experimentEvents(scenario);
     if (sequence && !equal(sequence, events)) findings.push("sequence");
-    const types = finalEventTypes(scenario);
+    const types = finalEventTypes(scenario, p);
     if (types && !equal(types, types.map((_, i) => events.filter(e => e[0] === i).map(e => e[1])))) {
       findings.push("sequence");
     }
