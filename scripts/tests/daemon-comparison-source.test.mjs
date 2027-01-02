@@ -44,12 +44,12 @@ test("committed source requires the exact known Cargo marker, checkout and comma
   assert.notEqual(m.coven_lock_sha256, committedFields(profile(p.sha, "windows")).coven_lock_sha256);
 });
 
-test("publication candidate binds its committed manifest and twelve additional daemon tests", () => {
+test("publication candidate binds its committed manifest and eighteen additional daemon tests", () => {
   const candidate = profile("25d6c4507f0acabfbfa77e84c1c2530dec3c2515", "macos");
   const fields = committedFields(candidate);
   assert.equal(fields.coven_lock_sha256, "eb035f3723cc50ef4605f9340140379de5f005cb8f6c24caf38907e03ff012da");
   assert.equal(fields.coven_manifest_sha256, "7b456e4274d4c55998ebd2c67dfd1878a589b10e54fac7f2c19f063eeaebcd33");
-  const updated = log.replace("167 passed", "188 passed");
+  const updated = log.replace("167 passed", "194 passed");
   verifyTargets(candidate, updated, exes, "/build");
   assert.throws(() => verifyTargets(candidate, log, exes, "/build"), /inconsistent target/);
 });

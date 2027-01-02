@@ -71,7 +71,7 @@ export function verifyTargets(p, log, binaries, target) {
     if (p.rules.has("probe-capacity")) expected[0]++;
     if (p.rules.has("transaction-live-recheck")) expected[0] += 5;
     if (p.rules.has("terminal-capacity-hold-retry")) expected[0] += 2;
-    if (p.rules.has("restore-publication-identities")) expected[0] += 12;
+    if (p.rules.has("restore-publication-identities")) expected[0] += 18;
     if (match?.[1] !== name || !section.startsWith(name + ".rs (" + join(target, "debug/deps", match[2]) + ")") || !new RegExp("^" + name + "-[0-9a-f]{16}$").test(match[2]) ||
         !binaries.includes(match[2]) || counts.passed !== expected[i]) throw new Error("inconsistent target or executable " + name);
     return { name, binary: match[2], passed: counts.passed };
