@@ -174,3 +174,13 @@ test("retained audit snapshots define a separate qualified producer identity", (
     [false, false, true, false]);
   assert.equal(p.names.length, profile("fc215f19305e3f8a38df1c1bb1f16bd7d5ae7570", "macos").names.length);
 });
+
+test("parameterized synthetic capacity remains a distinct reviewed producer tree", () => {
+  const sha = "5b1f712d15a82fe7e61ddb6d8b3f9ed6d8053829";
+  const p = profile(sha, "macos");
+  assert.equal(p.tree, "b3a4621c122a75598a373730a3d690e9483d1b60");
+  assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs"],
+    "bc26c6b3834b20f6732efb39398e8375de47d4f2568c2b454d2a85a4418b4c3f");
+  assert.deepEqual(p.names, profile("43c317afd1ab785238ccac76c6204176693e21e4", "macos").names);
+  assert.throws(() => profile(sha, "windows"), /unreviewed producer platform/);
+});

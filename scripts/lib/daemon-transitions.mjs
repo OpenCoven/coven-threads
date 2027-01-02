@@ -8,6 +8,7 @@ const deliveredCapacity = "510dcfe127b555d89e3b3f014aa5089cbdf3c770";
 const followup = "8f906af6e5fb77adaaebb7c764a290a0e9f5bef1";
 const finalRecovery = "fc215f19305e3f8a38df1c1bb1f16bd7d5ae7570";
 const qualifiedRecovery = "43c317afd1ab785238ccac76c6204176693e21e4";
+const privacyFixedRecovery = "5b1f712d15a82fe7e61ddb6d8b3f9ed6d8053829";
 const trees = new Map([
   [inventory.coven_ref, "9cb775080f770235bdd5f96d1922aadcb2b8aa40"],
   ["31af0f7105395466d2b50821bc0da99794f8e43a", "20fbda457f71911e41bb9e7d509f442fa72665e8"],
@@ -18,6 +19,7 @@ const trees = new Map([
   [followup, "6ced092f7b85cbf3788f347a48a03aeb217375d4"],
   [finalRecovery, "b3ba9bfda348cefa833d37f492f6be81904a878f"],
   [qualifiedRecovery, "19c1fa1ac202318ee77022f118bc5edaae263d97"],
+  [privacyFixedRecovery, "b3a4621c122a75598a373730a3d690e9483d1b60"],
 ]);
 const oldName = "untrusted-with-copy-held", newName = "untrusted-diverged";
 const added = "restore-untrusted-interrupt-diverged";
@@ -30,7 +32,7 @@ const lifecycle = "crates/coven-cli/tests/support/threads_audit_lifecycle_cases.
 export function profile(sha, platform) {
   if (!trees.has(sha)) throw new Error("unreviewed producer");
   if (!["linux", "macos", "windows"].includes(platform)) throw new Error("unknown platform");
-  if ([finalRecovery, qualifiedRecovery].includes(sha) && platform !== "macos") {
+  if ([finalRecovery, qualifiedRecovery, privacyFixedRecovery].includes(sha) && platform !== "macos") {
     throw new Error("unreviewed producer platform");
   }
   const rules = structuredClone(cases);
@@ -43,7 +45,7 @@ export function profile(sha, platform) {
     names.push("probe-capacity");
     rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
   }
-  if ([candidate, followup, finalRecovery, qualifiedRecovery].includes(sha)) {
+  if ([candidate, followup, finalRecovery, qualifiedRecovery, privacyFixedRecovery].includes(sha)) {
     fixtures[lifecycle] = "996ca981eea360dcfbbf99080379a0df5a34380fac841f8ea805f0e6184d3edb";
     names[names.indexOf(oldName)] = newName;
     names.push(added);
@@ -56,7 +58,7 @@ export function profile(sha, platform) {
       for (const rule of windows) if (rule.restore) rule.rationale = "Review the verified original";
     }
   }
-  if ([followup, finalRecovery, qualifiedRecovery].includes(sha)) {
+  if ([followup, finalRecovery, qualifiedRecovery, privacyFixedRecovery].includes(sha)) {
     fixtures[lifecycle] = "b5ae228e973bd178fa8f031fe30f59b840545e6e36fe4194f17629d36ca36211";
     names.push(...followupNames);
     rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
@@ -75,10 +77,12 @@ export function profile(sha, platform) {
     rules.set("transaction-inventory-claim", [{ terminal: null, disposition: "ambiguous-claim",
       route: "investigate-claim" }]);
   }
-  if (sha === finalRecovery || sha === qualifiedRecovery) {
+  if ([finalRecovery, qualifiedRecovery, privacyFixedRecovery].includes(sha)) {
     fixtures[lifecycle] = sha === finalRecovery
       ? "55b8da71979c58f7bedcb566ebcd0253012c8e9df15fff18afe3ae01343a82b5"
-      : "184381886d575ff326967888a13845fc9442c00e913bd4a2c707e4726bd12a87";
+      : sha === qualifiedRecovery
+        ? "184381886d575ff326967888a13845fc9442c00e913bd4a2c707e4726bd12a87"
+        : "bc26c6b3834b20f6732efb39398e8375de47d4f2568c2b454d2a85a4418b4c3f";
     names.push(...finalNames);
     rules.set("terminal-capacity-hold-retry", [{ terminal: "evidence_diverged", disposition: "recorded" }]);
     rules.set("restore-stage-unrelated-liveness", [
