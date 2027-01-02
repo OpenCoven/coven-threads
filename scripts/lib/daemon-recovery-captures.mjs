@@ -77,15 +77,27 @@ export function checkCaptures(name, rows, captures, platform, rules = cases) {
   if (census) check(censusMatches(census, rows), "census");
   if (!rule || !rows.length) return [...findings];
   const submit = rows[0], id = submit.proposal_id;
+  const stagedFourWindows = name === "restore-stage-unrelated-liveness";
   if (/^(audit-lifecycle-|quarantin|untrusted-|lost-|restore|wrong-|post-marker-|recovered-)/.test(name)) {
     // The overflow journey reuses the intake filename for its second proposal.
-    const intake = stages.intake, first = name === "quarantine-inventory-overflow-liveness" ? rows[2] : submit;
+    const intake = stages.intake, first = stagedFourWindows
+      ? rows.filter(r => r.event_type === "proposal_submitted")[3]
+      : name === "quarantine-inventory-overflow-liveness" ? rows[2] : submit;
     check(intake?.provenance === "supported_owner_ipc_daemon_intake" && intake.response?.status === 202 &&
       intake.response.body?.proposalId === first?.proposal_id &&
       first && equal(intake.pending_document?.classification, detail(first).classification), "intake");
+    if (stagedFourWindows) {
+      rows.filter(r => r.event_type === "proposal_submitted").forEach((row, index) => {
+        const captured = stages[`intake-${"abcd"[index]}`];
+        check(captured?.provenance === "supported_owner_ipc_daemon_intake" &&
+          captured.response?.status === 202 && captured.response.body?.proposalId === row.proposal_id &&
+          equal(captured.pending_document?.classification, detail(row).classification), "intake");
+      });
+    }
   }
   if (stages.intake) {
-    const surfaces = stages.intake.pending_document?.materialized_diff?.surfaces;
+    const surfaces = (stagedFourWindows ? stages["intake-c"] : stages.intake)
+      ?.pending_document?.materialized_diff?.surfaces;
     for (const row of rows.filter(r => r.decision === "proposal-apply-intent" && r.detail !== null)) {
       const images = detail(row).beforeImages;
       check(Array.isArray(images) && images.length === surfaces?.length && images.every((image, i) =>
@@ -188,6 +200,24 @@ export function checkCaptures(name, rows, captures, platform, rules = cases) {
     const held = requireStage("restored", 3);
     check(held.window?.artifacts?.pending === 1 && replayCopy(held.state, submit, "bound", true), "replay-copy");
     requireStage("closed");
+  } else if (name === "restore-total-loss") {
+    const before = stages["before-total-loss"], after = stages["after-total-loss"];
+    check(stateRows(before).length === 3 && replayCopy(before, submit, "bound", true), "replay-copy");
+    check(stateRows(after).length === 4 && replayCopy(after, submit, "absent"), "replay-copy");
+  } else if (name.startsWith("restore-capacity-")) {
+    const final = stages["capacity-final"];
+    check(stateRows(final).length === 3 && replayCopy(final, submit, "bound", true), "replay-copy");
+  } else if (stagedFourWindows) {
+    const paused = stages["publication-stage-paused"];
+    const restarted = stages["publication-stage-restarted"];
+    const blocked = stages["publication-stage-blocking-b"];
+    const final = stages["publication-stage-final"];
+    const ownCopy = state => replayCopy({ window_replay_copies:
+      state?.window_replay_copies?.filter(copy => copy[0] === id) }, submit, "bound", true);
+    check(stateRows(paused).length === 9 && ownCopy(paused), "replay-copy");
+    check(stateRows(restarted).length === 9 && ownCopy(restarted), "replay-copy");
+    check(stateRows(blocked).length === 13 && ownCopy(blocked), "replay-copy");
+    check(stateRows(final).length === 15, "snapshot");
   } else if (rule.restore) {
     check(replayCopy(requireStage("held", 2).state, submit, "bound", false), "replay-copy");
     requireStage("original");

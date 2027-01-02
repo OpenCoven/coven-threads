@@ -163,3 +163,14 @@ test("final recovery candidate binds both new daemon journeys to one reviewed tr
     assert.ok(verdict.matrix.find(x => x.scenario === name).right.findings.includes("sequence"));
   }
 });
+
+test("retained audit snapshots define a separate qualified producer identity", () => {
+  const sha = "43c317afd1ab785238ccac76c6204176693e21e4";
+  const p = profile(sha, "macos");
+  assert.equal(p.tree, "19c1fa1ac202318ee77022f118bc5edaae263d97");
+  assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs"],
+    "184381886d575ff326967888a13845fc9442c00e913bd4a2c707e4726bd12a87");
+  assert.deepEqual(p.rules.get("restore-stage-unrelated-liveness").map(r => !!r.intent),
+    [false, false, true, false]);
+  assert.equal(p.names.length, profile("fc215f19305e3f8a38df1c1bb1f16bd7d5ae7570", "macos").names.length);
+});
