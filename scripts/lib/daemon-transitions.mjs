@@ -9,6 +9,7 @@ const followup = "8f906af6e5fb77adaaebb7c764a290a0e9f5bef1";
 const finalRecovery = "fc215f19305e3f8a38df1c1bb1f16bd7d5ae7570";
 const qualifiedRecovery = "43c317afd1ab785238ccac76c6204176693e21e4";
 const privacyFixedRecovery = "5b1f712d15a82fe7e61ddb6d8b3f9ed6d8053829";
+const publicationRecovery = "25d6c4507f0acabfbfa77e84c1c2530dec3c2515";
 const trees = new Map([
   [inventory.coven_ref, "9cb775080f770235bdd5f96d1922aadcb2b8aa40"],
   ["31af0f7105395466d2b50821bc0da99794f8e43a", "20fbda457f71911e41bb9e7d509f442fa72665e8"],
@@ -20,6 +21,7 @@ const trees = new Map([
   [finalRecovery, "b3ba9bfda348cefa833d37f492f6be81904a878f"],
   [qualifiedRecovery, "19c1fa1ac202318ee77022f118bc5edaae263d97"],
   [privacyFixedRecovery, "b3a4621c122a75598a373730a3d690e9483d1b60"],
+  [publicationRecovery, "fa59f38df3d6c868a26cf71bfe711902aeaa8020"],
 ]);
 const oldName = "untrusted-with-copy-held", newName = "untrusted-diverged";
 const added = "restore-untrusted-interrupt-diverged";
@@ -27,12 +29,19 @@ const followupNames = ["probe-capacity", "mismatch-no-artifact", "mismatch-retai
   "restore-total-loss", "restore-capacity-measure", "restore-capacity-exact", "restore-capacity-short",
   "transaction-live-recheck", "transaction-inventory-unknown", "transaction-inventory-claim"];
 const finalNames = ["terminal-capacity-hold-retry", "restore-stage-unrelated-liveness"];
+const publicationNames = ["restore-publication-identities", "restore-concurrent-owner",
+  "restore-lost-success-response", "restore-prepared-exact-name-directory",
+  "restore-prepared-total-loss", "restore-stage-owner-retry", "restore-own-stage-capacity-retry",
+  "restore-global-stage-capacity-expansion", "restore-publication-row-limit",
+  "restore-automatic-stage-retry", "restore-postcommit-store-barrier",
+  ...["replay-removed", "replay-replaced", "reservation", "malformed-receipt",
+    "preexisting-terminal-row", "contradictory-opening", "same-close-reason"].map(x => "transaction-db-recheck-" + x)];
 const lifecycle = "crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs";
 
 export function profile(sha, platform) {
   if (!trees.has(sha)) throw new Error("unreviewed producer");
   if (!["linux", "macos", "windows"].includes(platform)) throw new Error("unknown platform");
-  if ([finalRecovery, qualifiedRecovery, privacyFixedRecovery].includes(sha) && platform !== "macos") {
+  if ([finalRecovery, qualifiedRecovery, privacyFixedRecovery, publicationRecovery].includes(sha) && platform !== "macos") {
     throw new Error("unreviewed producer platform");
   }
   const rules = structuredClone(cases);
@@ -45,7 +54,7 @@ export function profile(sha, platform) {
     names.push("probe-capacity");
     rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
   }
-  if ([candidate, followup, finalRecovery, qualifiedRecovery, privacyFixedRecovery].includes(sha)) {
+  if ([candidate, followup, finalRecovery, qualifiedRecovery, privacyFixedRecovery, publicationRecovery].includes(sha)) {
     fixtures[lifecycle] = "996ca981eea360dcfbbf99080379a0df5a34380fac841f8ea805f0e6184d3edb";
     names[names.indexOf(oldName)] = newName;
     names.push(added);
@@ -58,7 +67,7 @@ export function profile(sha, platform) {
       for (const rule of windows) if (rule.restore) rule.rationale = "Review the verified original";
     }
   }
-  if ([followup, finalRecovery, qualifiedRecovery, privacyFixedRecovery].includes(sha)) {
+  if ([followup, finalRecovery, qualifiedRecovery, privacyFixedRecovery, publicationRecovery].includes(sha)) {
     fixtures[lifecycle] = "b5ae228e973bd178fa8f031fe30f59b840545e6e36fe4194f17629d36ca36211";
     names.push(...followupNames);
     rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
@@ -77,12 +86,14 @@ export function profile(sha, platform) {
     rules.set("transaction-inventory-claim", [{ terminal: null, disposition: "ambiguous-claim",
       route: "investigate-claim" }]);
   }
-  if ([finalRecovery, qualifiedRecovery, privacyFixedRecovery].includes(sha)) {
+  if ([finalRecovery, qualifiedRecovery, privacyFixedRecovery, publicationRecovery].includes(sha)) {
     fixtures[lifecycle] = sha === finalRecovery
       ? "55b8da71979c58f7bedcb566ebcd0253012c8e9df15fff18afe3ae01343a82b5"
       : sha === qualifiedRecovery
         ? "184381886d575ff326967888a13845fc9442c00e913bd4a2c707e4726bd12a87"
-        : "bc26c6b3834b20f6732efb39398e8375de47d4f2568c2b454d2a85a4418b4c3f";
+        : sha === privacyFixedRecovery
+          ? "bc26c6b3834b20f6732efb39398e8375de47d4f2568c2b454d2a85a4418b4c3f"
+          : "26df8d0fa63e3a27ff968d4a2a0e9433248da90474462c7e1e7729a8acd47419";
     names.push(...finalNames);
     rules.set("terminal-capacity-hold-retry", [{ terminal: "evidence_diverged", disposition: "recorded" }]);
     rules.set("restore-stage-unrelated-liveness", [
@@ -91,6 +102,35 @@ export function profile(sha, platform) {
       { terminal: "revalidation_failed", disposition: "recorded" },
       { terminal: "applied", disposition: "recorded", intent: true, applyAudit: true },
       { terminal: "vetoed", disposition: "recorded" },
+    ]);
+  }
+  if (sha === publicationRecovery) {
+    names.push(...publicationNames);
+    const restored = { terminal: null, disposition: "owner-action", route: "veto-or-supersede",
+      restore: true, rationale: "Review the verified original" };
+    for (const name of ["restore-publication-identities", "restore-concurrent-owner",
+      "restore-lost-success-response", "restore-prepared-exact-name-directory",
+      "restore-stage-owner-retry", "restore-own-stage-capacity-retry", "restore-publication-row-limit",
+      "restore-postcommit-store-barrier"]) rules.set(name, [restored]);
+    rules.set("restore-prepared-total-loss", [{ terminal: "revalidation_failed", disposition: "recorded",
+      restore: true, rationale: "Review the verified original" }]);
+    rules.set("restore-global-stage-capacity-expansion", [
+      { terminal: null, disposition: "in-window", route: "independent-window" }, restored,
+    ]);
+    rules.set("restore-automatic-stage-retry", [{ terminal: null, disposition: "owner-action",
+      route: "veto-or-supersede" }]);
+    for (const suffix of ["replay-removed", "replay-replaced", "same-close-reason"]) {
+      rules.set("transaction-db-recheck-" + suffix, [{ terminal: "evidence_diverged", disposition: "recorded" }]);
+    }
+    for (const suffix of ["reservation", "malformed-receipt", "contradictory-opening"]) {
+      rules.set("transaction-db-recheck-" + suffix, [{ terminal: null, disposition: "integrity-hold",
+        route: suffix === "reservation" ? "resolve-reservation" : "invalid-intent",
+        ...(suffix === "malformed-receipt" ? { restore: true, injectedMalformedReceipt: true } : {}),
+        ...(suffix === "contradictory-opening" ? { openings: 2 } : {}),
+      }]);
+    }
+    rules.set("transaction-db-recheck-preexisting-terminal-row", [
+      { terminal: "evidence_diverged", disposition: "recorded" },
     ]);
   }
   if (new Set(names).size !== names.length || names.some(n => !rules.has(n))) throw new Error("incomplete matrix");
@@ -127,6 +167,19 @@ function experimentEvents(name) {
 
 function finalEventTypes(name) {
   const opening = ["proposal_submitted", "proposal_window_opened"];
+  if (publicationNames.includes(name)) {
+    const receipt = "validation_verdict", rejected = "proposal_rejected";
+    if (name === "restore-global-stage-capacity-expansion") return [opening, [...opening, receipt]];
+    if (name === "restore-prepared-total-loss") return [[...opening, receipt, rejected]];
+    if (name === "transaction-db-recheck-contradictory-opening") return [[...opening, "proposal_window_opened"]];
+    if (name === "transaction-db-recheck-malformed-receipt") return [[...opening, receipt]];
+    if (["transaction-db-recheck-replay-removed", "transaction-db-recheck-replay-replaced",
+      "transaction-db-recheck-preexisting-terminal-row", "transaction-db-recheck-same-close-reason"].includes(name)) {
+      return [[...opening, rejected]];
+    }
+    if (name.startsWith("transaction-db-recheck-") || name === "restore-automatic-stage-retry") return [opening];
+    return [[...opening, receipt]];
+  }
   if (name === "terminal-capacity-hold-retry") return [[...opening, "proposal_rejected"]];
   if (name === "restore-stage-unrelated-liveness") return [
     [...opening, "validation_verdict", "proposal_rejected"],

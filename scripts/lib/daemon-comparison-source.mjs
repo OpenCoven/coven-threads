@@ -19,16 +19,19 @@ const manifest = "crates/coven-cli/Cargo.toml";
 
 export function committedFields(p) {
   const windows = p.platform === "windows";
+  const publication = p.sha === "25d6c4507f0acabfbfa77e84c1c2530dec3c2515";
   return {
     platform: p.platform, coven_commit: p.sha, coven_dirty: false, coven_state_sha256: hash(""),
     local_threads_override_active: false, threads_commit: dependency, threads_dirty: true,
     // Untracked .cargo-ok only, verified independently against the Git checkout.
     threads_state_sha256: "e3f9ad050974054ecfbdbb5d8c67e4959c96a39b4e05e8458bf90ef53385c93b",
     threads_manifest_sha256: "59b22c08fa8daf8fe5bb31490f994857e7f638ac4c3bcc8cf17d22bb48f4c984",
-    coven_lock_sha256: windows ? "742a70f3f2499be50fdf3698053e69a4aacb3666e291c2b447bba488d26d08a4" :
-      "ea5152c3e4363b280a37f09600e3dfbbd5a9f1c831403a5960719147cb9b83b1",
-    coven_manifest_sha256: windows ? "64dabc8d9940649e5f4c0a16d1b40604805937fc4a67f0ae2b77912f7f565fcc" :
-      "6ce9c167377e085a4d01de6e1d7284c3b4d292e35d59cab79d94847322662c68",
+    coven_lock_sha256: publication ? "eb035f3723cc50ef4605f9340140379de5f005cb8f6c24caf38907e03ff012da" :
+      windows ? "742a70f3f2499be50fdf3698053e69a4aacb3666e291c2b447bba488d26d08a4" :
+        "ea5152c3e4363b280a37f09600e3dfbbd5a9f1c831403a5960719147cb9b83b1",
+    coven_manifest_sha256: publication ? "7b456e4274d4c55998ebd2c67dfd1878a589b10e54fac7f2c19f063eeaebcd33" :
+      windows ? "64dabc8d9940649e5f4c0a16d1b40604805937fc4a67f0ae2b77912f7f565fcc" :
+        "6ce9c167377e085a4d01de6e1d7284c3b4d292e35d59cab79d94847322662c68",
     command: "cargo test --locked -p coven-cli --test threads_e2e --features threads-test-clock -- --nocapture",
     failure: null,
   };
@@ -68,6 +71,7 @@ export function verifyTargets(p, log, binaries, target) {
     if (p.rules.has("probe-capacity")) expected[0]++;
     if (p.rules.has("transaction-live-recheck")) expected[0] += 5;
     if (p.rules.has("terminal-capacity-hold-retry")) expected[0] += 2;
+    if (p.rules.has("restore-publication-identities")) expected[0] += 12;
     if (match?.[1] !== name || !section.startsWith(name + ".rs (" + join(target, "debug/deps", match[2]) + ")") || !new RegExp("^" + name + "-[0-9a-f]{16}$").test(match[2]) ||
         !binaries.includes(match[2]) || counts.passed !== expected[i]) throw new Error("inconsistent target or executable " + name);
     return { name, binary: match[2], passed: counts.passed };

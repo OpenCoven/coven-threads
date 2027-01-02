@@ -156,7 +156,10 @@ export function inspectHistory(name, rows, rules = cases) {
     for (const r of receipts) {
       check(r.id > opening.id && (!close || r.id < close.id) && time(r.decided_at) >= time(opening.decided_at) &&
         (!close || time(r.decided_at) <= time(close.decided_at)), "restore-order");
-      check(submit && validReceipt(r, submit, opening), "restore-detail");
+      // This named synthetic fixture injects the exact malformed receipt body
+      // between recovery decisions. It is expected to hold, not to authorize.
+      check(submit && (rule?.injectedMalformedReceipt ? r.event_type === "validation_verdict" &&
+        r.approver === owner && r.detail === "{}" : validReceipt(r, submit, opening)), "restore-detail");
       if (submit && rule?.rationale) {
         check(r.detail === JSON.stringify({ envelopeSha256: detail(submit).windowReplayV1,
           evidenceReplayHash: detail(opening).evidence_replay_hash_hex, rationale: rule.rationale }), "restore-detail");

@@ -184,3 +184,24 @@ test("parameterized synthetic capacity remains a distinct reviewed producer tree
   assert.deepEqual(p.names, profile("43c317afd1ab785238ccac76c6204176693e21e4", "macos").names);
   assert.throws(() => profile(sha, "windows"), /unreviewed producer platform/);
 });
+
+test("publication recovery binds eighteen source-reviewed journeys to the exact macOS tree", () => {
+  const sha = "25d6c4507f0acabfbfa77e84c1c2530dec3c2515";
+  const p = profile(sha, "macos");
+  assert.equal(p.tree, "fa59f38df3d6c868a26cf71bfe711902aeaa8020");
+  assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs"],
+    "26df8d0fa63e3a27ff968d4a2a0e9433248da90474462c7e1e7729a8acd47419");
+  assert.equal(p.names.length, profile("5b1f712d15a82fe7e61ddb6d8b3f9ed6d8053829", "macos").names.length + 18);
+  assert.deepEqual(p.rules.get("restore-global-stage-capacity-expansion").map(r => !!r.restore), [false, true]);
+  assert.deepEqual(p.rules.get("transaction-db-recheck-contradictory-opening").map(r => r.openings), [2]);
+  assert.deepEqual(p.rules.get("transaction-db-recheck-malformed-receipt").map(r => !!r.injectedMalformedReceipt), [true]);
+  assert.throws(() => profile(sha, "linux"), /unreviewed producer platform/);
+  assert.throws(() => profile(sha, "windows"), /unreviewed producer platform/);
+  const results = p.names.map(scenario => ({ scenario, findings: [], events: [], windows: [] }));
+  const verdict = compare(p, results, p, results);
+  for (const name of ["restore-publication-identities", "restore-global-stage-capacity-expansion",
+    "transaction-db-recheck-replay-removed", "transaction-db-recheck-malformed-receipt",
+    "restore-postcommit-store-barrier"]) {
+    assert.ok(verdict.matrix.find(x => x.scenario === name).right.findings.includes("sequence"));
+  }
+});
