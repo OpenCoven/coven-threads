@@ -174,10 +174,11 @@ canonical contract, obtain that decision rather than silently narrowing #13.
 **Tracking:** #31, completed rollout #64/#65, and
 [`e2e/compatibility.toml`](../e2e/compatibility.toml).
 
-The reviewed daemon pin is `36ca01e9d428585f371782d4c00d48aebb5c6624`
-(Coven main on 2026-12-18, with deadline settlement OpenCoven/coven#1988 and
-owner restore OpenCoven/coven#2044); its committed core is the released
-Threads v0.3.0 commit `5a4f2321419b079ce97f822b7ed3bf97d7b25017`. It replaced
+The reviewed daemon pin is `91777baf244f41028c58e661c1ebe1eee71d156d`
+(OpenCoven/coven#2362, the 0.4.0 consumer, on Coven main on 2027-01-02); its
+committed core is `78318f9c32ce401535d634879363831db088ea10`, the 0.4.0 commit
+of #176. It replaced `36ca01e9` (deadline settlement OpenCoven/coven#1988 and
+owner restore OpenCoven/coven#2044, core v0.3.0 `5a4f2321`), which replaced
 `f2cba788` (OpenCoven/coven#1951, the 0.3.0 consumer, core `9484d5b6`), which
 replaced `a88b603d`, which replaced `226bfcc8`, whose first-attempt receipts below remain as history.
 The manifest is `ready` and the dedicated PR/main lane requires all four
