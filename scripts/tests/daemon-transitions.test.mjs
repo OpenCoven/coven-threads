@@ -209,3 +209,14 @@ test("publication recovery binds eighteen source-reviewed journeys to the exact 
     assert.ok(verdict.matrix.find(x => x.scenario === name).right.findings.includes("sequence"));
   }
 });
+
+test("current protected main keeps the capacity-only macOS inventory on its own tree", () => {
+  const sha = "8181bc7e223c572a60a53401fc50fb5959f5754c";
+  const p = profile(sha, "macos");
+  assert.equal(p.tree, "5d9460ab298615a79db475271e68319c624bf4f4");
+  assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs"],
+    "640b5ad28dbc9d12856d50e4b879152e76e6461f9cc6941154363f4fa7648831");
+  assert.deepEqual(p.names, profile("510dcfe127b555d89e3b3f014aa5089cbdf3c770", "macos").names);
+  assert.throws(() => profile(sha, "linux"), /unreviewed producer platform/);
+  assert.throws(() => profile(sha, "windows"), /unreviewed producer platform/);
+});

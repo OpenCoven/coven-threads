@@ -5,6 +5,7 @@ import { cases, inventory, captureKind } from "./daemon-recovery-cases.mjs";
 
 const candidate = "3b86e014b447ed615bc728d3bced9889d7682ad7";
 const deliveredCapacity = "510dcfe127b555d89e3b3f014aa5089cbdf3c770";
+const protectedMain = "8181bc7e223c572a60a53401fc50fb5959f5754c";
 const followup = "8f906af6e5fb77adaaebb7c764a290a0e9f5bef1";
 const finalRecovery = "fc215f19305e3f8a38df1c1bb1f16bd7d5ae7570";
 const qualifiedRecovery = "43c317afd1ab785238ccac76c6204176693e21e4";
@@ -17,6 +18,7 @@ const trees = new Map([
   ["db1430e981ae210ff166f88afd8193b8d279f748", "aa349860e7dc184dd62bc267fa21abdc1c2bdc40"],
   [candidate, "b82ef794713f28f53e00ef3d9531f07ca3323558"],
   [deliveredCapacity, "68e57f579acade3a9386125c79f426f824921125"],
+  [protectedMain, "5d9460ab298615a79db475271e68319c624bf4f4"],
   [followup, "6ced092f7b85cbf3788f347a48a03aeb217375d4"],
   [finalRecovery, "b3ba9bfda348cefa833d37f492f6be81904a878f"],
   [qualifiedRecovery, "19c1fa1ac202318ee77022f118bc5edaae263d97"],
@@ -41,7 +43,7 @@ const lifecycle = "crates/coven-cli/tests/support/threads_audit_lifecycle_cases.
 export function profile(sha, platform) {
   if (!trees.has(sha)) throw new Error("unreviewed producer");
   if (!["linux", "macos", "windows"].includes(platform)) throw new Error("unknown platform");
-  if ([finalRecovery, qualifiedRecovery, privacyFixedRecovery, publicationRecovery].includes(sha) && platform !== "macos") {
+  if ([protectedMain, finalRecovery, qualifiedRecovery, privacyFixedRecovery, publicationRecovery].includes(sha) && platform !== "macos") {
     throw new Error("unreviewed producer platform");
   }
   const rules = structuredClone(cases);
@@ -49,7 +51,7 @@ export function profile(sha, platform) {
   const names = [...inventory.common, ...(platform === "windows" ? [] : inventory.unix),
     ...(platform === "linux" ? inventory.linux : [])];
   rules.get(oldName)[0].verifyWard = true;
-  if (sha === deliveredCapacity) {
+  if ([deliveredCapacity, protectedMain].includes(sha)) {
     fixtures[lifecycle] = "640b5ad28dbc9d12856d50e4b879152e76e6461f9cc6941154363f4fa7648831";
     names.push("probe-capacity");
     rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
