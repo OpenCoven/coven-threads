@@ -220,3 +220,15 @@ test("current protected main keeps the capacity-only macOS inventory on its own 
   assert.throws(() => profile(sha, "linux"), /unreviewed producer platform/);
   assert.throws(() => profile(sha, "windows"), /unreviewed producer platform/);
 });
+
+test("qualified publication source retains the prepared-name hold as Ward evidence", () => {
+  const sha = "df2bae16cbc8fb23b71b284842b05a34c18d8ca9";
+  const p = profile(sha, "macos");
+  assert.equal(p.tree, "56a5e6316ca64b847aab3bd7113bfb02c22c0cbb");
+  assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs"],
+    "c6b6820a4c3e85504f8b89116e2d9992788aa84db9b40e20619936a4dea78d4a");
+  assert.deepEqual(p.names, profile("25d6c4507f0acabfbfa77e84c1c2530dec3c2515", "macos").names);
+  assert.deepEqual(p.rules.get("restore-prepared-exact-name-directory").map(r => [r.terminal, !!r.restore]),
+    [[null, true]]);
+  assert.throws(() => profile(sha, "linux"), /unreviewed producer platform/);
+});

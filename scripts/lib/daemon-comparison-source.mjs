@@ -20,6 +20,7 @@ const manifest = "crates/coven-cli/Cargo.toml";
 export function committedFields(p) {
   const windows = p.platform === "windows";
   const publication = ["25d6c4507f0acabfbfa77e84c1c2530dec3c2515",
+    "df2bae16cbc8fb23b71b284842b05a34c18d8ca9",
     "8181bc7e223c572a60a53401fc50fb5959f5754c"].includes(p.sha);
   return {
     platform: p.platform, coven_commit: p.sha, coven_dirty: false, coven_state_sha256: hash(""),

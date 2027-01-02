@@ -235,6 +235,7 @@ export function checkCaptures(name, rows, captures, platform, rules = cases) {
       "restore-publication-identities": [["first-publication", 3], ["later-publication", 3]],
       "restore-concurrent-owner": [["owner-lock-contention", 3]],
       "restore-lost-success-response": [["published-no-response", 3]],
+      "restore-prepared-exact-name-directory": [["prepared-exact-name-directory", 3]],
       "restore-prepared-total-loss": [["prepared-total-loss", 3], ["prepared-total-loss-closed", 4]],
       "restore-stage-owner-retry": [["stage-owner-retry", 3]],
       "restore-own-stage-capacity-retry": [["own-stage-capacity-retry", 3]],

@@ -11,6 +11,8 @@ const finalRecovery = "fc215f19305e3f8a38df1c1bb1f16bd7d5ae7570";
 const qualifiedRecovery = "43c317afd1ab785238ccac76c6204176693e21e4";
 const privacyFixedRecovery = "5b1f712d15a82fe7e61ddb6d8b3f9ed6d8053829";
 const publicationRecovery = "25d6c4507f0acabfbfa77e84c1c2530dec3c2515";
+const publicationQualified = "df2bae16cbc8fb23b71b284842b05a34c18d8ca9";
+const publicationSources = [publicationRecovery, publicationQualified];
 const trees = new Map([
   [inventory.coven_ref, "9cb775080f770235bdd5f96d1922aadcb2b8aa40"],
   ["31af0f7105395466d2b50821bc0da99794f8e43a", "20fbda457f71911e41bb9e7d509f442fa72665e8"],
@@ -24,6 +26,7 @@ const trees = new Map([
   [qualifiedRecovery, "19c1fa1ac202318ee77022f118bc5edaae263d97"],
   [privacyFixedRecovery, "b3a4621c122a75598a373730a3d690e9483d1b60"],
   [publicationRecovery, "fa59f38df3d6c868a26cf71bfe711902aeaa8020"],
+  [publicationQualified, "56a5e6316ca64b847aab3bd7113bfb02c22c0cbb"],
 ]);
 const oldName = "untrusted-with-copy-held", newName = "untrusted-diverged";
 const added = "restore-untrusted-interrupt-diverged";
@@ -43,7 +46,7 @@ const lifecycle = "crates/coven-cli/tests/support/threads_audit_lifecycle_cases.
 export function profile(sha, platform) {
   if (!trees.has(sha)) throw new Error("unreviewed producer");
   if (!["linux", "macos", "windows"].includes(platform)) throw new Error("unknown platform");
-  if ([protectedMain, finalRecovery, qualifiedRecovery, privacyFixedRecovery, publicationRecovery].includes(sha) && platform !== "macos") {
+  if ([protectedMain, finalRecovery, qualifiedRecovery, privacyFixedRecovery, ...publicationSources].includes(sha) && platform !== "macos") {
     throw new Error("unreviewed producer platform");
   }
   const rules = structuredClone(cases);
@@ -56,7 +59,7 @@ export function profile(sha, platform) {
     names.push("probe-capacity");
     rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
   }
-  if ([candidate, followup, finalRecovery, qualifiedRecovery, privacyFixedRecovery, publicationRecovery].includes(sha)) {
+  if ([candidate, followup, finalRecovery, qualifiedRecovery, privacyFixedRecovery, ...publicationSources].includes(sha)) {
     fixtures[lifecycle] = "996ca981eea360dcfbbf99080379a0df5a34380fac841f8ea805f0e6184d3edb";
     names[names.indexOf(oldName)] = newName;
     names.push(added);
@@ -69,7 +72,7 @@ export function profile(sha, platform) {
       for (const rule of windows) if (rule.restore) rule.rationale = "Review the verified original";
     }
   }
-  if ([followup, finalRecovery, qualifiedRecovery, privacyFixedRecovery, publicationRecovery].includes(sha)) {
+  if ([followup, finalRecovery, qualifiedRecovery, privacyFixedRecovery, ...publicationSources].includes(sha)) {
     fixtures[lifecycle] = "b5ae228e973bd178fa8f031fe30f59b840545e6e36fe4194f17629d36ca36211";
     names.push(...followupNames);
     rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
@@ -88,14 +91,16 @@ export function profile(sha, platform) {
     rules.set("transaction-inventory-claim", [{ terminal: null, disposition: "ambiguous-claim",
       route: "investigate-claim" }]);
   }
-  if ([finalRecovery, qualifiedRecovery, privacyFixedRecovery, publicationRecovery].includes(sha)) {
+  if ([finalRecovery, qualifiedRecovery, privacyFixedRecovery, ...publicationSources].includes(sha)) {
     fixtures[lifecycle] = sha === finalRecovery
       ? "55b8da71979c58f7bedcb566ebcd0253012c8e9df15fff18afe3ae01343a82b5"
       : sha === qualifiedRecovery
         ? "184381886d575ff326967888a13845fc9442c00e913bd4a2c707e4726bd12a87"
         : sha === privacyFixedRecovery
           ? "bc26c6b3834b20f6732efb39398e8375de47d4f2568c2b454d2a85a4418b4c3f"
-          : "26df8d0fa63e3a27ff968d4a2a0e9433248da90474462c7e1e7729a8acd47419";
+          : sha === publicationRecovery
+            ? "26df8d0fa63e3a27ff968d4a2a0e9433248da90474462c7e1e7729a8acd47419"
+            : "c6b6820a4c3e85504f8b89116e2d9992788aa84db9b40e20619936a4dea78d4a";
     names.push(...finalNames);
     rules.set("terminal-capacity-hold-retry", [{ terminal: "evidence_diverged", disposition: "recorded" }]);
     rules.set("restore-stage-unrelated-liveness", [
@@ -106,7 +111,7 @@ export function profile(sha, platform) {
       { terminal: "vetoed", disposition: "recorded" },
     ]);
   }
-  if (sha === publicationRecovery) {
+  if (publicationSources.includes(sha)) {
     // Only the helper visibility changed so the new post-COMMIT barrier test
     // can reuse its existing quiescent-store baseline.
     fixtures["crates/coven-cli/tests/support/threads_ward_power_loss_cases.rs"] =
@@ -118,8 +123,11 @@ export function profile(sha, platform) {
       "restore-lost-success-response",
       "restore-stage-owner-retry", "restore-own-stage-capacity-retry", "restore-publication-row-limit",
       "restore-postcommit-store-barrier"]) rules.set(name, [restored]);
-    // The test asserts this hold internally but retains no Ward export.
-    rules.set("restore-prepared-exact-name-directory", []);
+    // The earlier producer asserted the hold but did not retain a Ward export.
+    rules.set("restore-prepared-exact-name-directory", sha === publicationRecovery ? [] : [{
+      terminal: null, disposition: "untrusted-artifacts", route: "investigate-artifact",
+      restore: true, rationale: "Review the verified original",
+    }]);
     rules.set("restore-prepared-total-loss", [{ terminal: "revalidation_failed", disposition: "recorded",
       restore: true, rationale: "Review the verified original" }]);
     rules.set("restore-global-stage-capacity-expansion", [
@@ -188,7 +196,8 @@ function experimentEvents(name) {
 function finalEventTypes(name, p) {
   const opening = ["proposal_submitted", "proposal_window_opened"];
   if (publicationNames.includes(name)) {
-    if (name === "restore-prepared-exact-name-directory") return null;
+    if (name === "restore-prepared-exact-name-directory") return p.sha === publicationRecovery
+      ? null : [[...opening, "validation_verdict"]];
     const receipt = "validation_verdict", rejected = "proposal_rejected";
     if (name === "restore-global-stage-capacity-expansion") return [opening, [...opening, receipt]];
     if (name === "restore-prepared-total-loss") return [[...opening, receipt, rejected]];
@@ -202,7 +211,7 @@ function finalEventTypes(name, p) {
     return [[...opening, receipt]];
   }
   if (name === "terminal-capacity-hold-retry") return [[...opening, "proposal_rejected"]];
-  if (name === "restore-stage-unrelated-liveness" && p.sha === publicationRecovery) return [
+  if (name === "restore-stage-unrelated-liveness" && publicationSources.includes(p.sha)) return [
     [...opening, "validation_verdict"],
     [...opening, "proposal_rejected"],
     [...opening, "validation_verdict", "apply_audit", "proposal_approved"],
