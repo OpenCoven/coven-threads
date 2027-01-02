@@ -143,3 +143,23 @@ test("delivered capacity-only main has a distinct reviewed scenario inventory", 
   assert.equal(p.rules.has("untrusted-diverged"), false);
   assert.equal(p.rules.has("transaction-live-recheck"), false);
 });
+
+test("final recovery candidate binds both new daemon journeys to one reviewed tree", () => {
+  const sha = "fc215f19305e3f8a38df1c1bb1f16bd7d5ae7570";
+  const p = profile(sha, "macos");
+  assert.equal(p.tree, "b3ba9bfda348cefa833d37f492f6be81904a878f");
+  assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs"],
+    "55b8da71979c58f7bedcb566ebcd0253012c8e9df15fff18afe3ae01343a82b5");
+  assert.equal(p.names.length, after.names.length + 12);
+  assert.deepEqual(p.rules.get("terminal-capacity-hold-retry").map(r => r.terminal), ["evidence_diverged"]);
+  assert.deepEqual(p.rules.get("restore-stage-unrelated-liveness").map(r => [r.terminal, !!r.restore]), [
+    ["evidence_diverged", true], ["revalidation_failed", false], ["applied", false], ["vetoed", false],
+  ]);
+  assert.throws(() => profile(sha, "linux"), /unreviewed producer platform/);
+  assert.throws(() => profile(sha, "windows"), /unreviewed producer platform/);
+  const results = p.names.map(scenario => ({ scenario, findings: [], events: [], windows: [] }));
+  const verdict = compare(p, results, p, results);
+  for (const name of ["terminal-capacity-hold-retry", "restore-stage-unrelated-liveness"]) {
+    assert.ok(verdict.matrix.find(x => x.scenario === name).right.findings.includes("sequence"));
+  }
+});

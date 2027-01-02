@@ -6,6 +6,7 @@ import { cases, inventory, captureKind } from "./daemon-recovery-cases.mjs";
 const candidate = "3b86e014b447ed615bc728d3bced9889d7682ad7";
 const deliveredCapacity = "510dcfe127b555d89e3b3f014aa5089cbdf3c770";
 const followup = "8f906af6e5fb77adaaebb7c764a290a0e9f5bef1";
+const finalRecovery = "fc215f19305e3f8a38df1c1bb1f16bd7d5ae7570";
 const trees = new Map([
   [inventory.coven_ref, "9cb775080f770235bdd5f96d1922aadcb2b8aa40"],
   ["31af0f7105395466d2b50821bc0da99794f8e43a", "20fbda457f71911e41bb9e7d509f442fa72665e8"],
@@ -14,17 +15,20 @@ const trees = new Map([
   [candidate, "b82ef794713f28f53e00ef3d9531f07ca3323558"],
   [deliveredCapacity, "68e57f579acade3a9386125c79f426f824921125"],
   [followup, "6ced092f7b85cbf3788f347a48a03aeb217375d4"],
+  [finalRecovery, "b3ba9bfda348cefa833d37f492f6be81904a878f"],
 ]);
 const oldName = "untrusted-with-copy-held", newName = "untrusted-diverged";
 const added = "restore-untrusted-interrupt-diverged";
 const followupNames = ["probe-capacity", "mismatch-no-artifact", "mismatch-retained-damage",
   "restore-total-loss", "restore-capacity-measure", "restore-capacity-exact", "restore-capacity-short",
   "transaction-live-recheck", "transaction-inventory-unknown", "transaction-inventory-claim"];
+const finalNames = ["terminal-capacity-hold-retry", "restore-stage-unrelated-liveness"];
 const lifecycle = "crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs";
 
 export function profile(sha, platform) {
   if (!trees.has(sha)) throw new Error("unreviewed producer");
   if (!["linux", "macos", "windows"].includes(platform)) throw new Error("unknown platform");
+  if (sha === finalRecovery && platform !== "macos") throw new Error("unreviewed producer platform");
   const rules = structuredClone(cases);
   const fixtures = { ...inventory.source_sha256 };
   const names = [...inventory.common, ...(platform === "windows" ? [] : inventory.unix),
@@ -35,7 +39,7 @@ export function profile(sha, platform) {
     names.push("probe-capacity");
     rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
   }
-  if (sha === candidate || sha === followup) {
+  if (sha === candidate || sha === followup || sha === finalRecovery) {
     fixtures[lifecycle] = "996ca981eea360dcfbbf99080379a0df5a34380fac841f8ea805f0e6184d3edb";
     names[names.indexOf(oldName)] = newName;
     names.push(added);
@@ -48,7 +52,7 @@ export function profile(sha, platform) {
       for (const rule of windows) if (rule.restore) rule.rationale = "Review the verified original";
     }
   }
-  if (sha === followup) {
+  if (sha === followup || sha === finalRecovery) {
     fixtures[lifecycle] = "b5ae228e973bd178fa8f031fe30f59b840545e6e36fe4194f17629d36ca36211";
     names.push(...followupNames);
     rules.set("probe-capacity", [{ terminal: null, disposition: "capacity-hold", route: "owner-restore" }]);
@@ -66,6 +70,18 @@ export function profile(sha, platform) {
     }
     rules.set("transaction-inventory-claim", [{ terminal: null, disposition: "ambiguous-claim",
       route: "investigate-claim" }]);
+  }
+  if (sha === finalRecovery) {
+    fixtures[lifecycle] = "55b8da71979c58f7bedcb566ebcd0253012c8e9df15fff18afe3ae01343a82b5";
+    names.push(...finalNames);
+    rules.set("terminal-capacity-hold-retry", [{ terminal: "evidence_diverged", disposition: "recorded" }]);
+    rules.set("restore-stage-unrelated-liveness", [
+      { terminal: "evidence_diverged", disposition: "recorded", restore: true,
+        rationale: "Review the verified original" },
+      { terminal: "revalidation_failed", disposition: "recorded" },
+      { terminal: "applied", disposition: "recorded", applyAudit: true },
+      { terminal: "vetoed", disposition: "recorded" },
+    ]);
   }
   if (new Set(names).size !== names.length || names.some(n => !rules.has(n))) throw new Error("incomplete matrix");
   return { sha, tree: trees.get(sha), fixtures, names: names.sort(), rules, platform };
@@ -99,6 +115,18 @@ function experimentEvents(name) {
   return events;
 }
 
+function finalEventTypes(name) {
+  const opening = ["proposal_submitted", "proposal_window_opened"];
+  if (name === "terminal-capacity-hold-retry") return [[...opening, "proposal_rejected"]];
+  if (name === "restore-stage-unrelated-liveness") return [
+    [...opening, "validation_verdict", "proposal_rejected"],
+    [...opening, "proposal_rejected"],
+    [...opening, "validation_verdict", "apply_audit", "proposal_approved"],
+    [...opening, "proposal_vetoed"],
+  ];
+  return null;
+}
+
 function index(p, results) {
   if (!equal(results.map(j => j.scenario).sort(), p.names)) throw new Error("unclassified scenario inventory");
   const entries = new Map();
@@ -106,6 +134,10 @@ function index(p, results) {
     if (entries.has(key(scenario))) throw new Error("ambiguous inventory alias");
     const findings = [...issues], sequence = experimentEvents(scenario);
     if (sequence && !equal(sequence, events)) findings.push("sequence");
+    const types = finalEventTypes(scenario);
+    if (types && !equal(types, types.map((_, i) => events.filter(e => e[0] === i).map(e => e[1])))) {
+      findings.push("sequence");
+    }
     const expected = p.rules.get(scenario).map(r => ({
       terminal: r.terminal, openings: r.openings ?? 1, receipts: Number(!!r.restore),
       intents: Number(!!(r.intent || r.injected)), terminal_count: Number(!!r.terminal),
