@@ -1,6 +1,8 @@
 # Automation-authority differential evidence
 
-The mandatory [profile manifest](../../profiles/automation-authority/v1/manifest.json) owns the 133 vectors and their operation/outcome contracts. The general differential compares the Rust production validator with the Node reference over those vectors, all existing structural mutants, raw strict-JSON rewrites, and bounded seeded combinations. The keyring companion adds synthetic role, exact principal, PEM, algorithm, signature, record-order, and duplicate-constructor coverage. Test reports are execution evidence; they are not an authority store, runtime acceptance, or human approval.
+Use the differential to check whether the Rust port and Node reference agree on identical input. For the limits of that comparison, see [profile conformance](../automation-authority-profile.md#check-the-implementation).
+
+The mandatory [profile manifest](../../profiles/automation-authority/v1/manifest.json) owns the 146 vectors and their operation/outcome contracts. The general differential compares the Rust production validator with the Node reference over those vectors, all existing structural mutants, raw strict-JSON rewrites, and bounded seeded combinations. The keyring companion adds synthetic role, exact principal, PEM, algorithm, signature, record-order, and duplicate-constructor coverage. Test reports are execution evidence; they are not an authority store, runtime acceptance, or human approval.
 
 ## Reproduction and toolchain
 
@@ -33,7 +35,7 @@ On a mismatch the runner retains exact synthetic frames, case labels, both answe
 
 The existing required `Rust quality and repository contract` context aggregates the debug quality lane and the release differential lane. Both must succeed; failure, cancellation, skipping, missing outputs or different input hashes refuse the aggregate. Each lane verifies ordinary/arbitrary_precision input identity, and the aggregate compares debug/release hashes for both general and keyring corpora. This follows GitHub's documented [job outputs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/pass-job-outputs) and [dependency/result semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds). No protected setting or required context is removed.
 
-Each execution lane retains a 20-minute budget. It uploads exact-attempt logs, probed binaries, receipts and sanitized failure reproductions with run-id/attempt names and 14-day retention. First failures remain failures; a later run does not rewrite their disposition. The final PR must record measured local and hosted durations, platform/backend tuples, any skips and first-attempt failures. The unchanged default corpus runs on every pull request; larger bounded runs are available through the documented command. No new automatic large scheduled corpus is warranted before the default cost is measured, and none is dispatched by this work.
+The debug lane has a 30-minute budget, because it also runs the rest of the fast gate. The release lane has 20 minutes. Each lane uploads exact-attempt logs, probed binaries, receipts and sanitized failure reproductions with run-id/attempt names and 14-day retention. First failures remain failures; a later run does not rewrite their disposition. The final PR must record measured local and hosted durations, platform/backend tuples, any skips and first-attempt failures. The unchanged default corpus runs on every pull request; larger bounded runs are available through the documented command. No new automatic large scheduled corpus is warranted before the default cost is measured, and none is dispatched by this work.
 
 ## Error-code accounting
 

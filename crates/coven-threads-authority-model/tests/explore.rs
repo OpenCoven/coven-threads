@@ -8,31 +8,19 @@ use coven_threads_authority_model::decision::{
     adopt, consume, Adoption, Consumption, Outcome, Refusal,
 };
 use coven_threads_authority_model::explore::{authority_core_space, explore, render};
-use coven_threads_authority_model::lifecycle::{Approval, State, Use, Variant, MAX_USES_BOUND};
-
-fn approvals() -> Vec<Approval> {
-    let mut approvals = vec![Approval {
-        use_: Use::SingleUse,
-    }];
-    for max_uses in 1..=MAX_USES_BOUND {
-        approvals.push(Approval {
-            use_: Use::Recurring { max_uses },
-        });
-    }
-    approvals
-}
+use coven_threads_authority_model::lifecycle::{Approval, State, Use, Variant};
 
 #[test]
 fn faithful_relation_satisfies_every_property_within_bounds() {
     let space = authority_core_space();
     let mut total_transitions = 0;
     let mut total_reachable = 0;
-    for approval in approvals() {
+    for approval in Approval::all() {
         let result = explore(Variant::Faithful, approval, &space);
         if let Some(violation) = result.violations.first() {
             panic!(
                 "{:?}: {} violations; first:\n{}",
-                approval.use_,
+                approval,
                 result.violations.len(),
                 render(violation)
             );
@@ -53,8 +41,7 @@ fn faithful_relation_satisfies_every_property_within_bounds() {
         for state in expected {
             assert!(
                 states.contains(state),
-                "{:?} never reaches {state:?}",
-                approval.use_
+                "{approval:?} never reaches {state:?}"
             );
         }
         if let Use::Recurring { max_uses } = approval.use_ {
@@ -66,7 +53,7 @@ fn faithful_relation_satisfies_every_property_within_bounds() {
         }
         eprintln!(
             "{:?}: events={} reachable={} transitions={} accepted={} malformed={} elapsed={:?}",
-            approval.use_,
+            approval,
             space.len(),
             result.reachable.len(),
             result.transitions,
@@ -80,43 +67,48 @@ fn faithful_relation_satisfies_every_property_within_bounds() {
     assert!(total_transitions > 0 && total_reachable > 0);
 }
 
-/// Each broken variant, the property it must violate, and an approval use
-/// under which the violation is reachable.
-const NEGATIVE_CONTROLS: [(Variant, &str, Use); 3] = [
+/// Each broken variant, the property it must violate, and an approval under
+/// which the violation is reachable.
+const NEGATIVE_CONTROLS: [(Variant, &str, Approval); 4] = [
     (
         Variant::Erratum1ConsumeChecksTargetOnly,
         "consumption is valid only from approved",
-        Use::Recurring { max_uses: 2 },
+        Approval::recurring(2),
     ),
     (
         Variant::RecurringBoundOffByOne,
         "the reachable-state invariant is preserved",
-        Use::Recurring { max_uses: 1 },
+        Approval::recurring(1),
     ),
     (
         Variant::RevokeAfterConsumed,
         "terminal states are absorbing",
-        Use::SingleUse,
+        Approval::SINGLE_USE,
+    ),
+    (
+        Variant::ApprovalStandsInForRequest,
+        "a request ended before approval names its own run",
+        Approval::SINGLE_USE_OF_ANOTHER_RUN,
     ),
 ];
 
 #[test]
 fn every_broken_variant_yields_a_counterexample() {
     let space = authority_core_space();
-    for (variant, property, use_) in NEGATIVE_CONTROLS {
-        let result = explore(variant, Approval { use_ }, &space);
+    for (variant, property, approval) in NEGATIVE_CONTROLS {
+        let result = explore(variant, approval, &space);
         let found = result
             .violations
             .iter()
             .find(|v| v.property == property)
             .unwrap_or_else(|| {
                 panic!(
-                    "{variant:?} under {use_:?} found no counterexample to {property:?}; found {:?}",
+                    "{variant:?} under {approval:?} found no counterexample to {property:?}; found {:?}",
                     result.violations.iter().map(|v| v.property).collect::<Vec<_>>()
                 )
             });
         eprintln!(
-            "--- negative control {variant:?} under {use_:?}\n{}",
+            "--- negative control {variant:?} under {approval:?}\n{}",
             render(found)
         );
     }
@@ -131,9 +123,7 @@ fn single_use_count_guard_is_defense_in_depth() {
     let space = authority_core_space();
     let result = explore(
         Variant::SingleUseCountNotChecked,
-        Approval {
-            use_: Use::SingleUse,
-        },
+        Approval::SINGLE_USE,
         &space,
     );
     assert!(
@@ -153,9 +143,7 @@ fn erratum_1_counterexample_consumes_without_any_approve_event() {
     let space = authority_core_space();
     let result = explore(
         Variant::Erratum1ConsumeChecksTargetOnly,
-        Approval {
-            use_: Use::Recurring { max_uses: 2 },
-        },
+        Approval::recurring(2),
         &space,
     );
     let shortest = result

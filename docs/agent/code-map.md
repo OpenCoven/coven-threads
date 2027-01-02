@@ -1,17 +1,12 @@
 # Code map
 
-Where things are, what owns them, and the narrowest check that proves a change.
-Read [`AGENTS.md`](../../AGENTS.md) first for ownership, normative precedence
-and the R4 rules. This page is a map, not a contract: when it disagrees with a
-spec, a public type or a test, those win. Fix the map.
+Which test exercises the change you are making? Find the public type below, then follow the [change recipes](#change-recipes) to the narrowest check.
 
-`node scripts/code-map-check.mjs` fails when this map drifts. It checks that
-every Rust source, test and example, every script, and every protected path
-in [`agent/manifest.yaml`](../../agent/manifest.yaml) is listed here, and that
-every path listed here exists.
+Read [`AGENTS.md`](../../AGENTS.md) first for ownership, normative precedence and the R4 rules. This page is a map, not a contract: when it disagrees with a spec, a public type or a test, those win. Fix the map.
 
-Section references written as a bare `§` point into
-[`specs/PHASE-0-DESIGN.md`](../../specs/PHASE-0-DESIGN.md).
+`node scripts/code-map-check.mjs` fails when this map drifts. It checks that every Rust source, test and example, every script, and every protected path in [`agent/manifest.yaml`](../../agent/manifest.yaml) is listed here, and that every path listed here exists.
+
+Section references written as a bare `§` point into [`specs/PHASE-0-DESIGN.md`](../../specs/PHASE-0-DESIGN.md).
 
 ## Castle writer coverage
 
@@ -23,13 +18,14 @@ Use the [writer inventory](../reviews/2026-12-16-castle-writers.json) and [rehea
 |---|---|---|
 | `crates/coven-threads-core` | The validator crate the Coven daemon imports. | R4: see [AGENTS.md § R4 change rules](../../AGENTS.md#r4-change-rules) |
 | `crates/coven-threads-authority-model` | Bounded verification pilot of the automation-authority lifecycle (#95). Not imported by Coven. | ordinary review |
-| `profiles/automation-authority/v1` | The portable Automation Authority Profile v1: schemas, the Node reference validator, and 133 conformance vectors. | protected; any change also updates the Rust port |
+| `profiles/automation-authority/v1` | The portable Automation Authority Profile v1: schemas, the Node reference validator, and 146 conformance vectors. | protected; any change also updates the Rust port |
 | `specs/` | Frozen or active decision records. Normative. | protected; change control (see the recipe below) |
 | `rfcs/` | Proposals that have not been adopted as specs. | ordinary review |
 | `docs/` | Explanatory documentation, dated records, plans. Descriptive, never normative. | ordinary review; `docs/reviews/` records are immutable |
 | `e2e/` | The pinned Coven revision and native daemon scenarios. | protected |
 | `scripts/` | Gates, guards, differentials and evidence tooling, with tests in `scripts/tests/`. | ordinary review |
 | `comparison/` | An executable comparison of the owner-attested close contract with Open Policy Agent and Cedar (#144). Not a workspace member and not a production dependency. | ordinary review |
+| `evals/memory-provenance/` | Offline ClickBench-style dynamic-memory provenance and authority evaluation (42 synthetic cases across D1–D6, 3 baselines, 12 mutation-kill controls). Not a workspace member and not a production dependency. | ordinary review |
 | `website/` | The documentation site rendered from `docs/`. | ordinary review |
 | `slides/` | The community explainer deck and the pinned Mermaid toolchain. | ordinary review |
 | `.github/workflows/` | CI. | protected |
@@ -37,8 +33,7 @@ Use the [writer inventory](../reviews/2026-12-16-castle-writers.json) and [rehea
 
 ## `coven-threads-core`
 
-The crate root, [`lib.rs`](../../crates/coven-threads-core/src/lib.rs), states
-the line-one property: Gate 4 fails closed (RFC-0001 §5.4).
+The crate root, [`lib.rs`](../../crates/coven-threads-core/src/lib.rs), states the line-one property: Gate 4 fails closed (RFC-0001 §5.4).
 
 | Module | Purpose | Key public items | Spec | Protected |
 |---|---|---|---|---|
@@ -61,10 +56,7 @@ the line-one property: Gate 4 fails closed (RFC-0001 §5.4).
 
 ### `automation_authority`
 
-A port of the profile's reference validator,
-[`validator.mjs`](../../profiles/automation-authority/v1/validator.mjs). Each
-module names the reference function it ports. A change to a reference function
-or to a vector updates the port in the same pull request.
+A port of the profile's reference validator, [`validator.mjs`](../../profiles/automation-authority/v1/validator.mjs). Each module names the reference function it ports. A change to a reference function or to a vector updates the port in the same pull request.
 
 | Module | Ports |
 |---|---|
@@ -91,16 +83,29 @@ or to a vector updates the port in the same pull request.
 | `crates/coven-threads-core/tests/c7_roundtrip.rs` | The C7 `.weave` round trip (Phase 3, §3.3 invariant 4). |
 | `crates/coven-threads-core/tests/phase5_retired_ward_corpus.rs` | The public synthetic retired-Ward corpus generator. |
 | `crates/coven-threads-core/tests/support/phase5_retired_ward_corpus.rs` | Shared corpus support for the test above and its generator. |
-| `crates/coven-threads-core/tests/automation_authority_vectors.rs` | All 133 profile vectors against the Rust port. |
+| `crates/coven-threads-core/tests/automation_authority_vectors.rs` | All 146 profile vectors against the Rust port. |
 | `crates/coven-threads-core/tests/automation_authority_signer_checks.rs` | Request signer role and canonical signature encoding refusals, each failing if its check is removed. |
+| `crates/coven-threads-core/tests/automation_authority_request_refusals.rs` | Request, decision and proposal refusals no vector reaches, each failing if its check is removed. |
+| `crates/coven-threads-core/tests/automation_authority_dispatch_refusals.rs` | Approval, consumption-snapshot and dispatch refusals no vector reaches, each failing if its check is removed. |
+| `crates/coven-threads-core/tests/automation_authority_lifecycle_refusals.rs` | Lifecycle chain, approval-binding, disposition and signer-role refusals, each failing if its check is removed. |
+| `crates/coven-threads-core/tests/automation_authority_evidence_refusals.rs` | Evidence-read refusals: reader, subject, sensitivity, retention, interval and time. |
+| `crates/coven-threads-core/tests/support/automation_authority.rs` | Test keyring and re-signing support for the refusal tests. |
 | `crates/coven-threads-core/tests/promotion_seam_conformance.rs` | [The promotion seam contract](../seam-promotion-write-contract.md) §§2–5 mapped to public contracts. |
 | `crates/coven-threads-core/tests/output_format_region.rs` | Closed output-format regions never confer authority over other content. |
 | `crates/coven-threads-core/tests/owner_attested_close.rs` | The owner-attested `recovery_unresolved` close and the `current_v030` schema: rules R1–R6 and H1–H8 of the [design record](../reviews/2026-12-06-owner-attested-close.md), migration, re-run and refusing rollback. |
 | `crates/coven-threads-core/tests/owner_attested_close_review.rs` | Regressions from the two independent reviews of that close, checked in the validator and in the store triggers wherever both layers can decide. |
+| `crates/coven-threads-core/tests/portability_refusals.rs` | Surface payloads and authority edits that `.weave` export and import refuse. |
+| `crates/coven-threads-core/tests/merkle_golden.rs` | Merkle roots against values computed by a separate BLAKE3 implementation. |
+| `crates/coven-threads-core/tests/audit_user_version.rs` | The v0.3.0 audit migration and rollback leave `PRAGMA user_version` alone. |
+| `crates/coven-threads-core/tests/closed_names.rs` | Unknown channel and hash-algorithm names are refused when read. |
+| `crates/coven-threads-core/tests/verdict_audit_record.rs` | Verdict audit records carry no `diff_hash`. |
+| `crates/coven-threads-core/tests/phase5_coherence_trace.rs` | Phase-5 coherence criteria 1, 2, 5, 7 and 8: all eight §6 design defaults, descriptor-ignored enforcement, reachable/stale/unreachable Gate-4 approval-path matrix, four-region replay-hash and 6×3 close-reason rules, 4×4 label/variant cross-product and side-by-side advisory-probe isolation. |
+| `crates/coven-threads-core/tests/core_api_coverage.rs` | Public API, `Display`/`Debug`/`Default` trait implementations and refusal-rule helpers across `ids`, `fray`, `weave`, `manifest`, `surface_regions`, `approval` and `audit` (#109). |
 | `crates/coven-threads-core/examples/automation_authority_batch.rs` | Answers differential cases in one process, for `scripts/automation-authority-differential.mjs`. |
 | `crates/coven-threads-core/examples/automation_authority_keyring_batch.rs` | The ordered-keyring companion batch. |
 | `crates/coven-threads-core/examples/generate_phase5_retired_ward_corpus.rs` | Emits the retired-Ward corpus as canonical JSON. |
 | `crates/coven-threads-core/examples/owner_attested_close_eval.rs` | The Threads adapter for the engine comparison: evaluates each case in the validator and in a fresh v0.3.0 store, for `node comparison/run.mjs`. |
+| `crates/coven-threads-core/examples/memory_provenance_eval.rs` | Offline Threads adapter for `evals/memory-provenance/`: evaluates D1–D6 dynamic-memory provenance scenarios against `validate_fail_closed`, `HashManifest`, `.weave` C7 portability, Gate-4 replay/identity invariants, and disposable v0.3.0 `ward_audit` SQLite triggers, for `node evals/memory-provenance/run.mjs`. |
 
 Unit tests live beside the code in each module (`#[cfg(test)]`).
 
@@ -123,14 +128,13 @@ Unit tests live beside the code in each module (`#[cfg(test)]`).
 | `profiles/automation-authority/v1/manifest.json` | Operations, outcomes and the vector list. |
 | `profiles/automation-authority/v1/validator.mjs` | The Node reference validator. |
 | `profiles/automation-authority/v1/schemas/` | JSON Schemas for each artifact. |
-| `profiles/automation-authority/v1/vectors/` | The 133 conformance vectors. |
+| `profiles/automation-authority/v1/vectors/` | The 146 conformance vectors. |
 | `profiles/automation-authority/v1/keyring.json` | The synthetic test keyring. |
 | `profiles/automation-authority/v1/run-vectors.mjs` | Runs every vector against the reference validator. |
 | `profiles/automation-authority/v1/tools/generate-vectors.mjs` | Regenerates vectors. |
 | `profiles/automation-authority/v1/tests/` | Node tests for the profile. |
 
-The contract is [`specs/AUTOMATION-AUTHORITY-PROFILE-v1.md`](../../specs/AUTOMATION-AUTHORITY-PROFILE-v1.md),
-explained in [automation-authority-profile.md](../automation-authority-profile.md).
+The contract is [`specs/AUTOMATION-AUTHORITY-PROFILE-v1.md`](../../specs/AUTOMATION-AUTHORITY-PROFILE-v1.md), explained in [automation-authority-profile.md](../automation-authority-profile.md).
 
 ## Scripts
 
@@ -151,6 +155,8 @@ explained in [automation-authority-profile.md](../automation-authority-profile.m
 | `scripts/run-daemon-reliability.mjs` | The native three-OS reliability matrix runner. | CI `daemon-reliability.yml` |
 | `scripts/retain-daemon-evidence.mjs` | Archives exact native attempts (#110). | maintainer; see [daemon evidence retention](../testing/daemon-evidence-retention.md) |
 | `scripts/replay-daemon-evidence.mjs` | Counts opened windows and their closes in retained journeys, offline. | anyone; see [daemon evidence replay](../testing/daemon-evidence-replay.md) |
+| `scripts/verify-daemon-recovery.mjs` | Compares reviewed recovery histories with original manual-dispatch evidence offline (#91, #31), bound to the inventory frozen in `scripts/lib/daemon-recovery-inventory-36ca01e9.json`. | anyone following the [recovery review](../testing/daemon-evidence-replay.md#review-recovery-evidence-at-the-36ca01e9-pin) |
+| `scripts/compare-daemon-recovery.mjs` | Checks committed daemon evidence against reviewed producer profiles and compares ordered histories. | [Offline procedure and route matrix](../testing/recovery-comparison.md) |
 | `scripts/qualify-daemon-window.mjs` | Qualifies the #111 window from retained evidence. | the designated collector; see [the 30-day ledger](../testing/native-daemon-window.md) |
 | `scripts/retain-nextest-evidence.mjs` | Retains core Nextest telemetry (#110). | maintainer; see [Nextest retention](../testing/nextest-evidence-retention.md) |
 | `scripts/nextest_census.py` | Discovers and verifies retained CI runs for the Nextest retention census. | maintainer; see [Nextest retention](../testing/nextest-evidence-retention.md) |
@@ -159,8 +165,7 @@ explained in [automation-authority-profile.md](../automation-authority-profile.m
 | `scripts/docs-check.mjs` | Fails on broken links, anchors or unindexed docs. | the gates, through `scripts/tests/docs-check.test.mjs` |
 | `scripts/worktree-audit.mjs` | Read-only worktree and branch inventory. | you; see [worktrees and branches](../contributing/worktrees-and-branches.md) |
 
-Shared helpers live in `scripts/lib/`, and every script's tests in
-`scripts/tests/`. The gates run `node --test scripts/tests/*.test.mjs`.
+Shared helpers live in `scripts/lib/`, and every script's tests in `scripts/tests/`. The gates run `node --test scripts/tests/*.test.mjs`.
 
 ## Documentation tooling
 
@@ -169,10 +174,9 @@ Shared helpers live in `scripts/lib/`, and every script's tests in
 | `docs/design/coven-tokens.json` | Pinned snapshot of the OpenCoven brand tokens (`--oc-*`); the only source of color for diagrams, website and deck. | read by the two tools below and `scripts/tests/coven-design.test.mjs` |
 | `docs/design/extract-tokens.mjs` | Rewrites the snapshot from an `OpenCoven/ui` commit. | you, when adopting a newer upstream profile |
 | `docs/diagrams/build-theme.mjs` | Writes `docs/diagrams/mermaid-config.json` and each source's generated `classDef` block; `--check` fails on drift, color literals or contrast. | you; the gates through `scripts/tests/coven-design.test.mjs` |
-| `docs/diagrams/render.sh` | Renders every `docs/diagrams/src/*.mmd` to SVG and 2x PNG with the pinned Mermaid CLI. | you, after `build-theme.mjs` |
+| `docs/diagrams/render.sh` | Calls `docs/diagrams/render.mjs` to render every `docs/diagrams/src/*.mmd` to SVG and 2x PNG with the pinned Mermaid CLI. | you, after `build-theme.mjs` |
 
-See the [design tokens README](../design/README.md) for the role table and the
-refresh procedure.
+See the [design tokens README](../design/README.md) for the role table and the refresh procedure.
 
 ## End-to-end and daemon evidence
 
@@ -181,8 +185,7 @@ refresh procedure.
 | `e2e/compatibility.toml` | The full-SHA Coven pin for the required pinned-daemon check. |
 | `e2e/native-daemon-scenarios.json` | Scenarios for the native reliability matrix. |
 
-Start with the [E2E contract](../testing/e2e-contract.md). Calling
-`gate_protected_edits` directly is not E2E.
+Start with the [E2E contract](../testing/e2e-contract.md). Calling `gate_protected_edits` directly is not E2E.
 
 ## Change recipes
 
@@ -215,18 +218,13 @@ Start with the [E2E contract](../testing/e2e-contract.md). Calling
 | `docs/**`, `README.md`, `AGENTS.md` | `node scripts/docs-check.mjs` | the website steps for listed pages |
 | `website/**` | `npm test --prefix website` | `npm run check --prefix website` |
 
-To check the port under `serde_json/arbitrary_precision` alone (Coven builds
-with it), add the feature to the targeted commands:
-`cargo test --locked -p coven-threads-core --features serde_json/arbitrary_precision --test automation_authority_vectors`.
-The matrix script runs both configurations and the differentials in each.
+To check the port under `serde_json/arbitrary_precision` alone (Coven builds with it), add the feature to the targeted commands: `cargo test --locked -p coven-threads-core --features serde_json/arbitrary_precision --test automation_authority_vectors`. The matrix script runs both configurations and the differentials in each.
 
-`cargo test --locked --workspace` is the compatibility source of truth. Nextest
-adds telemetry and does not redefine test semantics.
+`cargo test --locked --workspace` is the compatibility source of truth. Nextest adds telemetry and does not redefine test semantics.
 
 ## Protected paths
 
-These come from [`agent/manifest.yaml`](../../agent/manifest.yaml). A change to
-any of them is R4:
+These come from [`agent/manifest.yaml`](../../agent/manifest.yaml). A change to any of them is R4:
 
 - `crates/coven-threads-core/src/approval.rs`
 - `crates/coven-threads-core/src/audit.rs`

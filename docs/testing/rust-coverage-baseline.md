@@ -1,5 +1,7 @@
 # Source-bound Rust coverage baseline
 
+How much Rust code did a particular run exercise? Read the source revision and exclusions alongside the percentage. A measurement alone sets no enforcement threshold.
+
 Issue [#109](https://github.com/OpenCoven/coven-threads/issues/109) owns measured coverage under #31. The existing `Coverage baseline (informational)` job stays informational and uses the same workspace/default-feature/default-profile `cargo llvm-cov --locked --workspace --lcov` measurement. Node is pinned to 24.22.0, Rust to 1.88.0 and cargo-llvm-cov to 0.9.1. The action remains SHA-pinned with its checksum verification enabled. No regression floor or required check is activated.
 
 ## Measurement contract

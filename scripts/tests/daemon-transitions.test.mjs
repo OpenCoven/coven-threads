@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { profile, compare, processId } from "../lib/daemon-transitions.mjs";
+
+const base = "31af0f7105395466d2b50821bc0da99794f8e43a";
+const head = "3b86e014b447ed615bc728d3bced9889d7682ad7";
+const before = profile(base, "macos"), after = profile(head, "macos");
+const old = "untrusted-with-copy-held", next = "untrusted-diverged", added = "restore-untrusted-interrupt-diverged";
+
+test("reviewed changes are local to a source and platform", () => {
+  assert.equal(before.names.length, 197);
+  assert.equal(after.names.length, 198);
+  assert.equal(profile(head, "windows").names.length, 171);
+  assert.equal(profile(head, "linux").names.length, 199);
+  assert.equal(before.rules.get(old)[0].terminal, null);
+  assert.equal(after.rules.get(next)[0].terminal, "evidence_diverged");
+  assert.equal(after.rules.get(added)[0].restore, true);
+  assert.equal(after.rules.has(old), false);
+  assert.equal(before.rules.has(added), false);
+  assert.throws(() => profile("a".repeat(40), "macos"), /unreviewed/);
+  assert.throws(() => profile(head, "unix"), /platform/);
+});
+
+test("join on scenario and opening position, retaining original proposal identifiers", () => {
+  const opening = [[0,"proposal_submitted","staged:scheduled"], [0,"proposal_window_opened","window-opened"]];
+  const close = [0,"proposal_rejected","evidence_diverged"];
+  const histories = { [old]: opening, [next]: [...opening,close], [added]: [...opening,[0,"validation_verdict","proposal-restore"],close] };
+  const results = p => p.names.map(scenario => ({ scenario, findings: [], events: histories[scenario], windows: p.rules.get(scenario).map(r => ({
+    proposal: p.sha + scenario, terminal: r.terminal, terminal_count: Number(!!r.terminal),
+    openings: r.openings ?? 1, restore_ids: r.restore ? [3] : [], intent_ids: r.intent || r.injected ? [4] : [],
+  })) }));
+  const a = results(before), b = results(after);
+  const run = () => compare(before, a, after, b);
+  const ok = run();
+  assert.equal(ok.status, "matches-reviewed-behavior");
+  assert.deepEqual(ok.changes.map(x => x.scenario).sort(), [next, added, "restore-refuse-untrusted-diverged"].sort());
+  assert.equal(ok.matrix.length, 198);
+  assert.equal(ok.matrix.find(x => x.scenario === next).left.scenario, old);
+  assert.equal(compare(after,b,before,a).matrix.find(x => x.scenario === added).right, null);
+  assert.throws(() => compare(before,a,profile(head,"windows"),b), /platform/);
+  const held = b.find(j => j.scenario === "wrong-replay-bytes").windows[0];
+  held.terminal = "revalidation_failed";
+  held.terminal_count = 1;
+  const closed = b.find(j => j.scenario === next).windows[0];
+  closed.terminal = null;
+  closed.terminal_count = 0;
+  assert.deepEqual(run().unexpected.map(x => x.scenario).sort(), [next,"wrong-replay-bytes"].sort());
+  b[0].scenario = "unreviewed";
+  assert.throws(run, /inventory/);
+});
+
+test("run identity includes the producing process and exact scenario", () => {
+  const m = { scenario: "a-b", run_id: "a-b-123-9d703ea5-6188-45d2-a014-f32a6995d052" };
+  assert.equal(processId(m), "123");
+  assert.throws(() => processId({ ...m, scenario: "a" }), /identity/);
+});
+
+test("an unexplained history change cannot hide behind identical totals", () => {
+  const results = before.names.map(scenario => ({ scenario, findings: [], events: [], windows: before.rules.get(scenario).map(r => ({
+    proposal: "a", terminal: r.terminal, terminal_count: Number(!!r.terminal),
+    openings: r.openings ?? 1, restore_ids: r.restore ? [3] : [], intent_ids: r.intent || r.injected ? [4] : [],
+  })) }));
+  results.find(j => j.scenario === old).events = [[0,"proposal_submitted","staged:scheduled"],[0,"proposal_window_opened","window-opened"]];
+  const changed = structuredClone(results);
+  changed.find(j => j.scenario === "restore-untrusted").events.push("unexpected event");
+  const report = compare(before, results, before, changed);
+  assert.equal(report.status, "review-required");
+  assert.deepEqual(report.unexpected.map(j => j.scenario), ["restore-untrusted"]);
+  assert.equal(report.matrix.find(x => x.scenario === "approval_tier_load_unknown").left.evidence, "no-audit-evidence");
+});
+
+import { readFileSync } from "node:fs";
+test("every reviewed position has an indexed next step or explicit gap", () => {
+  const guide = readFileSync(new URL("../../docs/testing/recovery-comparison.md", import.meta.url), "utf8");
+  for (const sha of [base, head]) {
+    const p = profile(sha, "linux");
+    assert.deepEqual([...p.rules.keys()].sort(), p.names);
+    for (const rules of p.rules.values()) {
+      for (const r of rules) assert.ok(guide.includes("| `" + (r.route ?? r.terminal) + "` |"), r.route ?? r.terminal);
+    }
+  }
+});
+
+test("expected settlement cannot absorb unrelated events", () => {
+  const a = before.names.map(scenario => ({ scenario, findings: [], windows: [], events: [] }));
+  const b = after.names.map(scenario => ({ scenario, findings: [], windows: [], events: [] }));
+  const verdict = compare(before, a, after, b);
+  assert.ok(verdict.matrix.find(x => x.scenario === next).right.findings.includes("sequence"));
+  assert.ok(verdict.matrix.find(x => x.scenario === added).right.findings.includes("sequence"));
+});
+
+test("December 30 main retains the reviewed pre-settlement daemon and fixtures", () => {
+  const prior = profile("33fbded518c544c35ec2679432f5ed7a2c7a946b", "macos");
+  const sha = "db1430e981ae210ff166f88afd8193b8d279f748";
+  assert.deepEqual(profile(sha, "macos"), {
+    ...prior, sha, tree: "aa349860e7dc184dd62bc267fa21abdc1c2bdc40",
+  });
+  assert.throws(() => profile(sha.slice(0, -1) + "9", "macos"), /unreviewed/);
+});

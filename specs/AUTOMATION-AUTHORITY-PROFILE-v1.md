@@ -335,10 +335,12 @@ Revocation disposition is explicit:
 - before launch (`not_started`, `queued`, or `dispatching`):
   `cancel_before_launch`;
 - while running: `request_cooperative_cancel` or
-  `external_effects_not_rolled_back`.
+  `external_effects_not_rolled_back`;
+- after the run ended (`completed`): `external_effects_not_rolled_back`;
+- when no run is concerned (`not_applicable`): `not_applicable`.
 
-The latter is deliberately honest: the profile does not claim rollback or
-exactly-once external effects.
+`external_effects_not_rolled_back` is deliberately honest: the profile does not
+claim rollback or exactly-once external effects.
 
 Rejection and expiry also have explicit no-launch dispositions:
 `no_launch_rejected` and `no_launch_expired`. Each event carries an
@@ -346,10 +348,38 @@ Rejection and expiry also have explicit no-launch dispositions:
 `rejected_no_launch` or `expired_no_launch`. They are dispositions, not
 successful runs.
 
+A rejection or expiry from `requested` MUST name the occurrence and run of the
+request whose digest it binds. The verifier MUST have that request to check
+this, and refuses the event without it. An approval does not replace the
+request: the run it names is its approver's claim. A request supplied to the
+verifier MUST be the one that every event in the chain binds.
+
+After approval, an expiry names the run that a single-use approval binds. That
+run is still its approver's claim: lifecycle verification does not compare it
+with the request's, even when the request is supplied. Dispatch verification
+does, and refuses an approval that names another run. A recurring approval binds
+no single run, so the run its expiry names is not verified.
+
+> **Errata 4 and 5 (2027-01-01, #174, decided by Val):** the two revocation
+> phases after `running` and the two paragraphs above were added. Before, any
+> disposition was accepted in those phases, and the run was compared only when
+> the caller supplied a single-use approval. Checks after approval do not
+> change, except that a supplied request is compared. No artifact shape
+> changes, and the profile version stays `1.0.0`.
+
 ## 8. Degrade to proposal
 
-A proposal-only decision grants no protected effect. Its proposal artifact MUST
-state:
+A proposal-only decision grants no protected effect. It and a `reject`
+decision list no `granted_capabilities`, even when a recurring grant covers a
+requested capability; each requested capability is listed as denied. A
+`requires_approval` decision still lists what a grant covers.
+
+> **Erratum 3 (2027-01-01, #174, decided by Val):** the rule on
+> `granted_capabilities` was added. It changes the content, and so the digest,
+> of the decisions it affects, so one signed earlier no longer matches a fresh
+> evaluation. None of them can be dispatched or consumed.
+
+The proposal artifact MUST state:
 
 - `status: "not_executed"`;
 - `protected_effects_performed: false`;

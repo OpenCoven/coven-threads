@@ -210,17 +210,12 @@ pub fn evaluate_authorization(
         .and_then(|grant| grant["capabilities"].as_array())
         .map(|items| items.iter().filter_map(Value::as_str).collect())
         .unwrap_or_default();
-    let mut granted: Vec<&str> = requested
+    let covered: Vec<&str> = requested
         .iter()
         .copied()
         .filter(|capability| {
             allowed_capabilities.contains(capability) && runtime_capabilities.contains(capability)
         })
-        .collect();
-    let mut denied: Vec<&str> = requested
-        .iter()
-        .copied()
-        .filter(|capability| !granted.contains(capability))
         .collect();
     let grant_scopes = match matching.and_then(|grant| grant["scopes"].as_array()) {
         Some(scopes) => scopes
@@ -243,7 +238,7 @@ pub fn evaluate_authorization(
                 "requires_approval",
                 "new_or_imported_automation_review_required",
             )
-        } else if risk <= 1 && !granted.is_empty() && !scopes.is_empty() {
+        } else if risk <= 1 && !covered.is_empty() && !scopes.is_empty() {
             ("permit", "bounded_recurring_grant")
         } else if risk == 2 {
             ("requires_approval", "risk_r2_per_run_approval")
@@ -267,6 +262,18 @@ pub fn evaluate_authorization(
                 "no_matching_authority",
             )
         };
+    // A decision that cannot lead to a launch grants nothing, even what a
+    // recurring grant covers (erratum 3).
+    let mut granted = if matches!(outcome, "degrade_to_proposal" | "reject") {
+        Vec::new()
+    } else {
+        covered
+    };
+    let mut denied: Vec<&str> = requested
+        .iter()
+        .copied()
+        .filter(|capability| !granted.contains(capability))
+        .collect();
 
     // Default JavaScript sorts compare UTF-16 code units; the closed
     // capability vocabulary is ASCII, where that is byte order, and

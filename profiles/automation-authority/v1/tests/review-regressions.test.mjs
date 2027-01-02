@@ -424,7 +424,11 @@ test("consumption is valid only from approved (erratum 1)", () => {
   const apply = (events) => {
     let state = null;
     for (const event of events) {
-      state = profile.applyLifecycleEvent(state, event, { approval: vector.approval, keyring: keys });
+      state = profile.applyLifecycleEvent(state, event, {
+        approval: vector.approval,
+        request: vector.approval_authorization_request,
+        keyring: keys,
+      });
     }
     return state;
   };

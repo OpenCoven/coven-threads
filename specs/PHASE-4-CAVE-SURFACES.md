@@ -230,6 +230,67 @@ Lineage rule: an entry whose `proposalId`/`threadId` cannot be resolved to a
 live object renders with an explicit unresolved-reference marker — it is
 never dropped from the list silently (§4.R7).
 
+> **Amendment (2027-01-02, OpenCoven/coven-cave#6723 / #7005; Threads v0.3.0, #144):**
+> The four-event proposal terminal projection extends Cave's `ward_audit`
+> outcome read (`current_v030`, `crates/coven-threads-core/src/audit.rs` and
+> `approval.rs`; [PHASE-5-APPROVAL-SEMANTICS.md](PHASE-5-APPROVAL-SEMANTICS.md#4-veto-windows-vs-synchronous-gates);
+> [owner-attested close record](../docs/reviews/2026-12-06-owner-attested-close.md))
+> to include `proposal_outcome_unresolved`
+> (`AuditEventType::ProposalOutcomeUnresolved`,
+> `WindowCloseReason::RecoveryUnresolved`,
+> `CloseWriteOutcome::MayHaveBeenWritten`).
+>
+> - **Stored row (`current_v030`):** `event_type = "proposal_outcome_unresolved"`,
+>   `decision = "recovery_unresolved"`, non-blank `approver` naming the attesting
+>   owner, and JSON `detail` (`OwnerAttestedCloseAuditDetail`) carrying
+>   `reason = "recovery_unresolved"`, `replay_hash_matched = null`, a non-blank
+>   owner `rationale`, and `attestation` (`proposal_id`, `owner_principal`,
+>   `method = "owner_command"`, `eligibility` in
+>   `"interrupted_apply" | "pre_marker_history"`, plus the daemon/Threads-validated
+>   `evidence_sha256`, `opening_evidence_replay_hash`, `apply_intent_present`,
+>   `applying_sidecar_retained`, `staged_at`, and `store_marker_audit_id`).
+> - **Required rendering:** Cave MUST render `proposal_outcome_unresolved`
+>   (`WindowCloseReason::RecoveryUnresolved`) as
+>   `"outcome unknown, may have been written"` (or equivalent UI copy that keeps
+>   both halves, such as `"Outcome unknown. The target may have been written."`
+>   in OpenCoven/coven-cave#7005, prompting the principal to inspect the target
+>   before relying on it). Cave MUST NEVER render it as `"rejected"`,
+>   `"vetoed"`, `"applied"`, or `"approved"`, and MUST NOT imply that the target
+>   either was or was not written.
+> - **Terminal status, attribution, rationale, and eligibility:** The event is
+>   terminal: the veto window is closed and Cave MUST offer no approve, reject,
+>   or veto action. Cave MUST display the owner's `rationale`, attribute the
+>   close to the attesting owner (`approver` / `owner_principal`, never the
+>   familiar or the daemon), and surface `eligibility` (`interrupted_apply`: a
+>   write may have started; `pre_marker_history`: proposal history predates the
+>   store's durability marker).
+> - **Four-event uniqueness & fail-closed evidence:** Cave's per-proposal
+>   exactly-one-terminal check MUST include all four terminal events
+>   (`proposal_approved`, `proposal_rejected`, `proposal_vetoed`,
+>   `proposal_outcome_unresolved`). A proposal with
+>   `proposal_outcome_unresolved` alongside any other terminal row, or with
+>   malformed/unverifiable display evidence (missing or invalid `detail`,
+>   `reason != "recovery_unresolved"`, `replay_hash_matched !== null`,
+>   `method != "owner_command"`, `proposal_id` or `owner_principal` mismatch,
+>   unknown `eligibility`, or blank `approver`/`rationale` under the producer's
+>   ASCII-whitespace rule `[ \t\n\f\r]`), MUST fail closed to an explicit
+>   blocked/unavailable (`unparseable`) state — never silently omitted and never
+>   shown as healthy or complete. Client disappearance or stale data cannot
+>   establish completion (§3.9, §4). Adapters reading `detail` MUST allow enough
+>   length for a valid 4096-byte JSON-escaped owner rationale (32,768 characters
+>   in OpenCoven/coven-cave#7005) so valid rows are not truncated into false
+>   blocks.
+> - **Boundary and scope:** This amendment is display-only. Cave owns no
+>   approval, authentication, or owner-close write policy and does not re-verify
+>   hashes, `staged_at`, or `store_marker_audit_id` owned by Coven and Threads;
+>   only Coven's authenticated owner-only command writes
+>   `proposal_outcome_unresolved`. Other post-Phase-4 `ward_audit` event types
+>   noted in the 2026-09-11 erratum (`proposal_window_opened`,
+>   `memory_entry_admitted`, `principal_authorized_write`, `apply_audit`) remain
+>   outside this amendment. This amendment records the §2.5 display contract
+>   only and does not satisfy or attest Phase-5 human coherence acceptance (#13)
+>   or scoped freeze (#14).
+
 ### 2.6 `ProposalView` — one `~/.coven/pending/*.json` file
 
 ```jsonc

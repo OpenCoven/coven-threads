@@ -4,7 +4,7 @@
 use std::io::{self, BufRead, Write};
 
 use coven_threads_core::automation_authority::{
-    apply_lifecycle_event, authorize_evidence_read, canonicalize, strict_parse_json,
+    apply_lifecycle_event_for_request, authorize_evidence_read, canonicalize, strict_parse_json,
     validate_approval, validate_authorization_request, validate_consumption_snapshot,
     validate_decision, validate_proposal, AuthorityResult, Keyring, SignatureVerifier,
 };
@@ -54,10 +54,11 @@ fn run(case: Case) -> AuthorityResult<String> {
         "lifecycle" => {
             let mut state = None;
             for event in body["events"].as_array().expect("corpus event array") {
-                state = Some(apply_lifecycle_event(
+                state = Some(apply_lifecycle_event_for_request(
                     state.as_ref(),
                     event,
                     body.get("approval"),
+                    body.get("request"),
                     &keys,
                     &Ring,
                 )?);

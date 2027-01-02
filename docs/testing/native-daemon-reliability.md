@@ -1,5 +1,7 @@
 # Native daemon reliability
 
+Use the scheduled matrix to inspect one attempt across three operating systems. For reliability over time, follow the [30-day ledger](native-daemon-window.md).
+
 The scheduled matrix implements [#107](https://github.com/OpenCoven/coven-threads/issues/107), the first native-reliability slice under [#31](https://github.com/OpenCoven/coven-threads/issues/31). It exercises the real Coven daemon on Linux, macOS and Windows using the reviewed full-SHA pin from `e2e/compatibility.toml` and the actual current Threads checkout. It leaves the required pull-request compatibility check and scheduled latest-main canary separate. Workflow-file delivery is not evidence that the native runs have passed.
 
 ## Qualification
@@ -10,7 +12,7 @@ The existing canary proves that the selected daemon uses the exact current Threa
 
 Every captured journey must have a passed, setup-complete manifest with captured fixture evidence, matching Coven/Threads commits, the resolved lock digest, native platform, active local override and a clean Threads source. Its matching JUnit must parse as one actual passing test with matching scenario identity and no failure/error/skip element. Missing, empty, partial, contradictory or mismatched evidence fails qualification. The downstream checkout is intentionally modified only by its recorded Cargo overlay; its dirty flag is not interpreted as unmodified committed bytes. Existing source/config/lock guards define that exception.
 
-The [current scenario inventory](../../e2e/native-daemon-scenarios.json) binds the harness sources at the reviewed manifest pin by SHA-256. At Coven `36ca01e9`, it requires 198 journey pairs on Linux, 197 on macOS and 170 on Windows. Every pair requires matching synthetic request/response evidence and a daemon log. The 38 journeys added in common and the one added for Unix are Coven's final-commit human-review, quarantined-window settlement and owner-restore cases. At the previous pin, Coven `f2cba788`, it required 159 on Linux, 158 on macOS and 132 on Windows, and at Coven `a88b603d` 142, 141 and 116. The [delivery ledger](../phases.md#current-decision) records the runs at each pin; at `36ca01e9` it has none yet. The per-source inventory below is historical.
+The [current scenario inventory](../../e2e/native-daemon-scenarios.json) binds the harness sources at the reviewed manifest pin by SHA-256. At Coven `91777baf`, it requires 229 journey pairs on Linux, 228 on macOS and 201 on Windows. Every pair requires matching synthetic request/response evidence and a daemon log. The 32 journeys added in common are Coven's restore publication, stage recovery, capacity and terminal-recheck cases, and `untrusted-diverged`, which takes the place of `untrusted-with-copy-held`. At the previous pin, Coven `36ca01e9`, it required 198 on Linux, 197 on macOS and 170 on Windows, at Coven `f2cba788` 159, 158 and 132, and at Coven `a88b603d` 142, 141 and 116. The [delivery ledger](../phases.md#current-decision) records the runs at each pin; at `91777baf` it has only the Linux required-gate pass so far. The per-source inventory below is historical.
 
 ### Historical inventory at Coven `226bfcc8`
 

@@ -1,14 +1,16 @@
 # Architecture
 
-Coven owns the authority boundary. The daemon resolves the request against live state, invokes Threads for typed validation, and owns authentication, staging, filesystem effects, and recovery. The [delivery ledger](phases.md#current-decision) records current Phase 5 evidence and the scope of the accepted engineering dossiers.
+Coven authenticates the caller and owns the write. Threads runs inside the daemon and returns a verdict. A client can request a change and display its outcome.
+
+Follow two separate proposals from [Concepts](concepts.md). Replacing protected `MEMORY.md` stops at intake. Changing indentation in an eligible `output-format.json` can reach final review. These examples illustrate the contract. The [delivery ledger](phases.md#current-decision) records what has been demonstrated.
 
 ## Where coven-threads sits
 
-![Clients reach the daemon over local IPC. The daemon contains Threads and owns protected writes.](diagrams/stack.png)
+![Local requests enter the daemon, which contains the Threads validator.](diagrams/stack.png)
 
-[Open the full-size diagram](diagrams/stack.png)
+*RFC-0001 §5.1 requires isolation so a familiar cannot write around the daemon.* [Full-size diagram](diagrams/stack.png)
 
-Coven serves same-user local IPC over a filesystem-permission-protected Unix socket on Unix-like systems and an owner-only named pipe on Windows. The daemon locates its SQLite store and proposal state under the selected `COVEN_HOME`. The [Coven safety model](https://docs.opencoven.ai/docs/reference/safety) describes the runtime boundary and the [source-adjacent contract](https://github.com/OpenCoven/coven/blob/f2cba7883c60269a986da37e01cbe8a2b6dda577/docs/SAFETY-MODEL.md) documents the IPC model. OS access to local IPC gives a client a way to submit requests. Authority to perform each protected action comes from the daemon's route and live authorization checks.
+Coven serves same-user local IPC over a filesystem-permission-protected Unix socket on Unix-like systems and an owner-only named pipe on Windows. The daemon locates its SQLite store and proposal state under the selected `COVEN_HOME`. The [Coven safety model](https://docs.opencoven.ai/docs/reference/safety) describes the runtime boundary and the [source-adjacent contract](https://github.com/OpenCoven/coven/blob/91777baf244f41028c58e661c1ebe1eee71d156d/docs/SAFETY-MODEL.md) documents the IPC model. OS access to local IPC gives a client a way to submit requests. Authority to perform each protected action comes from the daemon's route and live authorization checks.
 
 Threads runs inside the daemon as a Rust library. A caller can invoke the public library over its own inputs. A verdict becomes effective only through the trusted daemon's use of authoritative inputs and its commit path. Coven owns the API and wire responses that clients see.
 
@@ -20,22 +22,22 @@ The [Phase 0 design](../specs/PHASE-0-DESIGN.md) defines the Threads vocabulary 
 
 ## The end-to-end enforcement flow
 
-![The daemon refuses protected proposals and sends eligible proposals to classification and approval. Direct eligible edits must clear the daemon commit checks.](diagrams/enforcement.png)
+![Intake separates refusals, direct checks and eligible proposals.](diagrams/enforcement.png)
 
-[Open the full-size diagram](diagrams/enforcement.png)
+*A protected proposal stops before staging, even if the client supplies an approval.* [Full-size diagram](diagrams/enforcement.png)
 
 1. A client submits a request over local IPC. The daemon identifies the route, loads current Ward and workspace state, and evaluates authorization and materialized targets. An invalid target can refuse the batch before staging or write.
 2. When the daemon evaluates a gated surface, it derives the weave and a `MutationRequest` from the resolved surface, writer, channel, and available identity evidence. It calls [`validate_fail_closed`](../crates/coven-threads-core/src/validate.rs). Threads evaluates writer binding, channel coverage, tension, strand requirements, and the authoritative weave predicate. The daemon supplies the evidence about current bytes and principal authority.
 3. `Permit` lets the daemon continue with the applicable final checks, conditional write, and audit path. `Reject` refuses the change. `DegradeToProposal` supplies a typed fallback for proposal-eligible targets. The daemon refuses any proposal batch that touches protected targets, including when the forbidden target is discovered by materialization or final replay.
 4. Eligible proposals enter classification, staging, and approval as described below. Cave and other clients can show decisions or forward requests. The daemon alone establishes and commits the final decision.
 
-At the reviewed pin, `POST /familiars/{id}/edits` refuses Tier-0 and Ward-control targets before it can stage a proposal. A request-body key fingerprint does not establish principal authority. The separate audited principal path is an RFC requirement. The bounded direct-edit E2E case exercises an editable target. Follow [`apply_familiar_edits`](https://github.com/OpenCoven/coven/blob/f2cba7883c60269a986da37e01cbe8a2b6dda577/crates/coven-cli/src/api.rs#L6222) into [`gate_protected_edits`](https://github.com/OpenCoven/coven/blob/f2cba7883c60269a986da37e01cbe8a2b6dda577/crates/coven-cli/src/threads_gate.rs#L338). The [E2E contract](testing/e2e-contract.md#5-required-black-box-journeys) identifies the supported request journeys and their evidence requirements.
+At the [compatibility pin](../e2e/compatibility.toml) (Coven `91777baf`), `POST /familiars/{id}/edits` refuses Tier-0 and Ward-control targets before it can stage a proposal. A request-body key fingerprint does not establish principal authority. The separate audited principal path is an RFC requirement. The bounded direct-edit E2E case exercises an editable target. Follow [`apply_familiar_edits`](https://github.com/OpenCoven/coven/blob/91777baf244f41028c58e661c1ebe1eee71d156d/crates/coven-cli/src/api/familiars_ward.rs#L454) into [`gate_protected_edits`](https://github.com/OpenCoven/coven/blob/91777baf244f41028c58e661c1ebe1eee71d156d/crates/coven-cli/src/threads_gate.rs#L338). The [E2E contract](testing/e2e-contract.md#5-required-black-box-journeys) identifies the supported request journeys and their evidence requirements.
 
 ## The `ward.audit` store
 
 RFC-0001 §5.6 names the conceptual Ward audit log. Coven implements it in one append-only SQLite table, `ward_audit` in `coven.sqlite3`. Threads defines [record shapes, event details, SQL, and schema migration contracts](../crates/coven-threads-core/src/audit.rs). Coven owns connections, transaction ordering, capacity reservations, appends, and recovery of durable effects. WARD-C6 compaction events use the same audit contract.
 
-The daemon records apply-audit rows and baseline advancement in one SQLite transaction on the direct eligible-edit path. The file write uses a separate commit path. When audit persistence fails after a file write, the API reports the applied state so a caller can avoid a blind retry. [Coven direct-write persistence](https://github.com/OpenCoven/coven/blob/f2cba7883c60269a986da37e01cbe8a2b6dda577/crates/coven-cli/src/api.rs#L6880)
+The daemon records apply-audit rows and any applicable baseline advancement in one SQLite transaction on the direct eligible-edit path. The file write uses a separate commit path. When audit persistence fails after a file write, the API reports the applied state so a caller can avoid a blind retry. [Coven direct-write persistence](https://github.com/OpenCoven/coven/blob/91777baf244f41028c58e661c1ebe1eee71d156d/crates/coven-cli/src/api/familiars_ward.rs#L1114)
 
 The 0.3.0 contract classifies the exact current schema as `current_v030`; it distinguishes missing, prior (`current_v020`), known legacy, and unknown shapes. Each forward migration (legacy to `current_v020`, `current_v020` to `current_v030`) verifies its precondition and resulting fingerprint within a SQLite transaction. The rollback to `current_v020` is defined only while no `proposal_outcome_unresolved` row exists. Runtime startup and write paths must refuse unrecognized shapes. The [delivery ledger](phases.md#current-decision) tracks the Coven consumer that pins 0.3.0.
 
@@ -51,9 +53,11 @@ The [Phase 5 decision record](../specs/PHASE-5-APPROVAL-SEMANTICS.md) defines pr
 
 ### The delayed-apply flow
 
-![Eligible proposals enter a typed approval path. A windowed proposal waits for the deadline and minimum visibility. All apply paths revalidate live evidence and conditionally commit. Opened windows are audited through a typed terminal close.](diagrams/delayed-apply-scheduler.png)
+![Windowed, human and no-window paths converge at final Gate 4.](diagrams/delayed-apply-scheduler.png)
 
-[Open the full-size diagram](diagrams/delayed-apply-scheduler.png)
+*When a window expires, Coven rechecks the evidence before it can write.* [Full-size diagram](diagrams/delayed-apply-scheduler.png)
+
+Suppose the Ward permits the [bounded formatting change](#bounded-output-format-region), regression checks pass and the compiled path includes a veto window. The proposed indentation stays pending. A veto stops it. If the window clears but the file has changed, the daemon must compare the live diff with the submission again and refuse divergent evidence.
 
 1. After scope and materialization checks, Coven evaluates the applicable validation evidence and records submission. Windowed paths publish pending-visible state and record the opening.
 2. Before an opened window can apply, the deadline and minimum visibility must have elapsed and the proposal must remain free of veto or supersession. Explicit-approval paths require their applicable human approval and rationale. `AutoRegression { veto: None }` has no window.
@@ -73,9 +77,9 @@ For an opened window, the contract requires an ordered `proposal_submitted`, `pr
 | `proposal_rejected` | `superseded` | A newer proposal replaced the pending one. |
 | `proposal_outcome_unresolved` | `recovery_unresolved` | The owner closed a window whose outcome cannot be determined; the target **may have been written**. Added in 0.3.0; see the [owner-attested close](reviews/2026-12-06-owner-attested-close.md). |
 
-Only [Coven’s authenticated owner route](https://github.com/OpenCoven/coven/blob/f2cba7883c60269a986da37e01cbe8a2b6dda577/crates/coven-cli/src/api/owner_outcome_unknown.rs#L68) can attest that the outcome is unknown. Coven checks eligibility after the deadline, including whether a decision is still in flight and whether the ordinary review path is still available. Threads [checks the attestation and committed history](../crates/coven-threads-core/src/audit.rs). It cannot authenticate the caller. The close preserves the target and apply intent. Automatic recovery cannot issue it, and contradictory histories remain integrity incidents. The [release evidence](phase-5-readiness.md#eight-coherence-criteria) separates this case from windows that still need recovery.
+Only [Coven’s authenticated owner route](https://github.com/OpenCoven/coven/blob/91777baf244f41028c58e661c1ebe1eee71d156d/crates/coven-cli/src/api/owner_outcome_unknown.rs#L68) can attest that the outcome is unknown. Coven checks eligibility after the deadline, including whether a decision is still in flight and whether the ordinary review path is still available. Threads [checks the attestation and committed history](../crates/coven-threads-core/src/audit.rs). It cannot authenticate the caller. The close preserves the target and apply intent. Automatic recovery cannot issue it, and contradictory histories remain integrity incidents. The [release evidence](phase-5-readiness.md#eight-coherence-criteria) separates this case from windows that still need recovery.
 
-The daemon's durable apply intent and recovery logic bind audit outcomes to the filesystem effects across restart. A census can identify a quarantined, orphaned, unprovable, or inconsistent history. The census is read-only. Integrity incidents remain evidence of inconsistent history, and the [Phase 5 ledger](phases.md#current-decision) tracks the remaining close and recovery obligations. [Coven's apply-intent code](https://github.com/OpenCoven/coven/blob/f2cba7883c60269a986da37e01cbe8a2b6dda577/crates/coven-cli/src/api/proposal_apply_intent.rs) and [window recovery code](https://github.com/OpenCoven/coven/blob/f2cba7883c60269a986da37e01cbe8a2b6dda577/crates/coven-cli/src/api.rs#L12367) implement the runtime responsibilities.
+The daemon’s durable apply intent and recovery logic bind audit outcomes to the filesystem effects across restart. A census can identify a quarantined, orphaned, unprovable, or inconsistent history. The census is read-only. Integrity incidents remain evidence of inconsistent history, and the [Phase 5 ledger](phases.md#current-decision) tracks the remaining close and recovery obligations. [Coven's apply-intent code](https://github.com/OpenCoven/coven/blob/91777baf244f41028c58e661c1ebe1eee71d156d/crates/coven-cli/src/api/proposal_apply_intent.rs) and [window recovery code](https://github.com/OpenCoven/coven/blob/91777baf244f41028c58e661c1ebe1eee71d156d/crates/coven-cli/src/api/threads_proposals.rs#L4685) implement the runtime responsibilities.
 
 ### Predicates underneath: identity invariants and surface regions
 
@@ -89,6 +93,8 @@ The daemon's durable apply intent and recovery logic bind audit outcomes to the 
 This predicate supplies bounded evidence, not automatic approval authority. The daemon must require explicit literal **and effective** tier 2, a compiled approval binding, and fresh deterministic regression evidence for auto paths. It owns intake, submission commitments, replay, and final conditional writes. No template, prompt, arbitrary configuration, or memory content is included. `MEMORY.md` remains protected. Synthetic positive auto corpus vectors now use this dedicated region; they do not demonstrate or authorize lowering a retired-Ward migration tier. Older daemon consumers must not infer a new supported auto route from the registry alone.
 
 ## Compatibility contract
+
+The [December release evidence](phase-5-readiness.md#what-ran) follows Coven `f2cba788`. The current source links above follow `91777baf`, which also contains deadline settlement and owner restore. A source change cannot extend the earlier test results.
 
 Coven imports the library and owns request routing, wire compatibility, persistence and effects. The [compatibility manifest](../e2e/compatibility.toml) selects the immutable daemon revision for the required current-checkout gate. The [delivery ledger](phases.md#current-decision) distinguishes that gate from Coven and Cave source or releases.
 
