@@ -120,6 +120,7 @@ export function profile(sha, platform) {
     ]);
   }
   if (publicationSources.includes(sha)) {
+    const postCrashPauseSnapshot = [publicationWindowsFixed, publicationCrashProved].includes(sha);
     // Only the helper visibility changed so the new post-COMMIT barrier test
     // can reuse its existing quiescent-store baseline.
     fixtures["crates/coven-cli/tests/support/threads_ward_power_loss_cases.rs"] =
@@ -143,7 +144,8 @@ export function profile(sha, platform) {
     ]);
     rules.set("restore-stage-unrelated-liveness", [
       { terminal: null, disposition: "unproven-authority", route: "missing-binding",
-        restore: true, rationale: "Review the verified original", captureJsonl: true, publicationStage: true },
+        restore: true, rationale: "Review the verified original", captureJsonl: true, publicationStage: true,
+        ...(postCrashPauseSnapshot ? { postCrashPauseSnapshot: true } : {}) },
       { terminal: "revalidation_failed", disposition: "recorded" },
       { terminal: "applied", disposition: "recorded", intent: true, applyAudit: true },
       { terminal: "vetoed", disposition: "recorded" },
@@ -166,7 +168,9 @@ export function profile(sha, platform) {
         snapshotOnly: true, injectedPrematureTerminal: true },
     ]);
     for (const name of publicationNames) {
-      rules.set(name, rules.get(name).map(rule => ({ ...rule, publicationReview: true })));
+      rules.set(name, rules.get(name).map(rule => ({ ...rule, publicationReview: true,
+        ...(postCrashPauseSnapshot && ["restore-concurrent-owner", "restore-lost-success-response"].includes(name)
+          ? { postCrashPauseSnapshot: true } : {}) })));
     }
   }
   if (new Set(names).size !== names.length || names.some(n => !rules.has(n))) throw new Error("incomplete matrix");

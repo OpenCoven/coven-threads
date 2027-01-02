@@ -211,11 +211,14 @@ export function checkCaptures(name, rows, captures, platform, rules = cases) {
     check(stateRows(final).length === 3 && replayCopy(final, submit, "bound", true), "replay-copy");
   } else if (stagedFourWindows && rule.publicationStage) {
     const paused = stages["publication-stage-paused"];
+    const postCrash = rule.postCrashPauseSnapshot ? stages["publication-stage-postcrash"] : paused;
     const restarted = stages["publication-stage-restarted"];
     const independent = stages["publication-stage-independent-b"];
     const final = stages["publication-stage-final"];
     const own = state => ({ window_replay_copies: state?.window_replay_copies?.filter(copy => copy[0] === id) });
-    check(stateRows(paused).length === 9 && replayCopy(own(paused), submit, "bound", true), "replay-copy");
+    if (rule.postCrashPauseSnapshot) check(paused?.stageCount === 1 &&
+      paused.stageMatchesReplay === true && paused.pendingPublished === false, "publication-pause");
+    check(stateRows(postCrash).length === 9 && replayCopy(own(postCrash), submit, "bound", true), "replay-copy");
     check(stateRows(restarted).length === 9 && replayCopy(own(restarted), submit, "absent"), "replay-copy");
     check(stateRows(independent).length === 14 && replayCopy(own(independent), submit, "absent"), "replay-copy");
     check(stateRows(final).length === 14 && replayCopy(own(final), submit, "absent"), "replay-copy");
@@ -233,8 +236,8 @@ export function checkCaptures(name, rows, captures, platform, rules = cases) {
   } else if (rule.publicationReview) {
     const direct = {
       "restore-publication-identities": [["first-publication", 3], ["later-publication", 3]],
-      "restore-concurrent-owner": [["owner-lock-contention", 3]],
-      "restore-lost-success-response": [["published-no-response", 3]],
+      "restore-concurrent-owner": [[rule.postCrashPauseSnapshot ? "concurrent-restart" : "owner-lock-contention", 3]],
+      "restore-lost-success-response": [[rule.postCrashPauseSnapshot ? "lost-response-restart" : "published-no-response", 3]],
       "restore-prepared-exact-name-directory": [["prepared-exact-name-directory", 3]],
       "restore-prepared-total-loss": [["prepared-total-loss", 3], ["prepared-total-loss-closed", 4]],
       "restore-stage-owner-retry": [["stage-owner-retry", 3]],
@@ -247,7 +250,20 @@ export function checkCaptures(name, rows, captures, platform, rules = cases) {
       ["between-decisions", ["malformed-receipt", "preexisting-terminal-row", "contradictory-opening"].some(s => name.endsWith(s)) ? 3 : 2],
       ["after-restart", rows.length],
     ] : []);
-    for (const [label, count] of direct) check(stateRows(stages[label]).length === count, "snapshot");
+    if (rule.postCrashPauseSnapshot && name === "restore-concurrent-owner") {
+      check(stages["owner-lock-contention"]?.arrivals === 2, "owner-lock-contention");
+    }
+    if (rule.postCrashPauseSnapshot && name === "restore-lost-success-response") {
+      const paused = stages["published-no-response"];
+      check(paused?.pendingMatchesReplay === true && paused.damagedExists === true, "published-no-response");
+    }
+    for (const [label, count] of direct) {
+      const restartCensus = rule.postCrashPauseSnapshot &&
+        ["restore-concurrent-owner", "restore-lost-success-response"].includes(name);
+      const captured = restartCensus ? stages[label]?.after?.logical_state : stages[label];
+      if (restartCensus) check(stages[label]?.exit_code === 0, "census");
+      check(stateRows(captured).length === count, "snapshot");
+    }
   } else if (rule.restore) {
     check(replayCopy(requireStage("held", 2).state, submit, "bound", false), "replay-copy");
     requireStage("original");

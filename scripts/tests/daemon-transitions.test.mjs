@@ -240,7 +240,10 @@ test("Windows pause-lock test repair preserves the reviewed macOS publication tr
   assert.equal(p.fixtures["crates/coven-cli/tests/support/threads_audit_lifecycle_cases.rs"],
     "ab4c07c6724a410dc8b3919ada1469f6d05d45636c78a5e16ec7407583b4ca4e");
   assert.deepEqual(p.names, profile("df2bae16cbc8fb23b71b284842b05a34c18d8ca9", "macos").names);
-  assert.deepEqual(p.rules, profile("df2bae16cbc8fb23b71b284842b05a34c18d8ca9", "macos").rules);
+  const transitions = rules => new Map([...rules].map(([name, entries]) =>
+    [name, entries.map(({ postCrashPauseSnapshot, ...rule }) => rule)]));
+  assert.deepEqual(transitions(p.rules),
+    transitions(profile("df2bae16cbc8fb23b71b284842b05a34c18d8ca9", "macos").rules));
   assert.throws(() => profile(sha, "linux"), /unreviewed producer platform/);
   assert.throws(() => profile(sha, "windows"), /unreviewed producer platform/);
 });
